@@ -1,0 +1,155 @@
+# MKCL One Rebuild: Roadmap and Task List
+
+Status: **APPROVED 2026-12-24 (D-023).** Task status is tracked in the tables below.
+Every decision referenced (D-xxx) is in `DECISIONS.md`. Every task follows the **Definition of Done** in D-018 and the **agent split** in D-019.
+
+Legend: `[ ]` todo · `[~]` in progress · `[x]` done · **Agent**: O = Opus (architecture, specs, tests-first, review) · S = Sonnet (implementation) · H = Haiku (mechanical)
+
+---
+
+## Architecture at a glance
+
+```
+f:\MKCL-Lab
+├── backend/            Django + DRF (modular monolith)
+│   ├── config/         settings (12-factor, env vars), urls, celery
+│   └── apps/
+│       ├── core/       base models, audit log, counters, normalisers, encrypted secrets, storage, chunked upload
+│       ├── accounts/   users, sessions, throttling, password version, RBAC (permissions, roles, admin API)
+│       ├── masterdata/ Customer, EngineeringOffice, Plot, Project (unified, D-012)
+│       ├── notifications/
+│       ├── barcode/    report types, reports, versions, workflow, stamping, bulk jobs
+│       ├── verification/ public verifier, tokens, legacy v.php route (D-013)
+│       ├── ai/         Claude service (deed reading, header translation), rate limits (D-011)
+│       ├── lab_core/   tasks, alerts, intake inbox, settings, trial flag, home dashboard
+│       ├── soil/       requests, dispatch, driller logs, review, calculations, report writing
+│       ├── receipts/   level receipts, visits, letters (D-015)
+│       ├── samples/  compaction/  concrete/  geotools/
+│       └── importer/   management command + fake-data generator (D-002)
+├── frontend/           React + TS + Vite + Mantine (RTL), TanStack Query, orval client, i18next
+│   └── src/ app/ (shell, routing, auth) · theme/ · i18n/{ar,en} · api/ (generated) · features/<module>/ · shared/
+├── docker-compose.yml  postgres:16, redis, minio, backend, celery worker, celery beat, frontend (dev)
+├── HANDOFF.md · DECISIONS.md · ROADMAP.md · docs/ (architecture, ADRs, runbook)
+```
+
+Patterns used throughout:
+- **Service layer.** Views stay thin, business rules live in `services.py` and permission rules in `policies.py`, and serializers only validate shapes.
+- **State machines.** Statuses are explicit transition tables. Each transition runs in one DB transaction and writes an audit event, history and notifications.
+- **Numbering.** One `Counter` row per prefix, locked with `SELECT … FOR UPDATE`.
+- **Contract-first.** The OpenAPI schema is generated, and the TS client is regenerated from it.
+
+---
+
+## Phase 0: Foundation (repo, tooling, design system)
+Goal: an empty but production-grade skeleton that runs with one command and has every quality gate wired up.
+
+| ID | Task | Agent | Deliverable |
+| --- | --- | --- | --- |
+| P0-T01 | Git init, `.gitignore` (old code, data, env), `.editorconfig`, README | H | repo + first commit (D-016) |
+| P0-T02 | Architecture doc + ADRs for D-001..D-022 | O | `docs/architecture.md`, `docs/adr/` |
+| P0-T03 | docker-compose: postgres 16, redis, minio; `.env.example` | S (O spec) | `docker compose up` healthy |
+| P0-T04 | Django skeleton: settings by env, DRF, drf-spectacular, storages, Celery, ruff, mypy, pytest-django | S (O spec) | `/api/health`, `/api/schema` |
+| P0-T05 | React skeleton: Vite + TS strict, Mantine, router, TanStack Query, orval, i18next (ar/en, RTL/LTR switch), ESLint, Vitest | S (O spec) | app boots in AR and EN |
+| P0-T06 | **Design system / theme** (frontend-design skill): tokens, navy rail, sand accent, Plex fonts self-hosted, light/dark, table→card < 700 px, 44–48 px targets | O design + S build | `theme/`, a component showcase page |
+| P0-T07 | Playwright harness: AR + EN projects, auth fixture, screenshot baseline | S | `npm run e2e` green |
+| P0-T08 | One-command scripts: `make`-style tasks (setup, test, lint, schema, e2e) for Windows + Docker | S | `scripts/` + docs |
+
+**Exit:** everything starts with one command, all gates run, and the owner signs off on the theme showcase.
+
+## Phase 1: Platform core (identity, security, shared services)
+| ID | Task | Agent |
+| --- | --- | --- |
+| P1-T01 | User model (keeps legacy fields: bcrypt hash compatibility, `pv`, flags, old id) | O |
+| P1-T02 | Login/logout/session API: 12 h idle / 72 h absolute, password version, disabled → logout, 4 throttle counters + 429 Retry-After, constant-time for unknown users, forced temp-password change (D-008) | O tests + S |
+| P1-T03 | RBAC: permission catalogue, roles, user-roles, seed of default roles (barcode 0/2/3/4/5/full/final + lab personas, lab = admin-only), admin API (D-003) | O |
+| P1-T04 | Audit log (append-only, before/after), encrypted secrets store | O tests + S |
+| P1-T05 | Counters + Arabic/phone normalisers (shared) | O tests + S |
+| P1-T06 | File storage service: private files, SHA-256, signed downloads, **chunked upload** (out-of-order, duplicate part, wrong hash) (D-021) | O tests + S |
+| P1-T07 | Request guards: 17 MB body → 413, cross-origin → 403, CSRF | S |
+| P1-T08 | Notifications (in-app; opening screen marks read) | S |
+| P1-T09 | Frontend: login, change password, app shell (rail, menus by permission), my account, language + theme toggles | S (O UX review) |
+| P1-T10 | Frontend admin: users (add, suspend, temp password), roles & permissions editor | S |
+| P1-T11 | E2E + acceptance tests for this phase | S, O review |
+
+**Exit:** admins manage users and roles, every security acceptance test passes, and the shell looks final.
+
+## Phase 2: Unified master data (D-012)
+| ID | Task | Agent |
+| --- | --- | --- |
+| P2-T01 | Domain model: Customer (code, class, ID/CR permission-hidden), EngineeringOffice, Plot (key, owner chain, boundaries, approval), Project (links barcode + all lab services) | O |
+| P2-T02 | APIs with search/filter/paging + policies | S |
+| P2-T03 | Screens: customers, offices, plots, projects (list ↔ card, detail, create/edit) | S |
+| P2-T04 | Tests + E2E | S, O review |
+
+## Phase 3: Barcode & Reports (production-critical)
+| ID | Task | Agent |
+| --- | --- | --- |
+| P3-T01 | Domain: report types (+ responsible users), reports (unique ci number, unique 80-bit token), versions, history, notes | O |
+| P3-T02 | Workflow state machine (statuses 0–7) + per-report flags policy (`edit/editppl/upload/send/reject/final/del/reup`); engineer restrictions | O tests + S |
+| P3-T03 | PDF upload/versions (live version not deletable), review, reject with reason | S |
+| P3-T04 | **Server stamping** service (pypdf + reportlab + qrcode): exact layout, rotation/crop-box aware, encrypted PDF refusal (D-009) | O |
+| P3-T05 | Final approval (stamp inside transaction) + bulk approve/restamp as Celery jobs with progress (D-010) | O tests + S |
+| P3-T06 | Dashboard with corrected counters (D-014), "my tasks", notifications | S |
+| P3-T07 | Screens: register, report detail (PDF viewer, versions, history, notes), upload, review/approve, bulk actions, exports (xlsx) | S (O UX review) |
+| P3-T08 | Tests + E2E + spec acceptance tests (approval chain, engineer restrictions, reject reason) | S, O review |
+
+## Phase 4: Public verification + importer → barcode go-live candidate
+| ID | Task | Agent |
+| --- | --- | --- |
+| P4-T01 | Public verifier page (no personal data, 120 bad codes/IP/h → 429), legacy `v.php?n=` route, uncached download (D-013) | O tests + S |
+| P4-T02 | Fake data generator mirroring the old data-folder layout | S (O spec) |
+| P4-T03 | Importer management command: accounts, barcode reports/versions/tokens/notes/history, master data, audit log; idempotent, dry-run, report (D-002) | O |
+| P4-T04 | Migration checklist verification script (counts, every token resolves) | S |
+| P4-T05 | Barcode go-live review: security review, accessibility audit, performance pass | O |
+
+**Milestone:** the barcode section and verification can replace the live system, pending a production hosting decision (D-004).
+
+## Phase 5: Lab common machinery
+| ID | Task | Agent |
+| --- | --- | --- |
+| P5-T01 | Tasks, alerts (24 h red via Celery beat), home "لوحة اليوم", persona menus | O + S |
+| P5-T02 | Intake inbox (pasted WhatsApp text, D-011) | S |
+| P5-T03 | Claude service: key admin (encrypted), model setting, rate limits, Saudi-ID scrubbing | O |
+| P5-T04 | Offline field-draft infrastructure: IndexedDB store, retry queue, idempotent submit, status indicator (D-022) | O |
+| P5-T05 | Trial flag per record + lab settings (stamp, templates, receipt settings) | S |
+
+## Phase 6: Soil lifecycle part A (intake → field)
+| ID | Task | Agent |
+| --- | --- | --- |
+| P6-T01 | 10-stage soil workflow state machine + stage events | O |
+| P6-T02 | Requests & registration (MG numbering) | S |
+| P6-T03 | Plots, deeds and maps: AI deed reading, map links, GPS/UTM (D-011) | S (O for AI flow) |
+| P6-T04 | Dispatch board "توزيع جسات غدًا" (days/lanes/stops) | S (O UX) |
+| P6-T05 | Driller iPad screens: route, arrived/problem, 4 mandatory photos, boreholes/layers/SPT/RQD, offline drafts | S (O review) |
+
+## Phase 7: Soil lifecycle part B (office → issued report)
+| ID | Task | Agent |
+| --- | --- | --- |
+| P7-T01 | Engineer review and description | S |
+| P7-T02 | Settlement calculations, ported from the 7 Excel templates, with golden tests against the workbooks | O |
+| P7-T03 | Report writing, review, recommendations summary (edit rules + freeze), final approval | O + S |
+| P7-T04 | Lab stamping (60 pt, first page, bottom-left) + verification token | S |
+
+## Phase 8: Level receipts (D-015)
+Working-day rules (11:00 cut-off, Friday), technician suggestion, visit with 8 photos (offline), comparison and auto-decision, letters (Gregorian + Hijri, templates, watermark until approved **and** paid), re-receipt, verification. **Agents:** O for the rules, S for the screens.
+
+## Phase 9: Samples · Phase 10: Compaction · Phase 11: Concrete
+Each: domain + workflow (O), API + screens + E2E (S), review (O). Compaction contracts auto-create linked samples and receipts ("ضمن العقد").
+
+## Phase 12: GeoSystem trial tools
+Standalone calculators, not linked to projects (S, O verifies the formulas).
+
+## Phase 13: Hardening and final handover
+- Full security review, accessibility audit (WCAG 2.1 AA) and performance pass.
+- Importer dry run on the full fake data set, including the localStorage-export path.
+- Production Docker images and a runbook (hosting still per D-004).
+- Final HANDOFF.md covering how to run, test, extend and migrate.
+
+---
+
+## Proposed defaults (need owner OK with this roadmap)
+1. **Toolchain:** Python 3.13 in Docker (pinned); `uv` for Python packages; `pnpm` for the frontend. The latest Django LTS line is pinned in P0-T04.
+2. **Freshness:** data refreshes after every action, on window focus, and with light polling (30 s) for counters and notifications. No websockets.
+3. **Email/SMS:** none. Notifications are in-app only, as today.
+4. **Lab order:** soil first, then receipts, samples, compaction, concrete, geo tools. Each step depends on the one before it.
+5. **Granularity:** one task = one approval. Before each task I say what it is, where it lands, which agent does it and why. After it I report results against the Definition of Done.

@@ -1,0 +1,46 @@
+# MKCL One Rebuild: Handoff (read this first)
+
+This is the entry point for any session, on any account, that continues this project.
+Read this file, then `DECISIONS.md`, then `ROADMAP.md`, then go on from **Current position** below.
+
+## Goal
+Rebuild **MKCL One**, the internal management system of Majaz Al-Khalij Co. Ltd. (geotechnical engineering and materials-testing lab, Al-Madinah, KSA), as a fully working **Django (backend) + React (frontend)** application. Quality targets: architecture, user flow and UX, code practices, design patterns, and a professional Arabic RTL admin design.
+
+## Working agreement with the owner (do not break)
+- **Never assume. Always confirm.** Every decision is asked as a survey (multiple choice via AskUserQuestion), one at a time, and recorded in `DECISIONS.md` with the reason.
+- Work **task by task**. Before starting a task, say what it is, where it lands and why, and get approval.
+- A multi-agent team is used: the stronger model (Opus) for architecture, logic and review; a cheaper model (Sonnet/Haiku) for well-specified implementation. Always say which agent does what.
+- Skills to use: grill-me (decisions), frontend-design (UI direction), Playwright (end-to-end tests), tdd, domain-modeling, codebase-design, code-review, accessibility-review.
+
+## Folder layout (root `f:\MKCL-Lab`)
+| Path | What |
+| --- | --- |
+| `HANDOFF.md` | This file: entry point and current position |
+| `DECISIONS.md` | Every question asked, options, owner's answer, reason |
+| `ROADMAP.md` | Phases and task list, with status (created after scope decisions) |
+| `backend/` | Django project (to be created) |
+| `frontend/` | React project (to be created) |
+| `PROJECT_SUMMARY.md` | Source requirements: the full behaviour of the current system (1,077 lines) |
+| `MKCL_One_Project_Report.docx` | Short executive summary of the same |
+| `docs/INFO.md` | Lists the inputs that give exact details: source code, 7 Excel workbooks, data export |
+| `old code/mkcl-one/` | The current PHP/JS system: `mkcl-lab/` (source, `tpl/` the 7 Excel templates as base64), `docs/rebuild/*.md` (~10,800 lines of detailed rebuild specs per module), `tests/` |
+
+## Source material: what was found (2026-12-24)
+- `PROJECT_SUMMARY.md` §1–14 is the master spec. Production part: **Barcode & Reports** section (report register, PDF upload, review, final approval, QR stamping, about 7,000 reports) plus the **public verification page**. Trial part: **Internal lab ERP** (soil 10-stage workflow, plots/deeds, dispatch, driller, settlement calcs, report writing, level receipts, compaction, samples, concrete, core registry, GeoSystem tools).
+- `old code/mkcl-one/docs/rebuild/` holds a detailed spec per module (00 overview … C0 shell/login/tests). Use it for exact Arabic wording, fields and formulas.
+- The real customer data export is **not** in this folder. Good: it must never go into Git.
+- Tooling on this machine: Python 3.14, Node 24, Docker available, no pandoc, root folder is not a git repo yet.
+
+## Current position
+- [x] Read all source files.
+- [x] Created HANDOFF.md and DECISIONS.md.
+- [x] Decision survey round 1: D-001..D-022 answered (session 2 resumed at D-015 after the first session was cut off by an account sign-in change).
+- [x] ROADMAP.md drafted (phases 0–13, task IDs, agents, proposed defaults).
+- [x] ROADMAP.md approved (D-023).
+- [ ] **Now:** P0-T01 (git init) proposed, waiting for the owner's go-ahead.
+- [ ] Phase 0: scaffolding (only after roadmap approval).
+
+## How to resume
+1. Read the four files above.
+2. Look at the last answered decision in `DECISIONS.md` and the first open item in **Current position**.
+3. Continue the survey or the task from there. Do not redo answered decisions unless the owner asks.

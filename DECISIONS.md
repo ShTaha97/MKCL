@@ -1,0 +1,218 @@
+# Decision Log
+
+Each entry: ID, date, question, options offered, **answer**, reason/notes. Answers come from the owner unless marked otherwise.
+Do not reopen an answered decision unless the owner asks.
+
+## D-000: Technology (given in the initial request)
+- **Date:** 2026-12-24
+- **Answer:** Django backend + React frontend, in two folders at the root, with the handoff documents beside them.
+- **Note:** this settles the "technology" item from PROJECT_SUMMARY §14 (the options there were PHP or Laravel).
+
+<!-- New decisions are appended below in order. -->
+
+## D-001: Scope
+- **Date:** 2026-12-24
+- **Question:** What should the finished app cover?
+- **Options:** Everything, phased / Barcode + verification only / Lab ERP first / Core + soil workflow
+- **Answer:** **Everything, phased.** Barcode & Reports + public verification first (production-critical). Then the lab modules one phase at a time, each finished and tested before the next.
+
+## D-002: Data migration
+- **Date:** 2026-12-24
+- **Question:** Import the live JSON/PDF data or start fresh?
+- **Options:** Build importer + test with fake data / Fresh start / Import later
+- **Answer:** **Build an importer and test it with fake data.** It is a Django management command that reads the old data-folder layout: accounts (keeping bcrypt hashes and `pv`), barcode reports, versions, verification tokens, notes/history, master data, audit log, lab synced records. It is tested only on a generated fake data set that mirrors the real layout. The owner runs it on the real export later. **Real customer data never enters this folder or Git.**
+- **Implication:** old `v.php?n=<token>` links must resolve in the new system (route or redirect), with tokens preserved exactly.
+
+## D-003: Permissions model
+- **Date:** 2026-12-24
+- **Question:** How to handle undecided roles?
+- **Options:** Data-driven RBAC with admin UI / Hard-code current roles / Admin-only for now
+- **Answer:** **Data-driven RBAC with an admin UI.**
+  - Permissions are fine-grained codes, e.g. `barcode.report.final_approve` or `lab.soil.dispatch`.
+  - Roles are named sets of permissions, editable by the admin in a screen.
+  - Default roles are seeded to mirror today's barcode roles (0/2/3/4/5, full, final) and the lab personas.
+  - **Every lab permission starts granted to admin only.**
+  - All checks are enforced on the server. The UI only hides what the server already refuses.
+  - Object-level rules (e.g. engineers see only their own reports; the per-report flags `edit/editppl/upload/send/reject/final/del/reup`) stay in code as policy functions, using permissions plus ownership.
+
+## D-004: Deployment target
+- **Date:** 2026-12-24
+- **Question:** Where will production run?
+- **Options:** VPS with Docker / Same cPanel hosting / Cloud managed / Local-dev only for now
+- **Answer:** **Local/dev only for now.** Production hosting will be decided later. Keep the project Docker-ready and settings 12-factor (environment variables), so any target is possible later. No deploy scripts in scope yet.
+
+## D-005: Database
+- **Date:** 2026-12-24
+- **Question:** Which database?
+- **Options:** PostgreSQL in Docker / SQLite / MySQL
+- **Answer:** **PostgreSQL in Docker** (docker-compose service, PostgreSQL 16). Tests run against PostgreSQL as well. Number allocation uses row locks in transactions.
+
+## D-006: Frontend UI foundation
+- **Date:** 2026-12-24
+- **Question:** Which component system for the RTL admin UI?
+- **Options:** Mantine + custom theme / Ant Design / shadcn+Tailwind / MUI
+- **Answer:** **Mantine + custom theme.** Base: React + TypeScript + Vite. Mantine for components, with a distinctive MKCL theme and RTL as first class.
+
+## D-007: Language
+- **Date:** 2026-12-24
+- **Question:** Which languages?
+- **Options:** Arabic default + English / Arabic only i18n-ready / Match today
+- **Answer:** **Arabic default + English across the whole app.** Full i18n from day one: every string lives in translation files, Arabic is the source of truth, and direction switches RTL/LTR. The spec's Arabic wording (statuses, messages, notifications, letters) is kept verbatim in the Arabic catalogue. Generated documents (letters, PDF reports) keep their specified language. Server error messages are localised too.
+
+## D-008: Authentication
+- **Date:** 2026-12-24
+- **Question:** Auth approach?
+- **Options:** Django sessions + CSRF / JWT / Sessions now, tokens later
+- **Answer:** **Django sessions + CSRF.**
+  - Same-origin: the API lives under `/api/`, and in dev Vite proxies `/api`. No CORS.
+  - Httponly session cookie, SameSite=Lax, Secure on HTTPS, session id rotated at login.
+  - 12 h idle and 72 h absolute expiry.
+  - A password version ends other sessions; disabled accounts are logged out.
+  - Login throttling with the spec's 4 counters (HTTP 429 + Retry-After), plus constant-time behaviour for unknown users.
+  - The Django CSRF token replaces the old `X-MKCL: 1` header.
+
+## D-009: QR stamping location
+- **Date:** 2026-12-24
+- **Question:** Browser or server stamping?
+- **Options:** Server-side in Django / Browser-side like today
+- **Answer:** **Server-side in Django** (pypdf + reportlab + qrcode).
+  - Final approval is one API call that stamps from the stored original inside the workflow transaction.
+  - Clients never upload "stamped" files.
+  - Layout follows the spec exactly: barcode stamp 45 pt, level M, 4-module quiet zone, bottom-right, every page, 10 pt margin, caption `<number> <YYYY-MM-DD>` in Helvetica-Bold ≤5.2 pt, clickable link, rotation/crop-box aware. Lab stamp: 60 pt, first page, bottom-left by default.
+  - Encrypted PDFs are refused with the spec's message.
+  - Bulk approve/restamp run as server jobs.
+
+## D-010: Background jobs
+- **Date:** 2026-12-24
+- **Question:** How to run background work?
+- **Options:** Celery + Redis / Django-Q2 / Synchronous
+- **Answer:** **Celery + Redis.** Worker and beat run as docker-compose services. Used for bulk approve/restamp with progress, AI calls, scheduled alerts (24 h red, storage warning) and date-based reminders. Tests run tasks eagerly.
+
+## D-011: Integrations and fake features
+- **Date:** 2026-12-24
+- **Question:** How to treat AI/WhatsApp/GPS/Troxler stubs?
+- **Options:** Real Claude, no fake features / Build real integrations / Everything manual
+- **Answer:** **Real Claude, no fake features.**
+  - Claude deed reading and header translation are implemented for real, through the official `anthropic` SDK. The admin enters the key in-app and it is stored encrypted at rest. The model is configurable (default per spec, `claude-sonnet-5-5`). The spec's rate limits apply (deed 20/user/h, 150/day; map links 60/user/h), plus Saudi-ID scrubbing (10 digits starting with 1 or 2).
+  - Fake features are removed and replaced with honest flows:
+    - WhatsApp requests: the user pastes the message text into an intake form.
+    - Client "we'll be at your site" texts: a copy-to-clipboard / wa.me link, not automatic sending.
+    - GPS: real browser Geolocation or manual UTM entry.
+    - Troxler readings: manual entry.
+  - Each sits behind a clean service interface so a real integration can be plugged in later.
+
+## D-012: Unify master data
+- **Date:** 2026-12-24
+- **Question:** Unify customers/projects/plots?
+- **Options:** Unify into one model / Keep separate / Shared customers only
+- **Answer:** **Unify into one model.**
+  - One `Customer` (5-letter + 4-digit code, class, ID/CR hidden by permission), one `EngineeringOffice`, one `Plot` register (key = plan digits + `#` + normalised plot, owner chain, boundaries, approval).
+  - One `Project` that barcode reports and every lab service (soil MG, receipt, compaction, sample, concrete) link to.
+  - One `Counter` row per prefix, allocated with `SELECT … FOR UPDATE`, so no collisions.
+  - One Arabic normaliser and one phone normaliser.
+  - The importer maps old barcode and lab records onto this model.
+
+## D-013: Public verification of lab documents
+- **Date:** 2026-12-24
+- **Question:** Verify lab QR codes?
+- **Options:** One verifier with random tokens / Verify by number / Barcode only
+- **Answer:** **One verifier with random tokens.** Every issued document (barcode report, soil report, receipt letter, later compaction and concrete reports) gets an unguessable 80-bit token that never changes. One public page verifies them all: no personal data, 120 bad codes/IP/hour, then 429. Old `v.php?n=<token>` links keep working through a route/redirect.
+
+## D-014: Barcode dashboard counters
+- **Date:** 2026-12-24
+- **Question:** Legacy or corrected dashboard counts?
+- **Options:** Correct counts / Keep legacy / Show both
+- **Answer:** **Correct counts per status.** Completed = 5 (منتهي) and awaiting final approval = 7, plus cards for uploaded (3), rejected (4), in progress (1) and "my tasks". Legacy statuses 0/2 count toward totals only.
+
+## D-015: Level-receipt payment rule
+- **Date:** 2026-12-24
+- **Question:** How should payment interact with level-receipt letter approval?
+- **Options:** Pay any time, watermark lifts / Payment blocks final approval / Keep today's behaviour / Approver can waive payment
+- **Answer:** **Pay any time, watermark lifts.**
+  - Payment never blocks approval.
+  - Payment can be recorded before or after approval. It needs a permission and is written to the audit log.
+  - The clean letter (no "مسودة" watermark) is issued only once the letter is **both approved and paid**. Until then every render carries the watermark.
+  - This fixes today's bug where an approved unpaid letter stays a draft forever.
+
+## D-016: Version control
+- **Date:** 2026-12-24
+- **Question:** How to set up git?
+- **Options:** Git init, exclude old code / Include everything / Git + GitHub remote / No git
+- **Answer:** **Git init at the root, with `old code/` excluded.**
+  - Tracked: `backend/`, `frontend/`, the docs and the handoff files.
+  - Ignored: `old code/`, any data or import folders, `.env` files and secrets, so real customer data never enters history.
+  - Work goes on feature branches with one commit per finished task. No remote for now.
+
+## D-017: API style
+- **Date:** 2026-12-24
+- **Question:** How does React talk to Django?
+- **Options:** DRF + OpenAPI typed client / DRF + hand-written client / Django Ninja / GraphQL
+- **Answer:** **DRF + OpenAPI typed client.**
+  - Django REST Framework, with drf-spectacular generating the OpenAPI schema.
+  - The TypeScript client and types are generated with orval, and TanStack Query handles fetching and caching.
+  - The schema is the contract between backend and frontend. CI later checks that the generated client is up to date.
+
+## D-018: Testing bar (Definition of Done)
+- **Date:** 2026-12-24
+- **Question:** What must pass before a task is done?
+- **Options:** TDD + Playwright per feature / Backend TDD + E2E per phase / Pragmatic coverage
+- **Answer:** **TDD + Playwright per feature.** A task is done only when all of these hold:
+  - **Backend:** pytest (pytest-django) is written test-first for services, permissions and workflows, with ≥ 90% coverage on domain logic. Tests run on PostgreSQL.
+  - **Frontend:** Vitest + Testing Library cover the components and hooks.
+  - **End to end:** Playwright covers every user flow, in both Arabic RTL and English.
+  - The spec's acceptance tests (PROJECT_SUMMARY §14) are re-implemented.
+  - Ruff, mypy, ESLint and tsc are clean.
+  - An Opus code review passes.
+  - The owner approves before the next task starts.
+
+## D-019: Agent team
+- **Date:** 2026-12-24
+- **Question:** How to split work between models?
+- **Options:** Opus plans/reviews + Sonnet builds / Opus + Haiku / Opus only / Sonnet only
+- **Answer:** **Opus plans and reviews, Sonnet builds.**
+  - **Opus** (the main session) owns the architecture, domain models, and workflow and permission logic. It writes the task specs and the tests first, and it reviews every diff.
+  - **Sonnet** subagents implement against those specs: endpoints, serializers, React screens and Playwright tests.
+  - **Haiku** does only mechanical work: translation-key extraction, fixtures and renames.
+  - Agents run in parallel only on independent tasks. Each task report says which agent did what.
+
+## D-020: Visual direction
+- **Date:** 2026-12-24
+- **Question:** What look for the admin UI?
+- **Options:** Evolve current identity / Fresh modern identity / Neutral enterprise / Mockups first
+- **Answer:** **Evolve the current identity.**
+  - **Colour:** keep the oxford-blue brand (#3f66b0), refined into a full Mantine token system: a deep navy sidebar, warm neutral surfaces, and an earth/sand accent that suits a geotechnical lab.
+  - **Type:** IBM Plex Sans Arabic + IBM Plex Sans (Latin), self-hosted, which fixes the missing-font gap.
+  - **Modes:** light and dark.
+  - **Layout:** dense data tables. Below 700 px, tables become cards.
+  - **Touch targets:** 44–48 px for field technicians.
+  - The frontend-design skill is used to set the theme in Phase 0.
+
+## D-021: File storage
+- **Date:** 2026-12-24
+- **Question:** Where do uploaded files live?
+- **Options:** django-storages + MinIO in dev / Local disk volume / Database
+- **Answer:** **django-storages, with MinIO (S3-compatible) in docker-compose for dev.**
+  - Production can later point at any S3 service, or at local disk, through env vars only.
+  - Files are private and served only through permission-checked, short-lived download URLs (or streamed by Django).
+  - A SHA-256 is stored per file for integrity checks.
+  - Chunked upload is kept for large PDFs.
+
+## D-022: Offline behaviour
+- **Date:** 2026-12-24
+- **Question:** How much offline support?
+- **Options:** Online app + offline field drafts / Fully online / Full offline-first PWA
+- **Answer:** **An online app, with offline drafts on the field screens only.**
+  - The server is authoritative everywhere. The generic sync engine, opaque JSON records and last-writer-wins are dropped.
+  - Only the field screens (driller route/log, level-receipt visit) keep drafts and photos in IndexedDB while offline. They submit through a retry queue when the connection returns, with a visible "saved on device / sent" indicator.
+  - The server validates every submission, and submissions are idempotent (a client-generated UUID).
+  - Lab modules that today live only in one browser's localStorage get real server models. Their data comes over through the importer from a localStorage export (spec migration step 4).
+
+## D-023: Roadmap approval
+- **Date:** 2026-12-24
+- **Question:** Approve ROADMAP.md (phases 0–13, agent split, proposed defaults)?
+- **Answer:** **Approved as drafted, including the 5 proposed defaults:**
+  1. Python 3.13 in Docker, with uv and pnpm.
+  2. Refresh after each action, on focus, and by 30 s polling for counters. No websockets.
+  3. In-app notifications only.
+  4. Lab order: soil → receipts → samples → compaction → concrete → geo tools.
+  5. One task per approval.
