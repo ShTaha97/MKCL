@@ -37,8 +37,9 @@ Rebuild **MKCL One**, the internal management system of Majaz Al-Khalij Co. Ltd.
 - [x] Decision survey round 1: D-001..D-022 answered (session 2 resumed at D-015 after the first session was cut off by an account sign-in change).
 - [x] ROADMAP.md drafted (phases 0–13, task IDs, agents, proposed defaults).
 - [x] ROADMAP.md approved (D-023).
-- [ ] **Now:** P0-T01 (git init) proposed, waiting for the owner's go-ahead.
-- [ ] Phase 0: scaffolding (only after roadmap approval).
+- [x] P0-T01 git init done (commit 74e26fc on main; work continues on branch chore/p0-foundation). Agent: Haiku, verified by Opus.
+- [ ] **Now:** P0-T02 (architecture doc + ADRs) proposed, waiting for the owner's go-ahead.
+- [ ] Phase 0: remaining tasks P0-T02..P0-T08 (see ROADMAP.md).
 
 ## How to resume
 1. Read the four files above.
