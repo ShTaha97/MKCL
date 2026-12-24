@@ -1,0 +1,261 @@
+# MKCL One: Architecture
+
+Status: **Draft for owner review (P0-T02).** The decisions behind it are in `../DECISIONS.md`, and one ADR per decision is in `adr/`.
+Audience: the engineers and agents who build and maintain the system.
+
+---
+
+## 1. System context
+
+MKCL One is the internal system of a geotechnical and materials-testing lab. Staff use it to register work, move it through workflows, and issue PDF reports and letters. The public uses one page of it: scanning the QR code on an issued document to check that it is genuine.
+
+```mermaid
+flowchart LR
+  staff([Staff: office, lab, managers]) -->|HTTPS, session cookie| web
+  field([Field staff: drillers, receipt technicians on iPads]) -->|HTTPS, offline drafts| web
+  public([Anyone holding a printed report]) -->|scan QR| verify
+  subgraph MKCL One
+    web[React SPA] -->|/api/ JSON, CSRF| api[Django + DRF]
+    verify[Public verify page] --> api
+    api --> db[(PostgreSQL 16)]
+    api --> files[(Object storage: MinIO / S3)]
+    api --> redis[(Redis)]
+    worker[Celery worker + beat] --> db
+    worker --> files
+    redis --> worker
+  end
+  api -->|deed reading, translation| claude[[Anthropic Claude API]]
+  worker --> claude
+```
+
+Everything runs from one `docker-compose.yml`: `db`, `redis`, `minio`, `backend`, `worker`, `beat`, plus `frontend` in dev (D-004, D-005, D-010, D-021).
+
+## 2. Guiding principles
+1. **The server is authoritative.** All rules, numbering, permissions and calculations run on the server, and the browser never decides anything. The old lab's browser-side rules and opaque JSON sync are dropped (D-022).
+2. **Modular monolith.** There is one Django project, split into apps along business boundaries, and dependencies point only "downward" (see §4). Nothing is split into microservices.
+3. **Thin views, rich services.** HTTP code validates the input, calls one service function, and serialises the output.
+4. **Explicit workflows.** Every status field is driven by a declared transition table, never by ad-hoc `status = x`.
+5. **Contract-first API.** The OpenAPI schema is generated from the code, and the TypeScript client is generated from the schema (D-017).
+6. **Secure by default.** Every endpoint denies access unless a permission allows it. The UI hides only what the server already refuses (D-003).
+7. **Arabic first.** RTL, the exact Arabic wording from the spec, and English as a full second language (D-007).
+
+## 3. Backend layout
+
+```
+backend/
+  config/            settings/ (base, dev, test, prod — all read env vars), urls.py, celery.py, asgi/wsgi
+  apps/
+    core/            BaseModel (uuid pk + created/updated), AuditEvent, Counter, normalisers,
+                     SecretStore (encrypted), storage service, chunked upload, request guards
+    accounts/        User, sessions/throttling, Permission catalogue, Role, UserRole, policies helpers
+    masterdata/      Customer, EngineeringOffice, Plot (+owners, boundaries), Project
+    notifications/   Notification + service `notify(users, kind, target, text_key, params)`
+    verification/    IssuedDocument (token → target), public view, legacy v.php route
+    barcode/         ReportType, Report, ReportVersion, ReportNote, ReportHistory, workflow, stamping, jobs
+    ai/              Claude client wrapper, rate limits, ID scrubbing, prompts
+    lab_core/        Task, Alert, IntakeMessage, LabSetting, trial flag, home dashboard
+    soil/            SoilProject stages, dispatch, boreholes/layers/SPT/RQD, calculations, report flow
+    receipts/        LevelReceipt, Visit, Photo, Letter
+    samples/ compaction/ concrete/ geotools/
+    importer/        management commands: generate_fake_legacy, import_legacy
+```
+
+Each domain app has the same internal shape:
+
+| File | Responsibility |
+| --- | --- |
+| `models.py` | Tables, constraints and indexes. No business logic beyond simple properties. |
+| `workflow.py` | The transition table for each stateful model (see §6). |
+| `services.py` | Use cases (`create_report`, `upload_version`, `final_approve` …). Each one is transactional and writes audit + history + notifications. |
+| `policies.py` | Object-level permission functions (`can_upload(user, report)`), and the per-object `flags` dict sent to the UI. |
+| `selectors.py` | Read queries: lists, search and dashboard counts, tuned with `select_related` and annotations. |
+| `api/` | DRF serializers, viewsets/views and routers. Thin. |
+| `tasks.py` | Celery tasks, which only call services. |
+| `tests/` | pytest: services, policies, workflow, API, factories (factory_boy). |
+
+### Dependency rules
+```mermaid
+flowchart BT
+  core --> accounts
+  accounts --> masterdata
+  accounts --> notifications
+  masterdata --> barcode
+  masterdata --> lab_core
+  notifications --> barcode
+  notifications --> lab_core
+  verification --> barcode
+  verification --> soil
+  verification --> receipts
+  ai --> soil
+  lab_core --> soil --> receipts
+  lab_core --> samples
+  lab_core --> compaction
+  lab_core --> concrete
+  receipts --> compaction
+  samples --> compaction
+```
+An arrow `A --> B` means **B may import A**. `core` and `accounts` import no domain app. `verification` defines an `IssuedDocument` registry, and domain apps register their documents in it (verification never imports a domain app). Import-linter enforces this in CI.
+
+## 4. Identity, sessions and permissions
+
+**Sessions (D-008).** Django's session framework (DB-backed), with an httponly `SameSite=Lax` cookie that is `Secure` in production. The session id rotates at login.
+- A middleware enforces the 12 h idle and 72 h absolute limits, and compares the session's stored `password_version` with the user's current one. A mismatch, or a disabled account, ends the session.
+- Login throttling uses Redis counters per username, per IP, and per username+IP (plus a global counter), with HTTP 429 and `Retry-After`. Unknown usernames still run a dummy password hash, so the response time is constant.
+- Legacy bcrypt hashes are accepted through a `BCryptPasswordHasher` and upgraded at the next login (D-002).
+
+**RBAC (D-003).**
+```mermaid
+erDiagram
+  USER ||--o{ USER_ROLE : has
+  ROLE ||--o{ USER_ROLE : grants
+  ROLE }o--o{ PERMISSION : contains
+  PERMISSION { string code "barcode.report.final_approve" string module string label_ar string label_en }
+```
+- Permission codes are declared in code: a catalogue in each app, synced to the DB by a migration/command.
+- Roles live in the DB and the admin edits them. Seeded roles mirror barcode roles 0/2/3/4/5, *full* and *final*, plus the lab personas. Every `lab.*` permission is seeded to the admin role only.
+- There are two layers of checks:
+  1. **Coarse:** a DRF permission class checks `user.has_perm_code(code)` per endpoint and action.
+  2. **Object level:** `policies.py` combines permission + ownership + status (for example the barcode flags `edit/editppl/upload/send/reject/final/del/reup`, spec §4.2).
+- Every object response includes `flags`, so the UI renders exactly the actions the server will accept.
+- `GET /api/me` returns the user, their permission codes and their menu, so the frontend never hard-codes roles.
+
+## 5. Data model highlights
+
+- **Unified master data (D-012).**
+  - `Customer` has a code: 5 letters + 4 digits.
+  - `Plot` has a unique key: `plan digits + "#" + normalised plot`.
+  - `Project` is the one hub that barcode reports and every lab service hang from (FK `project`).
+- **Numbering.**
+  - Each prefix has one `Counter(prefix, last_value, padding)` row. `allocate(prefix)` runs `SELECT … FOR UPDATE` inside the caller's transaction, so numbers never collide (`MG-`, `RC-`, `MGDL-`, …).
+  - Barcode numbers keep the spec's "next number" rule (prefix + digits + suffix, padding kept). Their uniqueness is case-insensitive, enforced by a functional unique index on `upper(number)`.
+- **Audit.** `AuditEvent(actor, action, target_type, target_id, before, after, ip, at)` is append-only (no update or delete permission, and a DB trigger guards against UPDATE/DELETE). Services write it, not signals, so every event has business meaning.
+- **Soft delete.** Barcode status 6 and similar states are statuses, not row deletions. Nothing a user can see is ever hard-deleted.
+- **Trial data.** Lab records carry `is_trial`. Trial numbering uses separate counters (`RC-9001`, `TEST-001`), and verification shows trial documents as trial.
+
+## 6. Workflows as state machines
+
+Each workflow is a declared table of transitions:
+
+```python
+TRANSITIONS = {
+  "send":   Transition(source={UPLOADED}, target=AWAITING_FINAL, policy=can_send, notify=notify_finals),
+  "reject": Transition(source={UPLOADED, AWAITING_FINAL}, target=REJECTED, policy=can_reject, requires_reason=True, ...),
+  ...
+}
+```
+`run_transition(obj, name, actor, **payload)` does the following, in one DB transaction with the row locked:
+1. Checks the source state and the policy.
+2. Runs the side effect.
+3. Sets the new state.
+4. Writes history and an audit event.
+5. Queues notifications (`transaction.on_commit`).
+
+The same engine drives all the workflows below.
+
+**Barcode report (spec §4.2):**
+```mermaid
+stateDiagram-v2
+  [*] --> InProgress: create
+  InProgress --> Uploaded: upload PDF
+  Rejected --> Uploaded: upload PDF
+  Uploaded --> Uploaded: replace PDF (archived as version)
+  Uploaded --> AwaitingFinal: send
+  Uploaded --> Rejected: reject (reason)
+  AwaitingFinal --> Rejected: reject (reason)
+  AwaitingFinal --> Finished: final approve (server stamps QR)
+  Finished --> AwaitingFinal: re-upload new version (QR keeps serving last approved)
+  Finished --> Finished: restamp
+  InProgress --> Deleted: delete (full)
+  Uploaded --> Deleted
+  Rejected --> Deleted
+  AwaitingFinal --> Deleted
+  Finished --> Deleted
+```
+Codes keep the legacy numbers (1 قيد التنفيذ, 3 تم رفع التقرير, 4 تم رفض التقرير, 5 منتهي, 6 تم حذفه, 7 بانتظار الموافقة النهائية). Codes 0 and 2 exist for imported data only.
+
+**Soil project:** 10 stages (agreement → registration → scheduling → site work → description → log and calculations → writing → review → final approval → archive). Each stage passed is stamped `{by, at}`, and moving back clears the later stamps.
+
+**Level receipt:** new → assigned → visited → decided → approved. Payment is independent: the letter is clean only when it is **approved and paid** (D-015).
+
+## 7. Files, PDFs and stamping
+
+- **Storage (D-021).** All files go through `core.storage`, which wraps django-storages S3 (MinIO in dev). Each `StoredFile(key, sha256, size, content_type, uploaded_by)` row is private.
+  - Downloads go through a permission-checked endpoint that either streams the file or redirects to a short-lived presigned URL.
+  - Non-managers who ask for the original of a stamped report get the stamped copy.
+- **Chunked upload** (spec §5.2): `start` (size, sha256) → `part` (index; idempotent, any order) → `finish`. The server reassembles the parts, verifies the SHA-256, and archives the session. It is used for files over 8 MB. The request body limit is 17 MB, and anything above it gets 413.
+- **Stamping (D-009).** `barcode.stamping.stamp(original_pdf, token, caption) -> bytes` uses pypdf + reportlab + qrcode.
+  - It always starts from the stored original. It reads each page's rotation and crop box, and places a 45 pt level-M QR with a 4-module quiet zone, a white box and grey border, a 10 pt margin, and a caption in Helvetica-Bold ≤ 5.2 pt, with a link annotation, on every page.
+  - The lab variant is 60 pt, on the first page, at the bottom-left.
+  - Encrypted PDFs raise a domain error with the spec's message.
+  - The stamper is a pure function, golden-tested against fixture PDFs (rotated, cropped, multi-page).
+- **Final approval** = one service call: lock the report → stamp → store the stamped version → set the status → register/confirm the verification token → notify. Bulk approve and restamp are Celery jobs, with progress shown in the UI.
+
+## 8. Public verification (D-013)
+
+- `IssuedDocument(token CHAR(20) hex = 80 bits, kind, target, issued_at, is_trial)`. The token is created once and never changes.
+- `GET /v/<token>` (the React public route) calls `GET /api/public/verify/<token>`. The legacy `/v.php?n=<token>` redirects to it with 301.
+- The response contains no personal data. `&dl=1` streams the currently approved stamped PDF with `Cache-Control: no-store`.
+- A Redis counter allows 120 bad codes per IP per clock hour, then returns 429 with the spec's Arabic message.
+
+## 9. Background jobs (D-010)
+
+Celery with Redis as broker and result backend. The queues are `default`, `pdf` (stamping, concurrency 3) and `ai`. Beat runs the 24 h red alerts, the storage warning, and the date reminders (sample disposal). Tasks are idempotent and call services. In tests they run eagerly. Job progress lives in a `Job` model that the UI polls.
+
+## 10. AI integration (D-011)
+
+`ai.client` wraps the official `anthropic` SDK.
+- The admin enters the API key, which `SecretStore` keeps encrypted at rest. The model is a setting (default `claude-sonnet-5-5`).
+- Rate limits: deed reading 20 per user per hour and 150 per day; map links 60 per user per hour. Saudi IDs (10 digits starting with 1 or 2) are scrubbed from both input and output.
+- Calls run as Celery tasks, and the UI shows a pending state. All other "integrations" (WhatsApp intake, client texts, GPS, Troxler) are honest manual flows behind service interfaces.
+
+## 11. Frontend architecture
+
+```
+frontend/src/
+  app/        providers (Mantine, Query, i18n, Router), AppShell (rail + header), route guards, error boundary
+  theme/      tokens, Mantine theme, fonts (IBM Plex Sans Arabic / IBM Plex Sans, self-hosted), dark mode
+  i18n/       ar/*.json (source of truth), en/*.json, direction switch (dir + Mantine DirectionProvider)
+  api/        generated by orval from /api/schema (types + TanStack Query hooks) — never edited by hand
+  shared/     DataTable (table ↔ cards < 700 px), FilterBar, StatusBadge, PdfViewer, FileUpload (chunked),
+              ConfirmDialog with reason, PermissionGate (uses server flags), EmptyState, PageHeader
+  features/   <module>/ pages, components, hooks — one folder per backend app
+  offline/    IndexedDB draft store + submit queue (field screens only)
+  public/     verification page (no auth, minimal bundle)
+```
+- **Server state:** TanStack Query only. There is no global store for server data; UI-only state stays in component state or the URL (filters live in the query string, so views are shareable).
+- **Freshness (D-023):** data is invalidated after every mutation, refetched on window focus, and counters/notifications are polled every 30 s.
+- **Permissions:** the menu comes from `/api/me`, and actions are rendered from each object's `flags`.
+- **Routing:** lazy-loaded routes per feature. The public verify route is a separate entry chunk.
+- **Forms:** Mantine Form + zod schemas, with server validation errors mapped onto the fields.
+- **Offline field drafts (D-022):** the driller and receipt-visit screens write to IndexedDB on every change. Submitting enqueues a request with a client UUID (the server treats it as an idempotency key). The queue retries with backoff when back online, and a status chip shows "محفوظ على الجهاز / تم الإرسال".
+
+## 12. API conventions
+
+- REST under `/api/v1/…`, with plural nouns and actions as sub-resources (`POST /reports/{id}/send`).
+- Errors follow one shape: `{code, message, fields?}`. `message` is localised from `Accept-Language`, and `code` is stable for tests.
+- Lists use page-number pagination (50 per page, as in the spec) with `?search=`, filter params and `?ordering=`.
+- drf-spectacular serves `/api/schema` and `/api/docs` (dev only). `pnpm api:gen` regenerates the client, and CI fails if the generated client is out of date.
+
+## 13. Security baseline (spec §2.4)
+
+- Same-origin only, with no CORS. CSRF is enforced on every unsafe method. An Origin/Referer check rejects cross-origin POSTs with 403.
+- Headers: a strict CSP (no inline script), HSTS in production, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`.
+- Uploads are checked by magic bytes, not the extension. PDFs are parsed in the worker with limits.
+- Secrets come only from env vars or `SecretStore`, and no secret or customer data ever goes into git.
+- Personal IDs and CR numbers are hidden by permission at the serializer level.
+
+## 14. Testing (D-018)
+
+| Layer | Tool | What |
+| --- | --- | --- |
+| Domain | pytest + factory_boy on PostgreSQL | services, workflows, policies, numbering under concurrency, stamping golden files (≥ 90% on domain code) |
+| API | pytest + DRF test client | permissions per role, error shapes, the spec's acceptance tests |
+| Frontend unit | Vitest + Testing Library | components, hooks, form logic |
+| E2E | Playwright (projects `ar-rtl`, `en-ltr`) | every user flow, plus screenshot checks of key screens |
+| Static | ruff, mypy (django-stubs), import-linter, ESLint, tsc --strict | run on every task |
+
+## 15. Environments
+
+- **Dev:** `docker compose up` brings up everything. Vite serves on port 5173 and proxies `/api` and `/v.php` to Django on 8000. MinIO's console is on 9001.
+- **Test:** the same compose services, with a separate DB per run.
+- **Prod:** undecided (D-004). The images are built to be 12-factor, so any host is possible later.

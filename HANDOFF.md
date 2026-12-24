@@ -38,7 +38,8 @@ Rebuild **MKCL One**, the internal management system of Majaz Al-Khalij Co. Ltd.
 - [x] ROADMAP.md drafted (phases 0–13, task IDs, agents, proposed defaults).
 - [x] ROADMAP.md approved (D-023).
 - [x] P0-T01 git init done (commit 74e26fc on main; work continues on branch chore/p0-foundation). Agent: Haiku, verified by Opus.
-- [ ] **Now:** P0-T02 (architecture doc + ADRs) proposed, waiting for the owner's go-ahead.
+- [x] P0-T02 written by Opus: docs/architecture.md, docs/adr/0001..0022 + README. Rendered page (owner-private): https://claude.ai/artifact/KGaiZZC2KB7U4NoWXf6sVs
+- [ ] **Now:** owner review of the architecture (P0-T02). Next proposed task: P0-T03 docker-compose.
 - [ ] Phase 0: remaining tasks P0-T02..P0-T08 (see ROADMAP.md).
 
 ## How to resume
