@@ -216,3 +216,8 @@ Do not reopen an answered decision unless the owner asks.
   3. In-app notifications only.
   4. Lab order: soil → receipts → samples → compaction → concrete → geo tools.
   5. One task per approval.
+
+## D-024: Architecture approval
+- **Date:** 2026-12-24
+- **Question:** Approve docs/architecture.md and the ADRs (P0-T02)?
+- **Answer:** **Approved as written.**
