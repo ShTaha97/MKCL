@@ -143,6 +143,7 @@ Standalone calculators, not linked to projects (S, O verifies the formulas).
 - Full security review, accessibility audit (WCAG 2.1 AA) and performance pass.
 - Importer dry run on the full fake data set, including the localStorage-export path.
 - Production Docker images and a runbook (hosting still per D-004).
+- Production object storage: the SeaweedFS filer (port 8888) and internal ports have no authentication and bypass S3 auth. Close them off or use a managed S3 service. Enable SSE-S3 encryption at rest. (Found in P0-T03.)
 - Final HANDOFF.md covering how to run, test, extend and migrate.
 
 ---

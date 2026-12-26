@@ -40,11 +40,12 @@ Rebuild **MKCL One**, the internal management system of Majaz Al-Khalij Co. Ltd.
 - [x] P0-T01 git init done (commit 74e26fc on main; work continues on branch chore/p0-foundation). Agent: Haiku, verified by Opus.
 - [x] P0-T02 written by Opus: docs/architecture.md, docs/adr/0001..0022 + README. Rendered page (owner-private): https://claude.ai/artifact/KGaiZZC2KB7U4NoWXf6sVs
 - [x] Architecture approved (D-024).
-- [~] **Now:** P0-T03 resumed 2026-12-26. Docker's disk was moved to F:\\DockerDesktopWSL after a reboot; C: has 16 GB free and Docker works. History:
+- [x] P0-T03 done 2026-12-26 (Sonnet built, Opus verified): docker-compose.yml with db (postgres:16.11-alpine), redis (7.4.7-alpine), s3 (chrislusf/seaweedfs:4.59, auth on, keys from .env) and the one-shot s3-init (bucket mkcl-files). Anonymous S3 gets 403. Earlier attempts: Docker's disk was moved to F:\\DockerDesktopWSL after a reboot; C: has 16 GB free and Docker works. History:
   - MinIO images vanished, so SeaweedFS replaces it (D-025).
   - C: is 100% full, so Docker went read-only. The owner chose to move Docker's disk image to F:. The first move attempt failed and left a copy at F:\DockerDesktopWSL, which is being deleted with the owner's approval. Next: the owner redoes the move to F:\DockerData, then Opus verifies `docker info` and re-runs P0-T03 (Sonnet).
   - Pulled OK: postgres:16.11-alpine, redis:7.4.7-alpine.
-- [ ] Phase 0: remaining tasks P0-T02..P0-T08 (see ROADMAP.md).
+- [ ] **Now:** owner review of P0-T03 extras + next task P0-T04 (Django skeleton).
+- [ ] Phase 0: remaining tasks P0-T04..P0-T08 (see ROADMAP.md).
 
 ## How to resume
 1. Read the four files above.
