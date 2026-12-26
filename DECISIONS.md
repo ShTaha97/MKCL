@@ -221,3 +221,11 @@ Do not reopen an answered decision unless the owner asks.
 - **Date:** 2026-12-24
 - **Question:** Approve docs/architecture.md and the ADRs (P0-T02)?
 - **Answer:** **Approved as written.**
+
+## D-025: S3 store for development (amends D-021)
+- **Date:** 2026-12-26
+- **Question:** The official MinIO Docker images are no longer downloadable (removed from Docker Hub, Quay and GHCR). Which S3-compatible store should run in dev?
+- **Options:** SeaweedFS 4.59 / Garage v2.6.0 / Bitnami legacy MinIO / Local disk in dev
+- **Answer:** **SeaweedFS, pinned to `chrislusf/seaweedfs:4.59`.** It is Apache-2.0 licensed, actively maintained, and runs as one container with the S3 API.
+  - The Django side is unchanged: django-storages with the S3 API (D-021).
+  - Every "MinIO" mention in the docs now means "the S3-compatible store (SeaweedFS in dev)".

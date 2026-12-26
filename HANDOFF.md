@@ -7,7 +7,7 @@ Read this file, then `DECISIONS.md`, then `ROADMAP.md`, then go on from **Curren
 Rebuild **MKCL One**, the internal management system of Majaz Al-Khalij Co. Ltd. (geotechnical engineering and materials-testing lab, Al-Madinah, KSA), as a fully working **Django (backend) + React (frontend)** application. Quality targets: architecture, user flow and UX, code practices, design patterns, and a professional Arabic RTL admin design.
 
 ## Working agreement with the owner (do not break)
-- **Never assume. Always confirm.** Every decision is asked as a survey (multiple choice via AskUserQuestion), one at a time, and recorded in `DECISIONS.md` with the reason.
+- **Never assume. Always confirm.** Every question, including task go-aheads and approvals, is asked as a survey (never plain text). Every decision is asked as a survey (multiple choice via AskUserQuestion), one at a time, and recorded in `DECISIONS.md` with the reason.
 - Work **task by task**. Before starting a task, say what it is, where it lands and why, and get approval.
 - A multi-agent team is used: the stronger model (Opus) for architecture, logic and review; a cheaper model (Sonnet/Haiku) for well-specified implementation. Always say which agent does what.
 - Skills to use: grill-me (decisions), frontend-design (UI direction), Playwright (end-to-end tests), tdd, domain-modeling, codebase-design, code-review, accessibility-review.
@@ -40,7 +40,10 @@ Rebuild **MKCL One**, the internal management system of Majaz Al-Khalij Co. Ltd.
 - [x] P0-T01 git init done (commit 74e26fc on main; work continues on branch chore/p0-foundation). Agent: Haiku, verified by Opus.
 - [x] P0-T02 written by Opus: docs/architecture.md, docs/adr/0001..0022 + README. Rendered page (owner-private): https://claude.ai/artifact/KGaiZZC2KB7U4NoWXf6sVs
 - [x] Architecture approved (D-024).
-- [ ] **Now:** P0-T03 (docker-compose + .env.example) proposed, waiting for the owner's go-ahead.
+- [~] **Now:** P0-T03 resumed 2026-12-26. Docker's disk was moved to F:\\DockerDesktopWSL after a reboot; C: has 16 GB free and Docker works. History:
+  - MinIO images vanished, so SeaweedFS replaces it (D-025).
+  - C: is 100% full, so Docker went read-only. The owner chose to move Docker's disk image to F:. The first move attempt failed and left a copy at F:\DockerDesktopWSL, which is being deleted with the owner's approval. Next: the owner redoes the move to F:\DockerData, then Opus verifies `docker info` and re-runs P0-T03 (Sonnet).
+  - Pulled OK: postgres:16.11-alpine, redis:7.4.7-alpine.
 - [ ] Phase 0: remaining tasks P0-T02..P0-T08 (see ROADMAP.md).
 
 ## How to resume
