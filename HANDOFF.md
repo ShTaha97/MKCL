@@ -44,7 +44,8 @@ Rebuild **MKCL One**, the internal management system of Majaz Al-Khalij Co. Ltd.
   - MinIO images vanished, so SeaweedFS replaces it (D-025).
   - C: is 100% full, so Docker went read-only. The owner chose to move Docker's disk image to F:. The first move attempt failed and left a copy at F:\DockerDesktopWSL, which is being deleted with the owner's approval. Next: the owner redoes the move to F:\DockerData, then Opus verifies `docker info` and re-runs P0-T03 (Sonnet).
   - Pulled OK: postgres:16.11-alpine, redis:7.4.7-alpine.
-- [ ] **Now:** owner review of P0-T03 extras + next task P0-T04 (Django skeleton).
+- [x] P0-T03 extras kept and MinIO images removed (D-026). Backend runs in Docker (D-027).
+- [~] **Now:** P0-T04 Django skeleton approved, in progress (Opus spec + tests, Sonnet build).
 - [ ] Phase 0: remaining tasks P0-T04..P0-T08 (see ROADMAP.md).
 
 ## How to resume

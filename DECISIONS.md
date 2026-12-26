@@ -229,3 +229,21 @@ Do not reopen an answered decision unless the owner asks.
 - **Answer:** **SeaweedFS, pinned to `chrislusf/seaweedfs:4.59`.** It is Apache-2.0 licensed, actively maintained, and runs as one container with the S3 API.
   - The Django side is unchanged: django-storages with the S3 API (D-021).
   - Every "MinIO" mention in the docs now means "the S3-compatible store (SeaweedFS in dev)".
+
+## D-026: P0-T03 extras and Docker cleanup
+- **Date:** 2026-12-26
+- **Answer:** Keep all four additions the subagent made beyond the spec:
+  - SeaweedFS telemetry is off.
+  - The Iceberg and Lance catalog servers are off.
+  - The S3 container refuses to start with empty keys.
+  - Bucket init verifies the bucket exists after creating it.
+- **Cleanup:** the three unused MinIO images (Chainguard, two Bitnami) are removed. `amazon/aws-cli` is kept for S3 checks.
+
+## D-027: Where the backend runs in development
+- **Date:** 2026-12-26
+- **Question:** Run Django, its tests and Celery in Docker or locally?
+- **Options:** In Docker, Python 3.13 / Locally with uv / Not yet
+- **Answer:** **In Docker, Python 3.13.**
+  - backend, worker and beat run as compose services, with the code mounted for live reload.
+  - A local uv-managed 3.13 venv exists only for editor autocomplete and type checking.
+  - Tests run inside the backend container, against the compose PostgreSQL.
