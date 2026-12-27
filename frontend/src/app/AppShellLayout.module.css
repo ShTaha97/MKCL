@@ -96,6 +96,23 @@ a.item:hover {
   background: var(--mkcl-page);
 }
 
+/* Icon rail (700-1100px). The extra 4px on the end side clears the strata edge. */
+.rail[data-compact] {
+  padding-inline: 6px 10px;
+}
+
+.rail[data-compact] .brand {
+  justify-content: center;
+  padding-inline-start: 0;
+  font-size: var(--mantine-font-size-sm);
+}
+
+.rail[data-compact] .item {
+  justify-content: center;
+  min-height: 44px;
+  padding-inline: 0 3px;
+}
+
 @media (min-width: 700px) {
   .burger {
     display: none;

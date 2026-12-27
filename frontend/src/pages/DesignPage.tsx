@@ -21,6 +21,7 @@ import { useTranslation } from 'react-i18next';
 
 import { AppShellLayout } from '@/app/AppShellLayout';
 import i18n, { setLanguage } from '@/i18n';
+import { formatDate, formatNumber } from '@/i18n/format';
 import classes from '@/pages/DesignPage.module.css';
 import ar from '@/pages/design-locales/ar.json';
 import en from '@/pages/design-locales/en.json';
@@ -52,14 +53,14 @@ const TYPES = ['soil', 'compaction', 'concrete', 'asphalt'] as const;
 
 const REPORTS = (
   [
-    [1530, 'soil', 1, 'villa', 1, '2026-12-27'],
-    [1531, 'compaction', 2, 'road', 3, '2026-12-26'],
-    [1532, 'concrete', 3, 'school', 5, '2026-12-24'],
-    [1533, 'asphalt', 4, 'road', 4, '2026-12-23'],
-    [1534, 'soil', 2, 'tower', 0, '2026-12-22'],
-    [1535, 'concrete', 1, 'villa', 2, '2026-12-20'],
-    [1536, 'compaction', 4, 'school', 6, '2026-12-17'],
-    [1537, 'soil', 3, 'tower', 7, '2026-12-16'],
+    [1530, 'soil', 1, 'villa', 1, new Date(2026, 11, 27)],
+    [1531, 'compaction', 2, 'road', 3, new Date(2026, 11, 26)],
+    [1532, 'concrete', 3, 'school', 5, new Date(2026, 11, 24)],
+    [1533, 'asphalt', 4, 'road', 4, new Date(2026, 11, 23)],
+    [1534, 'soil', 2, 'tower', 0, new Date(2026, 11, 22)],
+    [1535, 'concrete', 1, 'villa', 2, new Date(2026, 11, 20)],
+    [1536, 'compaction', 4, 'school', 6, new Date(2026, 11, 17)],
+    [1537, 'soil', 3, 'tower', 7, new Date(2026, 11, 16)],
   ] as const
 ).map(([serial, type, customer, project, status, date]) => ({
   number: `MGQO-0${String(serial)}`,
@@ -87,7 +88,7 @@ function useViewFromUrl() {
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <Paper withBorder component="section" p={{ base: 'md', sm: 'lg' }}>
+    <Paper withBorder component="section" p={{ base: 'md', lg: 'lg' }}>
       <Title order={2} size="h3" mb="md">
         {title}
       </Title>
@@ -130,10 +131,17 @@ function Palette() {
                 </Text>
               </Table.Td>
               <Table.Td className="num">
-                <bdi dir="ltr">{contrastRatio(scheme[fg], scheme[bg]).toFixed(2)}:1</bdi>
+                <bdi dir="ltr">
+                  {formatNumber(contrastRatio(scheme[fg], scheme[bg]), {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}
+                  :1
+                </bdi>
               </Table.Td>
               <Table.Td className="num">
-                {t(`palette.${use}`)} <bdi dir="ltr">{use === 'text' ? '4.5:1' : '3:1'}</bdi>
+                {t(`palette.${use}`)}{' '}
+                <bdi dir="ltr">{formatNumber(use === 'text' ? 4.5 : 3)}:1</bdi>
               </Table.Td>
             </Table.Tr>
           ))}
@@ -157,7 +165,7 @@ function TypeScale() {
         {TYPE_SCALE.map((size) => (
           <Group key={size} align="baseline" wrap="nowrap" gap="md">
             <Text size="sm" c="dimmed" className="num" w={24} style={{ flexShrink: 0 }}>
-              {size}
+              {formatNumber(size)}
             </Text>
             <div style={{ fontSize: size, fontWeight: size >= 18 ? 600 : 400, lineHeight: 1.6 }}>
               <div lang="ar" dir="rtl" style={{ textAlign }}>
@@ -184,9 +192,7 @@ function Buttons() {
         <Button variant="default">{t('buttons.default')}</Button>
         <Button variant="subtle">{t('buttons.subtle')}</Button>
         <Button color="clay">{t('buttons.danger')}</Button>
-        <Button loading aria-label={t('buttons.loading')}>
-          {t('buttons.loading')}
-        </Button>
+        <Button loading>{t('buttons.loading')}</Button>
         <Button disabled>{t('buttons.disabled')}</Button>
       </Group>
     </Section>
@@ -227,46 +233,44 @@ function Register() {
 
   return (
     <Section title={t('table.heading')}>
-      <div className={classes.registerBox}>
-        <Table
-          className={classes.register}
-          fz="md"
-          stickyHeader
-          stickyHeaderOffset={56}
-          highlightOnHover
-          horizontalSpacing="xs"
-        >
-          <Table.Thead>
-            <Table.Tr>
-              {columns.map((column) => (
-                <Table.Th key={column} className={column === 'date' ? classes.end : undefined}>
-                  {label(column)}
-                </Table.Th>
-              ))}
-            </Table.Tr>
-          </Table.Thead>
-          <Table.Tbody>
-            {REPORTS.map((report) => (
-              <Table.Tr key={report.number}>
-                <Table.Td data-label={label('number')} className="num">
-                  <bdi dir="ltr">{report.number}</bdi>
-                </Table.Td>
-                <Table.Td data-label={label('type')}>{t(`types.${report.type}`)}</Table.Td>
-                <Table.Td data-label={label('customer')}>
-                  {t(`customers.${String(report.customer)}`)}
-                </Table.Td>
-                <Table.Td data-label={label('project')}>{t(`projects.${report.project}`)}</Table.Td>
-                <Table.Td data-label={label('status')}>
-                  <ReportStatusBadge status={report.status} />
-                </Table.Td>
-                <Table.Td data-label={label('date')} className={`num ${classes.end ?? ''}`}>
-                  <bdi dir="ltr">{report.date}</bdi>
-                </Table.Td>
-              </Table.Tr>
+      <Table
+        className={classes.register}
+        fz="md"
+        stickyHeader
+        stickyHeaderOffset={56}
+        highlightOnHover
+        horizontalSpacing="xs"
+      >
+        <Table.Thead>
+          <Table.Tr>
+            {columns.map((column) => (
+              <Table.Th key={column} className={column === 'date' ? classes.end : undefined}>
+                {label(column)}
+              </Table.Th>
             ))}
-          </Table.Tbody>
-        </Table>
-      </div>
+          </Table.Tr>
+        </Table.Thead>
+        <Table.Tbody>
+          {REPORTS.map((report) => (
+            <Table.Tr key={report.number}>
+              <Table.Td data-label={label('number')} className={`num ${classes.number ?? ''}`}>
+                <bdi dir="ltr">{report.number}</bdi>
+              </Table.Td>
+              <Table.Td data-label={label('type')}>{t(`types.${report.type}`)}</Table.Td>
+              <Table.Td data-label={label('customer')}>
+                {t(`customers.${String(report.customer)}`)}
+              </Table.Td>
+              <Table.Td data-label={label('project')}>{t(`projects.${report.project}`)}</Table.Td>
+              <Table.Td data-label={label('status')} className={classes.status}>
+                <ReportStatusBadge status={report.status} />
+              </Table.Td>
+              <Table.Td data-label={label('date')} className={`num ${classes.end ?? ''}`}>
+                <bdi dir="ltr">{formatDate(report.date)}</bdi>
+              </Table.Td>
+            </Table.Tr>
+          ))}
+        </Table.Tbody>
+      </Table>
     </Section>
   );
 }

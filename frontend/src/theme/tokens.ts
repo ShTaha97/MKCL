@@ -45,3 +45,17 @@ export const tokens: { light: SchemeTokens; dark: SchemeTokens } = {
     onPrimary: '#0e1424',
   },
 };
+
+type Tint = { bg: string; fg: string };
+
+// Badge and alert tints that Mantine's scales cannot express (D-031).
+export const badgeTints: Record<'light' | 'dark', { neutral: Tint; warning: Tint }> = {
+  light: {
+    neutral: { bg: '#d6d2c9', fg: '#1a2130' },
+    warning: { bg: '#f4e3c3', fg: '#4d3512' },
+  },
+  dark: {
+    neutral: { bg: '#474f62', fg: '#f2f4f9' },
+    warning: { bg: '#583d08', fg: '#ffe2a1' },
+  },
+};

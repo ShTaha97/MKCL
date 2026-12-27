@@ -26,19 +26,27 @@
   text-align: end;
 }
 
-/*
- * A narrow table becomes stacked cards of label/value pairs. The query is on the table's own
- * width: that covers every screen below 700px, and tablets where the rail leaves too little room.
- */
-.registerBox {
-  container-type: inline-size;
+/* On tablets and small laptops the six columns need the room, or codes and names wrap. */
+@media (min-width: 700px) and (max-width: 1279.98px) {
+  .register th,
+  .register td {
+    padding-inline: 6px;
+    font-size: var(--mantine-font-size-sm);
+  }
 }
 
-@container (max-width: 660px) {
+/* Report codes and dates never break across lines. */
+.register td:global(.num) {
+  white-space: nowrap;
+}
+
+/*
+ * Below 700px each row becomes a card: number and status on a header row, then compact
+ * label/value pairs (D-031).
+ */
+@media (max-width: 699.98px) {
   .register,
-  .register tbody,
-  .register tr,
-  .register td {
+  .register tbody {
     display: block;
   }
 
@@ -51,32 +59,54 @@
   }
 
   .register tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 12px;
     padding-block: 8px;
     border-block-end: 1px solid var(--mkcl-border);
   }
 
   .register td,
   .register .end {
+    grid-column: 1 / -1;
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
+    align-items: baseline;
+    gap: 8px;
     height: auto;
-    min-height: 32px;
-    padding: 2px 0;
+    padding: 0;
     border: 0;
-    text-align: end;
+    line-height: 1.5;
+    text-align: start;
   }
 
   .register td::before {
     content: attr(data-label);
-    flex-shrink: 0;
+    flex: 0 0 6rem;
     color: var(--mkcl-muted);
     font-size: var(--mantine-font-size-sm);
   }
-}
 
-/* Report codes and dates never break across lines. */
-.register td:global(.num) {
-  white-space: nowrap;
+  /* Header row: the number at the start, the status at the end. */
+  .register .number,
+  .register .status {
+    grid-row: 1;
+    min-height: 28px;
+    margin-block-end: 2px;
+    align-items: center;
+  }
+
+  .register .number {
+    grid-column: 1;
+    font-weight: 600;
+  }
+
+  .register .status {
+    grid-column: 2;
+  }
+
+  .register .number::before,
+  .register .status::before {
+    content: none;
+  }
 }

@@ -8,7 +8,8 @@ import {
   type VariantColorsResolver,
 } from '@mantine/core';
 
-import { tokens, type SchemeTokens } from '@/theme/tokens';
+import buttonClasses from '@/theme/button.module.css';
+import { badgeTints, tokens, type SchemeTokens } from '@/theme/tokens';
 
 // Shade 6 is the light-scheme primary and shade 4 the dark-scheme primary.
 const oxford: MantineColorsTuple = [
@@ -127,7 +128,7 @@ export const theme = createTheme({
   focusRing: 'auto',
   respectReducedMotion: true,
   components: {
-    Button: controlSize,
+    Button: { ...controlSize, classNames: buttonClasses },
     TextInput: controlSize,
     Textarea: controlSize,
     Select: controlSize,
@@ -165,24 +166,42 @@ function schemeVariables(t: SchemeTokens): Record<string, string> {
 }
 
 // In dark mode Mantine's tints are almost black; status badges need to stay loud.
-const TINTED = ['gray', 'oxford', 'teal', 'clay', 'green', 'sand'] as const;
+const TINTED = ['oxford', 'teal', 'clay', 'green'] as const;
+
+// Grey and sand get solid tints: translucent ones turn faint or muddy (D-031).
+function solidTints(scheme: keyof typeof badgeTints): Record<string, string> {
+  const { neutral, warning } = badgeTints[scheme];
+  return {
+    '--mantine-color-gray-light': neutral.bg,
+    '--mantine-color-gray-light-hover': neutral.bg,
+    '--mantine-color-gray-light-color': neutral.fg,
+    '--mantine-color-sand-light': warning.bg,
+    '--mantine-color-sand-light-hover': warning.bg,
+    '--mantine-color-sand-light-color': warning.fg,
+  };
+}
 
 export const cssVariablesResolver: CSSVariablesResolver = (resolvedTheme) => {
   const darkTints: Record<string, string> = {};
   for (const name of TINTED) {
     const scale = resolvedTheme.colors[name];
     if (!scale) continue;
-    darkTints[`--mantine-color-${name}-light`] = alpha(scale[4], name === 'gray' ? 0.1 : 0.2);
+    darkTints[`--mantine-color-${name}-light`] = alpha(scale[4], 0.2);
     darkTints[`--mantine-color-${name}-light-hover`] = alpha(scale[4], 0.28);
-    darkTints[`--mantine-color-${name}-light-color`] = scale[name === 'gray' ? 3 : 2];
+    darkTints[`--mantine-color-${name}-light-color`] = scale[2];
   }
 
   return {
     variables: {},
-    light: { ...schemeVariables(tokens.light), '--mantine-color-error': clay[6] },
+    light: {
+      ...schemeVariables(tokens.light),
+      ...solidTints('light'),
+      '--mantine-color-error': clay[6],
+    },
     dark: {
       ...schemeVariables(tokens.dark),
       ...darkTints,
+      ...solidTints('dark'),
       '--mantine-color-error': clay[3],
     },
   };

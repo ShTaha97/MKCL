@@ -1,0 +1,25 @@
+/* D-031: a loading button keeps its label, with the spinner beside it. */
+.root[data-loading] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.root[data-loading] .loader {
+  display: inline-flex;
+  position: static;
+  /* Mantine's enter transition writes a centring transform inline. */
+  transform: none !important;
+}
+
+.root[data-loading] .inner,
+.root[data-loading] .label {
+  opacity: 1;
+  transform: none;
+}
+
+/* Mantine's loading veil would wash the label out. */
+.root[data-loading]::before {
+  display: none;
+}

@@ -272,3 +272,29 @@ Do not reopen an answered decision unless the owner asks.
 - **Answer:** **A showcase in the app, plus screenshots.**
   - A dev-only `/design` route shows the theme and components.
   - Full-page screenshots (Arabic light, Arabic dark, English, mobile) go into a private page, so the owner can approve without running anything.
+
+## D-031: Design sign-off and polish (P0-T06)
+- **Date:** 2026-12-27
+- **Answer:** **The MKCL look is approved.** Fix these four polish items before closing P0-T06:
+  - a clear warm alert colour in dark mode;
+  - denser phone cards, with number and status on one header row;
+  - stronger neutral tints for the grey statuses (0, 2, 6);
+  - the loading button keeps its label beside the spinner.
+
+## D-032: Tablet layout
+- **Date:** 2026-12-27
+- **Question:** Should tablets show the register as cards or as a table?
+- **Options:** Table on tablets / Cards on tablets / Table that scrolls
+- **Answer:** **Table on tablets.**
+  - The register stays a table down to a 700 px viewport.
+  - Between 700 and about 1100 px the rail collapses to an icon rail, so the full table fits.
+  - Below 700 px the rail becomes a drawer and rows become cards.
+
+## D-033: Digits convention
+- **Date:** 2026-12-27
+- **Question:** Which digits does the UI use in Arabic mode?
+- **Options:** Latin digits everywhere / Arabic-Indic in Arabic text / Follow the old system
+- **Answer:** **Latin digits (0–9) everywhere, in both languages**: numbers, dates, codes and measurements.
+  - Formatting uses the `latn` numbering system (e.g. `ar-u-nu-latn`).
+  - Dates are shown as `YYYY-MM-DD`.
+  - No Arabic-Indic digits appear in the translation files.

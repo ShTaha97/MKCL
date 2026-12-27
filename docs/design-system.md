@@ -27,7 +27,7 @@ This document is the brief that `frontend/src/theme/` implements. Change the tok
 
 | Code | Arabic (verbatim) | English | Colour family |
 | --- | --- | --- | --- |
-| 0 | جديد | New (imported) | gray |
+| 0 | جديد | New (imported) | neutral (visible tint, D-031) |
 | 1 | قيد التنفيذ | In progress | oxford |
 | 2 | منجز | Done (imported) | gray |
 | 3 | تم رفع التقرير | Report uploaded | teal |
@@ -45,6 +45,7 @@ This document is the brief that `frontend/src/theme/` implements. Change the tok
 - **Sizes:** body 15 px (Arabic needs the extra pixel over 14). Scale 12 / 13 / 15 / 18 / 22 / 28 / 34, on a 1.25 ratio rounded to whole pixels. Line-height 1.6 for Arabic body, 1.25 for headings.
 - **Weights:** 400 body, 500 labels and table headers, 600 headings. No 700+, which smears in Arabic at small sizes.
 - **Numbers:** report numbers, dates and quantities use `font-variant-numeric: tabular-nums`, so columns of numbers align.
+- **Digits (D-033):** Latin digits 0–9 everywhere, in both languages. Arabic formatting uses the `latn` numbering system, and dates are `YYYY-MM-DD`.
 - **Monospace:** not used. Codes like `MGQO-01530` are set in Plex Sans with tabular figures.
 - **Casing:** sentence case everywhere in English. No ALL-CAPS labels.
 
@@ -60,7 +61,8 @@ RTL (Arabic)                                         LTR (English) mirrors it
 │  │ numbers tabular, status badge col   │ │ ░    │
 │  └─────────────────────────────────────┘ │ ░    │
 └──────────────────────────────────────────┴──────┘
-< 700px: rail → drawer, table rows → stacked cards (label/value pairs)
+700–1100px: rail collapses to an icon rail (labels as tooltips), so the full table still fits (D-032)
+< 700px: rail → drawer, table rows → stacked cards: number + status on one header row, then label/value pairs
 ```
 - Text aligns to the start edge (right in Arabic). Numbers align to the end edge of their column.
 - Spacing scale is 4 / 8 / 12 / 16 / 24 / 32. Radius is 6 for sheets and inputs, 4 for badges, 999 for none.
@@ -91,4 +93,4 @@ The showcase uses the real app shell with the rail and strata edge. It has these
 - alert / notification;
 - a light/dark switch and a language switch.
 
-The sample data is visibly fake (customer names like «عميل تجريبي ١»).
+The sample data is visibly fake (customer names like «عميل تجريبي 1»).
