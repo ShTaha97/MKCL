@@ -264,3 +264,11 @@ Do not reopen an answered decision unless the owner asks.
 - **Answer:** **On Windows with pnpm (Node 24). The API stays in Docker.**
   - Vite proxies `/api` to `127.0.0.1:8000`, so the app stays same-origin (D-008).
   - A frontend compose service comes later, for CI/E2E.
+
+## D-030: How the design system is reviewed
+- **Date:** 2026-12-27
+- **Question:** How should the owner review and sign off the MKCL look (P0-T06)?
+- **Options:** Showcase in app + screenshots / Two directions first / Showcase in app only / Not yet
+- **Answer:** **A showcase in the app, plus screenshots.**
+  - A dev-only `/design` route shows the theme and components.
+  - Full-page screenshots (Arabic light, Arabic dark, English, mobile) go into a private page, so the owner can approve without running anything.
