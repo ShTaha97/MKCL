@@ -490,3 +490,20 @@ Do not reopen an answered decision unless the owner asks.
 - **Question:** The old registry and soil projects issue MG numbers from separate counters, so they can collide. What now?
 - **Answer:** **One MG counter for every soil project.**
   - The importer starts it above the highest MG in either old source and reports any duplicates it finds.
+
+## D-058: P1-T06 go-ahead
+- **Date:** 2026-12-27
+- **Answer:** **Build file storage with the spec's chunked upload (§5.2): Opus writes the protocol tests first, Sonnet implements.**
+  - Files are private in the S3 store and checked by SHA-256.
+  - Uploads come in 4 MiB parts, up to 80 MiB per file. An identical re-sent part is accepted; parts out of order are refused.
+  - An unfinished upload expires after 1 hour. At the end the exact size and SHA-256 must match, and the real file type is checked.
+  - The spec's Arabic messages are kept.
+  - **Protocol shape:** the server issues the upload id: create, then `PUT` each part, then complete. The spec's query-string format is not kept, because the frontend is new.
+
+## D-059: Downloads are streamed through Django
+- **Date:** 2026-12-27
+- **Question:** How do browsers download private files?
+- **Options:** Streamed through Django / Short-lived signed links / Streamed now, links later
+- **Answer:** **Every download is streamed through the app, which checks permissions each time.**
+  - The S3 store stays fully private and is never reachable from browsers.
+  - This resolves the P0-T04 note about presigned URLs pointing at `http://s3:8333`.

@@ -99,6 +99,12 @@ CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
 CELERY_TASK_ACKS_LATE = True
 CELERY_WORKER_PREFETCH_MULTIPLIER = 1
 CELERY_TIMEZONE = "Asia/Riyadh"
+CELERY_BEAT_SCHEDULE = {
+    "cleanup-expired-uploads": {
+        "task": "apps.core.tasks.cleanup_expired_uploads",
+        "schedule": 15 * 60.0,
+    },
+}
 
 # Files: private objects in an S3-compatible store (D-021, D-025).
 S3_BUCKET = env.str("S3_BUCKET", default="mkcl-files")
@@ -117,12 +123,23 @@ STORAGES: dict[str, dict[str, Any]] = {
             "file_overwrite": False,
             "addressing_style": "path",
             "signature_version": "s3v4",
+            # Larger downloads are buffered on disk, not in memory.
+            "max_memory_size": 8 * 1024 * 1024,
         },
     },
     "staticfiles": {
         "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
     },
 }
+# Chunked upload (spec §5.2, D-058).
+MKCL_UPLOAD_PART_BYTES = 4 * 1024 * 1024
+MKCL_UPLOAD_MAX_BYTES = 80 * 1024 * 1024
+MKCL_UPLOAD_TTL_SECONDS = 3600
+# Unfinished uploads one user may have open at once (abuse limit).
+MKCL_UPLOAD_MAX_OPEN = 5
+# Must exceed one upload part. P1-T07 adds the overall 17 MB request body guard.
+DATA_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
+
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 

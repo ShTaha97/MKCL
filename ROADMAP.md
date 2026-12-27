@@ -64,7 +64,7 @@ Goal: an empty but production-grade skeleton that runs with one command and has 
 | P1-T03 | RBAC: permission catalogue, roles, user-roles, seed of default roles (barcode 0/2/3/4/5/full/final + lab personas, lab = admin-only), admin API (D-003) | O |
 | P1-T04 | Audit log (append-only, before/after), encrypted secrets store | O tests + S |
 | P1-T05 | Counters + Arabic/phone normalisers (shared) | O tests + S |
-| P1-T06 | File storage service: private files, SHA-256, signed downloads, **chunked upload** (out-of-order, duplicate part, wrong hash) (D-021). Note from P0-T04: presigned URLs currently point at the internal `http://s3:8333`, which browsers cannot reach. Add a public endpoint setting, or stream through Django | O tests + S |
+| P1-T06 | File storage service: private files, SHA-256, streamed downloads, **chunked upload** (out-of-order, duplicate part, wrong hash) (D-021). The P0-T04 note (presigned URLs pointed at the internal `http://s3:8333`) is resolved by D-059: every download is streamed through Django | O tests + S |
 | P1-T07 | Request guards: 17 MB body → 413, cross-origin → 403, CSRF | S |
 | P1-T08 | Notifications (in-app; opening screen marks read) | S |
 | P1-T09 | Frontend: login, change password, app shell (rail, menus by permission), my account, language + theme toggles | S (O UX review) |
@@ -76,6 +76,8 @@ Goal: an empty but production-grade skeleton that runs with one command and has 
 > - **P1-T10:** disabling an account must also bump `password_version`. Otherwise a session that made no request while the account was disabled would come back if it were re-enabled within the 12 h and 72 h limits.
 > - **P1-T09:** after a failed sign-in, the login screen shows the generic `invalid_credentials` error, and `throttled` with the `Retry-After` wait. A user with a temporary password can still sign in as someone else.
 > - **P1-T10 (from P1-T03 review):** the users API must stop a non-superuser from changing a superuser's account (temporary password, disabling, editing), just as D-050 protects a superuser's roles. Saving a role's permissions drops retired (inactive) codes from that role, which is intended.
+> - **P1-T09 (from P1-T06 review):** the API sends stable error `code`s with English `detail`; the frontend shows each code's text in Arabic or English. The ar/en locale files must carry the spec's exact Arabic messages: upload codes `upload_out_of_order` → «ترتيب الأجزاء غير صحيح، أعد الرفع», `upload_expired` → «حدّث الصفحة ثم أعد الرفع», `upload_incomplete` → «الملف وصل ناقصًا أو تغيّر أثناء الرفع، أعد الرفع», `upload_bad_type` → «الملف ليس PDF صحيحًا», plus the sign-in and password codes. No backend gettext pipeline is needed.
+> - **Later (first module that attaches files):** files uploaded but never attached to anything stay forever. Add a sweep for unattached `StoredFile`s older than a day, once modules reference them.
 > - **Accepted limits:**
 >   - Parallel requests can get a few guesses past a limit, because the lock is checked before the password.
 >   - Until an imported user first signs in, their legacy bcrypt check takes a different time from the dummy hash.

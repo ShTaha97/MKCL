@@ -195,10 +195,16 @@ Codes keep the legacy numbers (1 قيد التنفيذ, 3 تم رفع التقر
 
 ## 7. Files, PDFs and stamping
 
-- **Storage (D-021).** All files go through `core.storage`, which wraps django-storages S3 (MinIO in dev). Each `StoredFile(key, sha256, size, content_type, uploaded_by)` row is private.
-  - Downloads go through a permission-checked endpoint that either streams the file or redirects to a short-lived presigned URL.
+- **Storage (D-021, D-025).** All files go through `apps.core.files`, which wraps django-storages S3 (SeaweedFS in dev). Each `StoredFile(storage_key, name, size, sha256, content_type, kind, created_by)` row is private and never changes. `store_bytes` saves server-made files (stamped PDFs) with the same type checks as uploads.
+- **Downloads (D-059)** are always streamed through Django; the store is never reachable from browsers and no signed URL is produced. There is no generic download endpoint: each module wraps `files.stream_file` in its own permission-checked view. The response carries `nosniff`, `Cache-Control: private, no-store` and the name in RFC 5987 form.
   - Non-managers who ask for the original of a stamped report get the stamped copy.
-- **Chunked upload** (spec §5.2): `start` (size, sha256) → `part` (index; idempotent, any order) → `finish`. The server reassembles the parts, verifies the SHA-256, and archives the session. It is used for files over 8 MB. The request body limit is 17 MB, and anything above it gets 413.
+- **Chunked upload** (spec §5.2, D-058), `apps.core.uploads`, under `/api/v1/uploads/`, for any signed-in user (a module decides later what the file belongs to):
+  1. `POST ""` with `name, size, sha256, kind` (`pdf` or `image`) returns `id, part_size, part_count, expires_at`.
+  2. `PUT <id>/parts/<i>/` sends the raw bytes, `i` from 0, in order. Every part but the last is exactly 4 MiB. The last part received may be sent again if the bytes are identical.
+  3. `POST <id>/complete/` checks the exact size, the SHA-256 and the real type (`%PDF-` in the first 1 KB; PNG, JPEG or WEBP magic), then stores the file. Repeating it returns the same file. A failed check discards the upload.
+  - Limits: 80 MiB per file, 1 hour from creation (`MKCL_UPLOAD_PART_BYTES`, `MKCL_UPLOAD_MAX_BYTES`, `MKCL_UPLOAD_TTL_SECONDS`). Parts are temporary objects under `uploads/<id>/`; beat removes expired uploads every 15 minutes.
+  - Errors: `upload_out_of_order`, `upload_part_mismatch`, `upload_incomplete` (409), `upload_part_size`, `upload_bad_type` (400), `upload_expired` (410). Another user's upload is a 404.
+  - The overall request body limit (17 MB, 413) is P1-T07.
 - **Stamping (D-009).** `barcode.stamping.stamp(original_pdf, token, caption) -> bytes` uses pypdf + reportlab + qrcode.
   - It always starts from the stored original. It reads each page's rotation and crop box, and places a 45 pt level-M QR with a 4-module quiet zone, a white box and grey border, a 10 pt margin, and a caption in Helvetica-Bold ≤ 5.2 pt, with a link annotation, on every page.
   - The lab variant is 60 pt, on the first page, at the bottom-left.

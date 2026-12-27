@@ -1,5 +1,10 @@
-"""The audit log (D-052, D-054) and the encrypted secrets store (D-053)."""
+"""The audit log (D-052, D-054), the encrypted secrets store (D-053), number
+counters and private files (D-021, D-058)."""
 
+import uuid
+from typing import Any
+
+from django.conf import settings
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db import models
 from django.utils import timezone
@@ -52,3 +57,66 @@ class Counter(models.Model):
 
     def __str__(self) -> str:
         return f"{self.key}: {self.last_value}"
+
+
+class FileKind(models.TextChoices):
+    PDF = "pdf", "PDF"
+    IMAGE = "image", "Image"
+
+
+class StoredFile(models.Model):
+    """One private file in the object store; never changed after it is created.
+
+    Create with `apps.core.files`, download with `apps.core.files.stream_file`
+    from a view that checks permissions.
+    """
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    storage_key = models.CharField(max_length=255, unique=True)
+    name = models.CharField(max_length=255)
+    size = models.PositiveBigIntegerField()
+    sha256 = models.CharField(max_length=64)
+    content_type = models.CharField(max_length=100)
+    kind = models.CharField(max_length=10, choices=FileKind.choices)
+    created_at = models.DateTimeField(default=timezone.now)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+
+    def __str__(self) -> str:
+        return self.name
+
+    def save(self, *args: Any, **kwargs: Any) -> None:
+        if not self._state.adding:
+            raise ValueError("A stored file cannot be changed.")
+        super().save(*args, **kwargs)
+
+
+class UploadSession(models.Model):
+    """A chunked upload in progress or finished. Use `apps.core.uploads`."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+"
+    )
+    name = models.CharField(max_length=255)
+    size = models.PositiveBigIntegerField()
+    sha256 = models.CharField(max_length=64)
+    kind = models.CharField(max_length=10, choices=FileKind.choices)
+    part_size = models.PositiveIntegerField()
+    part_count = models.PositiveIntegerField()
+    received = models.PositiveIntegerField(default=0)
+    # Recognises the last part when it is sent again after a network glitch.
+    last_part_sha256 = models.CharField(max_length=64, blank=True)
+    created_at = models.DateTimeField(default=timezone.now, db_index=True)
+    # Set once the upload is complete.
+    file = models.ForeignKey(
+        StoredFile, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+
+    def __str__(self) -> str:
+        return f"{self.name} ({self.received}/{self.part_count})"

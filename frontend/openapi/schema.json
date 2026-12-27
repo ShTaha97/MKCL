@@ -548,6 +548,151 @@
           }
         }
       }
+    },
+    "/api/v1/uploads/": {
+      "post": {
+        "operationId": "uploadsCreate",
+        "tags": [
+          "uploads"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadStartRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadStartRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadStartRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadSession"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/uploads/{id}/complete/": {
+      "post": {
+        "operationId": "uploadsComplete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "uploads"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadResult"
+                }
+              }
+            },
+            "description": ""
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadResult"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/uploads/{id}/parts/{index}/": {
+      "put": {
+        "operationId": "uploadsPartUpdate",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "index",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "uploads"
+        ],
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadProgress"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
     }
   },
   "components": {
@@ -703,6 +848,14 @@
         ],
         "type": "string",
         "description": "* `ok` - ok\n* `error` - error"
+      },
+      "KindEnum": {
+        "enum": [
+          "pdf",
+          "image"
+        ],
+        "type": "string",
+        "description": "* `pdf` - PDF\n* `image` - Image"
       },
       "LoginRequest": {
         "type": "object",
@@ -924,6 +1077,124 @@
           "name_ar",
           "name_en",
           "permissions"
+        ]
+      },
+      "StoredFile": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "readOnly": true
+          },
+          "name": {
+            "type": "string",
+            "readOnly": true
+          },
+          "size": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "sha256": {
+            "type": "string",
+            "readOnly": true
+          },
+          "content_type": {
+            "type": "string",
+            "readOnly": true
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/KindEnum"
+              }
+            ],
+            "readOnly": true
+          }
+        },
+        "required": [
+          "content_type",
+          "id",
+          "kind",
+          "name",
+          "sha256",
+          "size"
+        ]
+      },
+      "UploadProgress": {
+        "type": "object",
+        "properties": {
+          "received": {
+            "type": "integer",
+            "description": "Number of parts received."
+          }
+        },
+        "required": [
+          "received"
+        ]
+      },
+      "UploadResult": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "$ref": "#/components/schemas/StoredFile"
+          }
+        },
+        "required": [
+          "file"
+        ]
+      },
+      "UploadSession": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "part_size": {
+            "type": "integer"
+          },
+          "part_count": {
+            "type": "integer"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "expires_at",
+          "id",
+          "part_count",
+          "part_size"
+        ]
+      },
+      "UploadStartRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "sha256": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[0-9a-fA-F]{64}$"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/KindEnum"
+          }
+        },
+        "required": [
+          "kind",
+          "name",
+          "sha256",
+          "size"
         ]
       },
       "UserRoles": {

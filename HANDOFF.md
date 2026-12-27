@@ -63,7 +63,8 @@ Rebuild **MKCL One**, the internal management system of Majaz Al-Khalij Co. Ltd.
 - [x] P1-T03 roles and permissions: app `apps.access`, 49 codes and 30 default roles (`docs/permissions.md`), `requires(...)`, `/api/v1/access/` roles admin API, no-escalation rule, and `permissions` in "who am I" (D-046..D-051).
 - [x] P1-T04 audit log and secrets: `AuditEvent` is append-only (DB triggers) and records the full security trail. A lockout is recorded once, when it starts. `GET /api/v1/audit/events/`. `apps.core.secrets` uses Fernet with `MKCL_SECRETS_KEY` (rotatable; `pnpm bootstrap` generates it) (D-052..D-054).
 - [x] P1-T05 counters and text helpers: `apps.core.counters` (`allocate`, `peek`, `raise_to`, `year_code`) and `apps.core.text` (`search_key`, `phone_key`, `looks_like_phone`, `plot_key`, `to_latin_digits`) (D-055..D-057).
-- [ ] **Now:** survey for the P1-T06 go-ahead (file storage + chunked upload; presigned URL host issue noted in the roadmap).
+- [x] P1-T06 file storage: `/api/v1/uploads/` chunked upload (with a 5 open uploads per user limit), `StoredFile`, `apps.core.files.store_bytes`/`stream_file` (downloads streamed, D-059), and expiry cleanup in Celery beat (D-058, D-059).
+- [ ] **Now:** survey for the P1-T07 go-ahead (request guards: 17 MB body → 413, cross-origin → 403, CSRF).
 
 ## Quick start for a new session
 1. `pnpm diagnose`: is the environment OK? Docker running, disk space.
