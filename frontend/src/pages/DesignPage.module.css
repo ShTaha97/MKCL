@@ -1,0 +1,82 @@
+.palette td,
+.palette th {
+  padding-inline: 8px;
+}
+
+.swatch {
+  display: inline-block;
+  min-width: 9rem;
+  padding: 4px 12px;
+  border: 1px solid var(--mkcl-border);
+  border-radius: 4px;
+}
+
+.register th {
+  font-weight: 500;
+  text-align: start;
+  background: var(--mkcl-sheet);
+}
+
+.register td {
+  height: 44px;
+  text-align: start;
+}
+
+.register .end {
+  text-align: end;
+}
+
+/*
+ * A narrow table becomes stacked cards of label/value pairs. The query is on the table's own
+ * width: that covers every screen below 700px, and tablets where the rail leaves too little room.
+ */
+.registerBox {
+  container-type: inline-size;
+}
+
+@container (max-width: 660px) {
+  .register,
+  .register tbody,
+  .register tr,
+  .register td {
+    display: block;
+  }
+
+  .register thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .register tr {
+    padding-block: 8px;
+    border-block-end: 1px solid var(--mkcl-border);
+  }
+
+  .register td,
+  .register .end {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    height: auto;
+    min-height: 32px;
+    padding: 2px 0;
+    border: 0;
+    text-align: end;
+  }
+
+  .register td::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    color: var(--mkcl-muted);
+    font-size: var(--mantine-font-size-sm);
+  }
+}
+
+/* Report codes and dates never break across lines. */
+.register td:global(.num) {
+  white-space: nowrap;
+}

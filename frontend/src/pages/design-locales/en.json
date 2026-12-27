@@ -1,0 +1,80 @@
+{
+  "title": "Design system",
+  "palette": {
+    "heading": "Colours",
+    "intro": "Colours of the current scheme, with the contrast ratio of each pair.",
+    "sample": "Foundation level",
+    "pair": "Pair",
+    "ratio": "Contrast",
+    "minimum": "Minimum",
+    "text": "Text",
+    "mark": "Mark",
+    "strata": "Sand is never used as body text on white."
+  },
+  "type": {
+    "heading": "Type",
+    "arabic": "منسوب التأسيس المقترح على عمق ٢٫٥ متر من سطح الأرض الطبيعية.",
+    "english": "Allowable bearing capacity is 2.5 kg/cm² at report MGQO-01530."
+  },
+  "buttons": {
+    "heading": "Buttons",
+    "primary": "Approve report",
+    "default": "Save draft",
+    "subtle": "View history",
+    "danger": "Reject report",
+    "loading": "Uploading file",
+    "disabled": "Print label"
+  },
+  "form": {
+    "heading": "Form controls",
+    "project": "Project name",
+    "projectValue": "Sample project: residential building",
+    "type": "Report type",
+    "typePlaceholder": "Choose a report type",
+    "depth": "Foundation level (m)",
+    "depthError": "Enter a number, such as 2.50",
+    "notes": "Engineer notes",
+    "notesPlaceholder": "Write a note for the reviewer"
+  },
+  "badges": {
+    "heading": "Report statuses"
+  },
+  "table": {
+    "heading": "Report register",
+    "number": "Report no.",
+    "type": "Type",
+    "customer": "Customer",
+    "project": "Project",
+    "status": "Status",
+    "date": "Date"
+  },
+  "types": {
+    "soil": "Soil borehole report",
+    "compaction": "Compaction test",
+    "concrete": "Concrete cube crushing",
+    "asphalt": "Asphalt mix test"
+  },
+  "customers": {
+    "1": "Sample customer 1",
+    "2": "Sample customer 2",
+    "3": "Sample customer 3",
+    "4": "Sample customer 4"
+  },
+  "projects": {
+    "villa": "Villa, sample district",
+    "road": "Local road, sample plan",
+    "school": "Sample school building",
+    "tower": "Sample commercial tower"
+  },
+  "empty": {
+    "heading": "Empty state",
+    "title": "No reports match these filters",
+    "body": "Change the status or date, or clear the filters to see every report.",
+    "action": "Clear filters"
+  },
+  "alert": {
+    "heading": "Alerts",
+    "title": "One report is waiting for your approval",
+    "body": "Review report MGQO-01537, then approve or reject it."
+  }
+}

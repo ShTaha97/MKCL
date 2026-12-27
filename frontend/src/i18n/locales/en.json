@@ -9,5 +9,29 @@
     "checking": "Checking…",
     "online": "Server online",
     "offline": "Server unavailable"
+  },
+  "colorScheme": {
+    "toDark": "Dark mode",
+    "toLight": "Light mode"
+  },
+  "nav": {
+    "label": "Main menu",
+    "open": "Open menu",
+    "home": "Home",
+    "reports": "Reports",
+    "customers": "Customers",
+    "settings": "Settings"
+  },
+  "report": {
+    "status": {
+      "0": "New (imported)",
+      "1": "In progress",
+      "2": "Done (imported)",
+      "3": "Report uploaded",
+      "4": "Rejected",
+      "5": "Finished",
+      "6": "Deleted",
+      "7": "Awaiting final approval"
+    }
   }
 }

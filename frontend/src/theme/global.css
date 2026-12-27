@@ -1,0 +1,48 @@
+/* Controls are 40px on desktop and 44px on touch-sized screens (D-020). */
+:root {
+  --mkcl-control: 40px;
+}
+
+@media (max-width: 699.98px) {
+  :root {
+    --mkcl-control: 44px;
+  }
+}
+
+:root .mantine-Button-root {
+  --button-height-sm: var(--mkcl-control);
+  --button-height-md: var(--mkcl-control);
+}
+
+:root [class*='Input-wrapper'] {
+  --input-height-sm: var(--mkcl-control);
+  --input-height-md: var(--mkcl-control);
+}
+
+:root .mantine-ActionIcon-root {
+  --ai-size-md: var(--mkcl-control);
+}
+
+.mantine-Select-option {
+  min-height: var(--mkcl-control);
+}
+
+body {
+  background-color: var(--mkcl-page);
+  color: var(--mkcl-ink);
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

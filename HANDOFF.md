@@ -50,7 +50,8 @@ Rebuild **MKCL One**, the internal management system of Majaz Al-Khalij Co. Ltd.
 - [x] P0-T05 done 2026-12-27 (Opus tests first, Sonnet built, Opus reviewed): frontend/ React 19.3 + TS 6.0 strict + Vite 8 + Mantine 9.9 (RTL) + React Router 7 + TanStack Query 5 + orval 8.55 client (per-resource, from Django schema) + i18next AR/EN. 20 tests pass. tsc, eslint (0 warnings), prettier and build are clean. The Vite proxy was checked live.
   - Review notes: the Vite proxy keeps the Host header (changeOrigin false), otherwise Django's CSRF check rejects POSTs. Verify this with the real login in P1. drf-spectacular SCHEMA_PATH_PREFIX is set so the client is split per resource.
   - Version holds: TypeScript 6.0 (typescript-eslint needs <6.1), ESLint 9 (jsx-a11y needs <=9), orval 8.55 (8.56 was <1 day old).
-- [~] **Now:** P0-T06 design system approved (D-030), in progress (Opus design spec + tests, Sonnet build).
+- [~] P0-T06 built 2026-12-27 (Opus design brief docs/design-system.md + tests, Sonnet built, Opus reviewed): MKCL Mantine theme, tokens with tested contrast, self-hosted Plex fonts, app shell with navy rail + strata edge, ReportStatusBadge (verbatim Arabic), light/dark toggle, dev-only /design showcase. 67 tests pass, all gates are clean.
+- [ ] **Now:** owner sign-off of the look (D-030). The screenshots are on a private review page. Pending owner calls: register cards up to ~1000 px (tablets), plus polish items from the review.
 - [ ] Phase 0: remaining tasks P0-T06..P0-T08 (see ROADMAP.md).
 
 ## How to resume
