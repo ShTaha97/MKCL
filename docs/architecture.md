@@ -100,7 +100,10 @@ An arrow `A --> B` means **B may import A**. `core` and `accounts` import no dom
 
 **Sessions (D-008).** Django's session framework (DB-backed), with an httponly `SameSite=Lax` cookie that is `Secure` in production. The session id rotates at login.
 - A middleware enforces the 12 h idle and 72 h absolute limits, and compares the session's stored `password_version` with the user's current one. A mismatch, or a disabled account, ends the session.
-- Login throttling uses Redis counters per username, per IP, and per username+IP (plus a global counter), with HTTP 429 and `Retry-After`. Unknown usernames still run a dummy password hash, so the response time is constant.
+  - `apps/accounts/middleware.py` does this, with the limits in `MKCL_SESSION_IDLE_SECONDS` and `MKCL_SESSION_ABSOLUTE_SECONDS`. While `must_change_password` is set, it also answers 403 `password_change_required` to every `/api/` call except `health` and `auth/` `csrf`, `me`, `logout`, `password`.
+- Login throttling uses Redis counters per username+IP, per account, per IP, and one global, with HTTP 429 and `Retry-After`. Limits are in `MKCL_LOGIN_THROTTLES`; a success clears only the username+IP counter. The IP is `REMOTE_ADDR`; trusting a proxy header is part of the deployment work (Phase 13). Unknown usernames still run a dummy password hash, so the response time does not reveal them.
+- Endpoints under `/api/v1/auth/`: `csrf/` (sets the `csrftoken` cookie), `login/` (username or e-mail), `logout/`, `me/`, `password/` (change your own; ends your other sessions, D-045). Every failed sign-in gets the same `invalid_credentials` answer.
+- Every API error has the body `{"code", "detail"}`; validation errors add `"fields": {name: [{"code", "message"}]}` (`apps/core/api/exceptions.py`).
 - Legacy PHP bcrypt hashes (`$2y$`) are stored as `bcrypt_php$<hash>` and checked by `LegacyPhpBcryptHasher`. Like PHP, it compares only the first 72 bytes. They are re-hashed with the default hasher at the next successful login (D-002, D-041). The re-hash does not change `password_version`.
 - The first admin is created only from the command line (`pnpm admin:create`, D-038). There is no web setup page. Only roles are seeded, never staff accounts (D-039).
 

@@ -5,6 +5,9 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './currentUser';
 export * from './health';
 export * from './healthChecks';
 export * from './healthStateEnum';
+export * from './loginRequest';
+export * from './passwordChangeRequest';

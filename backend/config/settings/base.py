@@ -37,6 +37,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "apps.accounts.middleware.SessionPolicyMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -153,10 +154,28 @@ TIME_ZONE = "Asia/Riyadh"
 USE_I18N = True
 USE_TZ = True
 
-# Same-origin only (D-008). The full session policy arrives in P1.
+# Same-origin only (D-008).
+SESSION_COOKIE_NAME = "mkcl_session"
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_SAMESITE = "Lax"
+# The frontend reads this cookie to send it back in the X-CSRFToken header.
+CSRF_COOKIE_HTTPONLY = False
+CSRF_FAILURE_VIEW = "apps.core.api.exceptions.csrf_failure"
+
+# Session limits (spec §3.4), enforced by SessionPolicyMiddleware. Django's own
+# expiry is only a backstop.
+MKCL_SESSION_IDLE_SECONDS = 12 * 3600
+MKCL_SESSION_ABSOLUTE_SECONDS = 72 * 3600
+SESSION_COOKIE_AGE = MKCL_SESSION_ABSOLUTE_SECONDS
+
+# Failed sign-ins: counter -> (limit, seconds locked).
+MKCL_LOGIN_THROTTLES: dict[str, tuple[int, int]] = {
+    "user_ip": (5, 300),
+    "account": (20, 900),
+    "ip": (30, 900),
+    "global": (500, 300),
+}
 
 # Deny by default (D-003).
 REST_FRAMEWORK = {
@@ -167,6 +186,7 @@ REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
+    "EXCEPTION_HANDLER": "apps.core.api.exceptions.exception_handler",
     "PAGE_SIZE": 50,
 }
 

@@ -12,3 +12,7 @@ PASSWORD_HASHERS = [
     "django.contrib.auth.hashers.MD5PasswordHasher",
     "apps.accounts.hashers.LegacyPhpBcryptHasher",
 ]
+
+# Throttle counters and other cache data stay in memory: tests clear the cache and
+# must never touch the development Redis.
+CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}

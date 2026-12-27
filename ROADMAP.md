@@ -72,6 +72,12 @@ Goal: an empty but production-grade skeleton that runs with one command and has 
 | P1-T11 | E2E + acceptance tests for this phase | S, O review |
 
 > **P1 note (from P1-T01 review):** every password change must go through `apps.accounts.services.set_password`, which bumps `password_version` and so ends other sessions. Django's built-in admin password form does not. The Django admin is not routed today. If it is ever exposed, override that form; the users admin screen (P1-T10) must use the service.
+> **P1 notes (from P1-T02 review):**
+> - **P1-T10:** disabling an account must also bump `password_version`. Otherwise a session that made no request while the account was disabled would come back if it were re-enabled within the 12 h and 72 h limits.
+> - **P1-T09:** after a failed sign-in, the login screen shows the generic `invalid_credentials` error, and `throttled` with the `Retry-After` wait. A user with a temporary password can still sign in as someone else.
+> - **Accepted limits:**
+>   - Parallel requests can get a few guesses past a limit, because the lock is checked before the password.
+>   - Until an imported user first signs in, their legacy bcrypt check takes a different time from the dummy hash.
 
 **Exit:** admins manage users and roles, every security acceptance test passes, and the shell looks final.
 
@@ -146,6 +152,7 @@ Standalone calculators, not linked to projects (S, O verifies the formulas).
 - Importer dry run on the full fake data set, including the localStorage-export path.
 - Production Docker images and a runbook (hosting still per D-004). The dev image includes dev tools and runs `runserver`. Production needs a separate stage without dev dependencies, running gunicorn.
 - Production object storage: the SeaweedFS filer (port 8888) and internal ports have no authentication and bypass S3 auth. Close them off or use a managed S3 service. Enable SSE-S3 encryption at rest. (Found in P0-T03.)
+- Behind the reverse proxy, every request shows the proxy's IP. The login throttles (by IP, P1-T02) must read the client IP from a trusted `X-Forwarded-For`, set only by our own proxy. Otherwise 30 failures from anyone lock out everyone.
 - Final HANDOFF.md covering how to run, test, extend and migrate.
 
 ---

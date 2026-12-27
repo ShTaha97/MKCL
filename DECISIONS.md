@@ -378,3 +378,21 @@ Do not reopen an answered decision unless the owner asks.
 - **Date:** 2026-12-27
 - **Question:** Keep the old 60-account limit?
 - **Answer:** **No cap.** The limit only protected the old JSON file.
+
+## D-044: P1-T02 go-ahead
+- **Date:** 2026-12-27
+- **Answer:** **Build the sign-in API: Opus writes the security tests first, Sonnet implements, Opus reviews.**
+  - Sign-in is by username or e-mail.
+  - The API also covers sign-out and "who am I".
+  - A session ends after 12 h idle or 72 h in total, or when the account is disabled or its password changes.
+  - Four throttle counters apply, answering 429 with `Retry-After`.
+  - The error and the timing are the same whether or not the user exists.
+  - A temporary password must be changed before anything else.
+
+## D-045: Users can change their own password
+- **Date:** 2026-12-27
+- **Question:** May signed-in users change their own password at any time?
+- **Options:** Yes, and sign out other devices / Only when forced, like today / Yes, but keep other sessions
+- **Answer:** **Yes.** Every user can change their password; it asks for the current password and applies the D-040 rules.
+  - The change ends the user's other sessions, and the current one stays signed in.
+  - The forced change of a temporary password uses the same call.

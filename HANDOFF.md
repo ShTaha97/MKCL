@@ -59,7 +59,8 @@ Rebuild **MKCL One**, the internal management system of Majaz Al-Khalij Co. Ltd.
 - [x] **PHASE 0 COMPLETE** (2026-12-27) on branch `chore/p0-foundation`.
 - [x] Phase 0 accepted and merged to main (D-037). Phase 1 decisions: first admin by command line only (D-038); seed roles only, no people (D-039); password rules (D-040).
 - [x] P1-T01 User model: legacy PHP bcrypt hashes, `password_version`, password rules, `pnpm admin:create` (D-041..D-043).
-- [ ] **Now:** survey for the P1-T02 go-ahead (login/logout/session API, throttling, temporary-password change).
+- [x] P1-T02 sign-in API: `/api/v1/auth/{csrf,login,logout,me,password}/`, session limits, the 4 throttles (also on password change), the temporary-password gate, and the error format `{code, detail, fields?}` (D-044, D-045).
+- [ ] **Now:** survey for the P1-T03 go-ahead (RBAC: permission catalogue, roles, seeding per D-039/D-042).
 
 ## Quick start for a new session
 1. `pnpm diagnose`: is the environment OK? Docker running, disk space.

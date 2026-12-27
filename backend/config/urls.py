@@ -3,6 +3,7 @@ from django.urls import URLPattern, URLResolver, include, path
 
 urlpatterns: list[URLPattern | URLResolver] = [
     path("api/v1/", include("apps.core.urls")),
+    path("api/v1/auth/", include("apps.accounts.api.urls")),
 ]
 
 if settings.DEBUG:
