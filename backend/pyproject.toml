@@ -1,0 +1,70 @@
+[project]
+name = "mkcl-backend"
+version = "0.1.0"
+description = "MKCL One backend (Django + DRF)"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "celery[redis]",
+    "django>=5.2,<5.3",
+    "django-environ",
+    "django-storages[s3]",
+    "djangorestframework",
+    "drf-spectacular",
+    "psycopg[binary]>=3",
+    "redis",
+]
+
+[dependency-groups]
+dev = [
+    "boto3-stubs[s3]",
+    "celery-types",
+    "django-stubs[compatible-mypy]>=5.2,<5.3",
+    "djangorestframework-stubs",
+    "factory-boy",
+    "mypy",
+    "pytest",
+    "pytest-cov",
+    "pytest-django",
+    "ruff",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 88
+target-version = "py313"
+extend-exclude = ["migrations"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "DJ", "S", "SIM", "RUF"]
+# RUF012 flags the normal Django/DRF class attributes (Meta, permission_classes).
+ignore = ["RUF012"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+plugins = ["mypy_django_plugin.main", "mypy_drf_plugin.main"]
+exclude = ["/migrations/"]
+
+[tool.django-stubs]
+django_settings_module = "config.settings.test"
+
+[[tool.mypy.overrides]]
+# No type information is published for these packages.
+module = ["environ", "storages.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+# --ds wins over the DJANGO_SETTINGS_MODULE from .env, so tests never run on dev settings.
+addopts = "--ds=config.settings.test --strict-markers"
+testpaths = ["apps"]
+python_files = ["test_*.py"]
+
+[tool.coverage.run]
+branch = true
+source = ["apps", "config"]
+omit = ["*/migrations/*", "*/tests/*"]

@@ -89,6 +89,58 @@ services:
         echo "bucket $$S3_BUCKET created"
     restart: "no"
 
+  backend:
+    build: ./backend
+    image: mkcl-backend:dev
+    env_file: .env
+    volumes:
+      - ./backend:/app
+    command: sh -c "python manage.py migrate --noinput && python manage.py runserver 0.0.0.0:8000"
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      s3:
+        condition: service_healthy
+      s3-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8000/api/v1/health/"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+
+  worker:
+    # Built by the `backend` service.
+    image: mkcl-backend:dev
+    pull_policy: never
+    env_file: .env
+    volumes:
+      - ./backend:/app
+    command: celery -A config worker -l info -Q default,pdf,ai
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+  beat:
+    # Built by the `backend` service.
+    image: mkcl-backend:dev
+    pull_policy: never
+    env_file: .env
+    volumes:
+      - ./backend:/app
+    command: celery -A config beat -l info --schedule /tmp/celerybeat-schedule
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
 volumes:
   pgdata:
   redisdata:

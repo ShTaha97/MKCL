@@ -1,0 +1,11 @@
+"""Automated tests (compose stack, separate test database)."""
+
+from .base import *  # noqa: F403
+
+DEBUG = False
+
+CELERY_TASK_ALWAYS_EAGER = True
+CELERY_TASK_EAGER_PROPAGATES = True
+
+# Fast and insecure on purpose: tests only.
+PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]

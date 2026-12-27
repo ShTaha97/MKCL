@@ -24,3 +24,32 @@ Requires Docker Desktop.
 | SeaweedFS filer UI | `http://127.0.0.1:8888` |
 
 Stop: `docker compose down` (data is kept). Wipe data: `docker compose down -v`.
+
+## Backend (Django)
+
+Runs in Docker with Python 3.13 (D-027). Dependencies are managed with uv (`backend/pyproject.toml`, `backend/uv.lock`).
+
+Start (after `.env` exists):
+
+```sh
+docker compose build backend
+docker compose up -d --wait db redis s3
+docker compose up s3-init
+docker compose up -d --wait backend worker beat
+```
+
+`backend` applies migrations on start. The code is bind-mounted, so `runserver` reloads on save; restart `worker` and `beat` after changing task code (`docker compose restart worker beat`). Rebuild after changing dependencies.
+
+| Task | Command |
+| --- | --- |
+| Tests | `docker compose run --rm -e DJANGO_SETTINGS_MODULE=config.settings.test backend pytest` |
+| Lint | `docker compose run --rm backend ruff check .` |
+| Format check | `docker compose run --rm backend ruff format --check .` |
+| Type check | `docker compose run --rm backend mypy .` |
+| Re-lock dependencies | `docker compose run --rm --no-deps backend uv lock` |
+
+| URL | What |
+| --- | --- |
+| `http://127.0.0.1:8000/api/v1/health/` | database, Redis and storage status |
+| `http://127.0.0.1:8000/api/docs/` | Swagger UI (dev settings only) |
+| `http://127.0.0.1:8000/api/schema/` | OpenAPI schema (dev settings only) |

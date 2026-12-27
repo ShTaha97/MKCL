@@ -40,13 +40,14 @@ Rebuild **MKCL One**, the internal management system of Majaz Al-Khalij Co. Ltd.
 - [x] P0-T01 git init done (commit 74e26fc on main; work continues on branch chore/p0-foundation). Agent: Haiku, verified by Opus.
 - [x] P0-T02 written by Opus: docs/architecture.md, docs/adr/0001..0022 + README. Rendered page (owner-private): https://claude.ai/artifact/KGaiZZC2KB7U4NoWXf6sVs
 - [x] Architecture approved (D-024).
-- [x] P0-T03 done 2026-12-26 (Sonnet built, Opus verified): docker-compose.yml with db (postgres:16.11-alpine), redis (7.4.7-alpine), s3 (chrislusf/seaweedfs:4.59, auth on, keys from .env) and the one-shot s3-init (bucket mkcl-files). Anonymous S3 gets 403. Earlier attempts: Docker's disk was moved to F:\\DockerDesktopWSL after a reboot; C: has 16 GB free and Docker works. History:
-  - MinIO images vanished, so SeaweedFS replaces it (D-025).
-  - C: is 100% full, so Docker went read-only. The owner chose to move Docker's disk image to F:. The first move attempt failed and left a copy at F:\DockerDesktopWSL, which is being deleted with the owner's approval. Next: the owner redoes the move to F:\DockerData, then Opus verifies `docker info` and re-runs P0-T03 (Sonnet).
-  - Pulled OK: postgres:16.11-alpine, redis:7.4.7-alpine.
+- [x] P0-T03 done 2026-12-26 (Sonnet built, Opus verified): docker-compose.yml with db (postgres:16.11-alpine), redis (7.4.7-alpine), s3 (chrislusf/seaweedfs:4.59, auth on, keys from .env) and the one-shot s3-init (bucket mkcl-files). Anonymous S3 gets 403.
+  - Incident: MinIO images vanished, so SeaweedFS replaces it (D-025).
+  - Incident: C: was 100% full and Docker went read-only. Docker's disk image now lives at F:\DockerDesktopWSL (moved by the owner, then a reboot). C: has ~16 GB free.
 - [x] P0-T03 extras kept and MinIO images removed (D-026). Backend runs in Docker (D-027).
-- [~] **Now:** P0-T04 Django skeleton approved, in progress (Opus spec + tests, Sonnet build).
-- [ ] Phase 0: remaining tasks P0-T04..P0-T08 (see ROADMAP.md).
+- [x] P0-T04 done 2026-12-27 (Opus tests first, Sonnet built, Opus reviewed): backend/ Django 5.2.20 + DRF + drf-spectacular + django-storages (SeaweedFS) + Celery 5.7. Image python:3.13.18-slim-trixie with uv 0.14.0. Compose services backend, worker and beat. /api/v1/health/ is live. 19 tests pass, 100% coverage on apps/, ruff + strict mypy clean, `check --deploy` clean.
+  - Review fix: the Celery queues shared one routing key, so every job reached all three queues. Fixed, and a regression test was added.
+- [ ] **Now:** owner decision on HSTS preload + go-ahead for P0-T05 (React skeleton).
+- [ ] Phase 0: remaining tasks P0-T05..P0-T08 (see ROADMAP.md).
 
 ## How to resume
 1. Read the four files above.

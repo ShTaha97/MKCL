@@ -64,7 +64,7 @@ Goal: an empty but production-grade skeleton that runs with one command and has 
 | P1-T03 | RBAC: permission catalogue, roles, user-roles, seed of default roles (barcode 0/2/3/4/5/full/final + lab personas, lab = admin-only), admin API (D-003) | O |
 | P1-T04 | Audit log (append-only, before/after), encrypted secrets store | O tests + S |
 | P1-T05 | Counters + Arabic/phone normalisers (shared) | O tests + S |
-| P1-T06 | File storage service: private files, SHA-256, signed downloads, **chunked upload** (out-of-order, duplicate part, wrong hash) (D-021) | O tests + S |
+| P1-T06 | File storage service: private files, SHA-256, signed downloads, **chunked upload** (out-of-order, duplicate part, wrong hash) (D-021). Note from P0-T04: presigned URLs currently point at the internal `http://s3:8333`, which browsers cannot reach. Add a public endpoint setting, or stream through Django | O tests + S |
 | P1-T07 | Request guards: 17 MB body → 413, cross-origin → 403, CSRF | S |
 | P1-T08 | Notifications (in-app; opening screen marks read) | S |
 | P1-T09 | Frontend: login, change password, app shell (rail, menus by permission), my account, language + theme toggles | S (O UX review) |
@@ -142,7 +142,7 @@ Standalone calculators, not linked to projects (S, O verifies the formulas).
 ## Phase 13: Hardening and final handover
 - Full security review, accessibility audit (WCAG 2.1 AA) and performance pass.
 - Importer dry run on the full fake data set, including the localStorage-export path.
-- Production Docker images and a runbook (hosting still per D-004).
+- Production Docker images and a runbook (hosting still per D-004). The dev image includes dev tools and runs `runserver`. Production needs a separate stage without dev dependencies, running gunicorn.
 - Production object storage: the SeaweedFS filer (port 8888) and internal ports have no authentication and bypass S3 auth. Close them off or use a managed S3 service. Enable SSE-S3 encryption at rest. (Found in P0-T03.)
 - Final HANDOFF.md covering how to run, test, extend and migrate.
 
