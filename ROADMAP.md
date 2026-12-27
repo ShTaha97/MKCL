@@ -75,6 +75,7 @@ Goal: an empty but production-grade skeleton that runs with one command and has 
 > **P1 notes (from P1-T02 review):**
 > - **P1-T10:** disabling an account must also bump `password_version`. Otherwise a session that made no request while the account was disabled would come back if it were re-enabled within the 12 h and 72 h limits.
 > - **P1-T09:** after a failed sign-in, the login screen shows the generic `invalid_credentials` error, and `throttled` with the `Retry-After` wait. A user with a temporary password can still sign in as someone else.
+> - **P1-T10 (from P1-T03 review):** the users API must stop a non-superuser from changing a superuser's account (temporary password, disabling, editing), just as D-050 protects a superuser's roles. Saving a role's permissions drops retired (inactive) codes from that role, which is intended.
 > - **Accepted limits:**
 >   - Parallel requests can get a few guesses past a limit, because the lock is checked before the password.
 >   - Until an imported user first signs in, their legacy bcrypt check takes a different time from the dummy hash.

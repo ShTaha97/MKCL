@@ -5,6 +5,306 @@
     "version": "0.1.0"
   },
   "paths": {
+    "/api/v1/access/permissions/": {
+      "get": {
+        "operationId": "accessPermissionsList",
+        "tags": [
+          "access"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Permission"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/access/roles/": {
+      "get": {
+        "operationId": "accessRolesList",
+        "tags": [
+          "access"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Role"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "accessRolesCreate",
+        "tags": [
+          "access"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoleWriteRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/RoleWriteRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/RoleWriteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Role"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/access/roles/{id}/": {
+      "get": {
+        "operationId": "accessRolesRetrieve",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "access"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Role"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "accessRolesUpdate",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "access"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedRoleWriteRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedRoleWriteRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedRoleWriteRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Role"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "operationId": "accessRolesDestroy",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "access"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No response body"
+          }
+        }
+      }
+    },
+    "/api/v1/access/users/{id}/roles/": {
+      "get": {
+        "operationId": "accessUserRolesRetrieve",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "access"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserRoles"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "put": {
+        "operationId": "accessUserRolesUpdate",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "access"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserRolesRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/UserRolesRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/UserRolesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserRoles"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/v1/auth/csrf/": {
       "get": {
         "operationId": "authCsrf",
@@ -210,6 +510,13 @@
           "must_change_password": {
             "type": "boolean",
             "readOnly": true
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "readOnly": true
           }
         },
         "required": [
@@ -218,6 +525,7 @@
           "id",
           "is_admin",
           "must_change_password",
+          "permissions",
           "username"
         ]
       },
@@ -301,6 +609,185 @@
         "required": [
           "current_password",
           "new_password"
+        ]
+      },
+      "PatchedRoleWriteRequest": {
+        "type": "object",
+        "description": "What an admin may set. Saving is done by `services.save_role`.",
+        "properties": {
+          "name_en": {
+            "type": "string",
+            "minLength": 1,
+            "title": "English name",
+            "maxLength": 100
+          },
+          "name_ar": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Arabic name",
+            "maxLength": 100
+          },
+          "description": {
+            "type": "string"
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      },
+      "Permission": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "module": {
+            "type": "string",
+            "maxLength": 32
+          },
+          "label_en": {
+            "type": "string",
+            "title": "English label",
+            "maxLength": 200
+          },
+          "label_ar": {
+            "type": "string",
+            "title": "Arabic label",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "code",
+          "label_ar",
+          "label_en",
+          "module"
+        ]
+      },
+      "Role": {
+        "type": "object",
+        "description": "A role as read. Needs `user_count` annotated on the instance.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "key": {
+            "type": "string",
+            "readOnly": true,
+            "nullable": true
+          },
+          "name_en": {
+            "type": "string",
+            "readOnly": true,
+            "title": "English name"
+          },
+          "name_ar": {
+            "type": "string",
+            "readOnly": true,
+            "title": "Arabic name"
+          },
+          "description": {
+            "type": "string",
+            "readOnly": true
+          },
+          "is_seeded": {
+            "type": "boolean",
+            "readOnly": true,
+            "title": "Default role"
+          },
+          "legacy_key": {
+            "type": "string",
+            "readOnly": true,
+            "title": "Old system flag"
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "readOnly": true
+          },
+          "user_count": {
+            "type": "integer",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "description",
+          "id",
+          "is_seeded",
+          "key",
+          "legacy_key",
+          "name_ar",
+          "name_en",
+          "permissions",
+          "user_count"
+        ]
+      },
+      "RoleWriteRequest": {
+        "type": "object",
+        "description": "What an admin may set. Saving is done by `services.save_role`.",
+        "properties": {
+          "name_en": {
+            "type": "string",
+            "minLength": 1,
+            "title": "English name",
+            "maxLength": 100
+          },
+          "name_ar": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Arabic name",
+            "maxLength": 100
+          },
+          "description": {
+            "type": "string"
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "required": [
+          "name_ar",
+          "name_en",
+          "permissions"
+        ]
+      },
+      "UserRoles": {
+        "type": "object",
+        "properties": {
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          }
+        },
+        "required": [
+          "roles"
+        ]
+      },
+      "UserRolesRequest": {
+        "type": "object",
+        "properties": {
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          }
+        },
+        "required": [
+          "roles"
         ]
       }
     },

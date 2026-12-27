@@ -115,13 +115,15 @@ erDiagram
   ROLE }o--o{ PERMISSION : contains
   PERMISSION { string code "barcode.report.final_approve" string module string label_ar string label_en }
 ```
-- Permission codes are declared in code: a catalogue in each app, synced to the DB by a migration/command.
-- Roles live in the DB and the admin edits them. Seeded roles mirror barcode roles 0/2/3/4/5, *full* and *final*, plus the lab personas. Every `lab.*` permission is seeded to the admin role only.
+- The app is `apps.access`. Its `catalogue.py` declares the permission codes and `seed.py` the default roles (list: `docs/permissions.md`). `sync_permissions` copies them into the DB after every `migrate` (also a management command). It creates missing default roles and never changes existing ones; a code removed from the catalogue is marked inactive.
+- Roles live in the DB and admins edit them. A user's codes add up across their roles; superusers hold every active code.
+- **No escalation (D-050):** a non-superuser can only grant, assign or remove what they hold, can only edit or delete roles they fully hold, and cannot change a superuser's roles. Default roles cannot be deleted, nor can a role somebody holds (D-051). The rules live in `apps/access/services.py`.
+- Endpoints under `/api/v1/access/`: `permissions/`, `roles/`, `roles/<id>/` (`admin.roles.manage`) and `users/<id>/roles/` (`admin.users.manage`).
 - There are two layers of checks:
-  1. **Coarse:** a DRF permission class checks `user.has_perm_code(code)` per endpoint and action.
+  1. **Coarse:** `requires("code", …)` from `apps.access.checks` is the DRF permission class per endpoint and action (`has_code(user, code)` elsewhere).
   2. **Object level:** `policies.py` combines permission + ownership + status (for example the barcode flags `edit/editppl/upload/send/reject/final/del/reup`, spec §4.2).
 - Every object response includes `flags`, so the UI renders exactly the actions the server will accept.
-- `GET /api/me` returns the user, their permission codes and their menu, so the frontend never hard-codes roles.
+- `GET /api/v1/auth/me/` returns the user and their sorted permission codes, so the frontend never hard-codes roles.
 
 ## 5. Data model highlights
 

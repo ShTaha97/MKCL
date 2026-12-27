@@ -4,6 +4,7 @@ from django.contrib.auth.password_validation import validate_password
 from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
+from apps.access.checks import codes_for
 from apps.accounts.models import User
 
 
@@ -16,6 +17,11 @@ class CurrentUserSerializer(serializers.Serializer[User]):
     email = serializers.CharField(read_only=True)
     is_admin = serializers.BooleanField(source="is_superuser", read_only=True)
     must_change_password = serializers.BooleanField(read_only=True)
+    # Sorted codes, for the frontend's menus. The server checks them again (D-003).
+    permissions = serializers.SerializerMethodField()
+
+    def get_permissions(self, user: User) -> list[str]:
+        return sorted(codes_for(user))
 
 
 class LoginSerializer(serializers.Serializer[Any]):

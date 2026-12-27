@@ -1,0 +1,129 @@
+"""Every change to roles and to who holds them, with its rules (D-050, D-051).
+
+The one place to add audit events (P1-T04).
+"""
+
+from collections.abc import Iterable
+from typing import TypedDict
+
+from django.db import transaction
+from django.utils.translation import gettext_lazy as _
+from rest_framework import status
+from rest_framework.exceptions import APIException, ErrorDetail, ValidationError
+
+from apps.accounts.models import User
+
+from .checks import codes_for
+from .models import Permission, Role, RoleAssignment
+
+
+class PermissionNotHeld(APIException):
+    status_code = status.HTTP_403_FORBIDDEN
+    default_code = "permission_not_held"
+    default_detail = _("This role has permissions that you do not have.")
+
+
+class SuperuserProtected(APIException):
+    status_code = status.HTTP_403_FORBIDDEN
+    default_code = "superuser_protected"
+    default_detail = _("Only a superuser can change a superuser's roles.")
+
+
+class RoleSeeded(APIException):
+    status_code = status.HTTP_409_CONFLICT
+    default_code = "role_seeded"
+    default_detail = _("A default role cannot be deleted.")
+
+
+class RoleInUse(APIException):
+    status_code = status.HTTP_409_CONFLICT
+    default_code = "role_in_use"
+    default_detail = _("A role that someone holds cannot be deleted.")
+
+
+class RoleData(TypedDict, total=False):
+    name_en: str
+    name_ar: str
+    description: str
+    permissions: list[Permission]
+
+
+@transaction.atomic
+def save_role(actor: User, role: Role | None, data: RoleData) -> Role:
+    """Creates a custom role (`role` is None) or edits an existing one."""
+    if role is None:
+        role = Role()
+    else:
+        role = Role.objects.select_for_update().get(pk=role.pk)
+        _require_held(actor, [role])
+
+    permissions = data.get("permissions")
+    if (
+        permissions is not None
+        and not actor.is_superuser
+        and not codes_for(actor).issuperset(p.code for p in permissions)
+    ):
+        message = _("You can only grant permissions that you have.")
+        raise _not_held_field("permissions", str(message))
+
+    role.name_en = data.get("name_en", role.name_en)
+    role.name_ar = data.get("name_ar", role.name_ar)
+    role.description = data.get("description", role.description)
+    role.save()
+    if permissions is not None:
+        role.permissions.set(permissions)
+    return role
+
+
+@transaction.atomic
+def delete_role(actor: User, role: Role) -> None:
+    # The lock also holds back a concurrent assignment of this role.
+    role = Role.objects.select_for_update().get(pk=role.pk)
+    _require_held(actor, [role])
+    if role.is_seeded:
+        raise RoleSeeded
+    if role.assignments.exists():
+        raise RoleInUse
+    role.delete()
+
+
+@transaction.atomic
+def set_user_roles(actor: User, user: User, roles: Iterable[Role]) -> None:
+    """Replaces the roles the user holds."""
+    # Locked so that two changes to one user cannot interleave.
+    user = User.objects.select_for_update().get(pk=user.pk)
+    if user.is_superuser and not actor.is_superuser:
+        raise SuperuserProtected
+
+    wanted = {role.pk for role in roles}
+    current = set(
+        RoleAssignment.objects.filter(user=user).values_list("role_id", flat=True)
+    )
+    changed = Role.objects.select_for_update().filter(pk__in=wanted ^ current)
+    if not _holds_all(actor, list(changed)):
+        message = _("You can only assign or remove roles whose permissions you have.")
+        raise _not_held_field("roles", str(message))
+
+    RoleAssignment.objects.filter(user=user, role_id__in=current - wanted).delete()
+    RoleAssignment.objects.bulk_create(
+        RoleAssignment(user=user, role_id=role_id, assigned_by=actor)
+        for role_id in sorted(wanted - current)
+    )
+
+
+def _holds_all(actor: User, roles: list[Role]) -> bool:
+    """Whether the actor holds every active code of these roles (D-050)."""
+    if actor.is_superuser:
+        return True
+    needed = Permission.objects.filter(is_active=True, roles__in=roles)
+    return codes_for(actor).issuperset(needed.values_list("code", flat=True))
+
+
+def _require_held(actor: User, roles: list[Role]) -> None:
+    if not _holds_all(actor, roles):
+        raise PermissionNotHeld
+
+
+def _not_held_field(field: str, message: str) -> ValidationError:
+    error = ErrorDetail(message, code="permission_not_held")
+    return ValidationError({field: [error]})

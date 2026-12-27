@@ -43,6 +43,7 @@ USER_KEYS = {
     "email",
     "is_admin",
     "must_change_password",
+    "permissions",
 }
 
 
@@ -97,6 +98,7 @@ def test_login_by_username_returns_the_user_and_no_secrets(nora: User) -> None:
         "email": "nora@example.com",
         "is_admin": False,
         "must_change_password": False,
+        "permissions": [],
     }
 
 

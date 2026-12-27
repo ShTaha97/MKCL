@@ -28,6 +28,7 @@ INSTALLED_APPS = [
     "storages",
     "apps.core",
     "apps.accounts",
+    "apps.access",
 ]
 
 MIDDLEWARE = [

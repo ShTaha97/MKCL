@@ -15,4 +15,5 @@ export interface CurrentUser {
   readonly email: string;
   readonly is_admin: boolean;
   readonly must_change_password: boolean;
+  readonly permissions: readonly string[];
 }

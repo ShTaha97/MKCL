@@ -396,3 +396,50 @@ Do not reopen an answered decision unless the owner asks.
 - **Answer:** **Yes.** Every user can change their password; it asks for the current password and applies the D-040 rules.
   - The change ends the user's other sessions, and the current one stays signed in.
   - The forced change of a temporary password uses the same call.
+
+## D-046: P1-T03 go-ahead
+- **Date:** 2026-12-27
+- **Answer:** **Build roles and permissions: Opus writes the catalogue and tests first, Sonnet implements, Opus reviews.**
+  - A catalogue of fine-grained permission codes.
+  - Roles are named sets of permissions that admins edit; users hold roles.
+  - Default roles are seeded (roles only, D-039).
+  - Server-side checks are used by every later API.
+  - "Who am I" returns the user's permissions.
+  - The admin screens are P1-T10.
+
+## D-047: Seeded lab roles are cut by duty
+- **Date:** 2026-12-27
+- **Question:** How are the old person-named lab personas turned into roles?
+- **Options:** By duty / One role per old persona / Both
+- **Answer:** **One role per duty**, e.g. "Soil: scheduling", "Soil: review", "Soil: project registration", "Soil: report writer", "Driller", "Concrete officer", "Finance", "Lab manager", "Executive (final approval)".
+  - A person gets one or more roles; for example, the old `yahya` persona becomes scheduling + review.
+  - No person's name appears in a role.
+
+## D-048: Several roles per person
+- **Date:** 2026-12-27
+- **Question:** Can one person hold several roles?
+- **Answer:** **Yes.** Permissions add up across the person's roles.
+  - Admins (superusers) always have every permission, as today: admins count as barcode role 0 and as final approvers.
+
+## D-049: Permission catalogue and default roles approved
+- **Date:** 2026-12-27
+- **Answer:** **The draft in `docs/permissions.md` is the starting set: 49 codes and 30 default roles.**
+  - The source of truth is `backend/apps/access/catalogue.py` and `seed.py`.
+  - Barcode roles 0/2/3/4/5, full and final follow spec §3.2. The lab roles are cut by duty (D-047).
+  - Later phases add codes as each module is built.
+  - Admins edit the roles in the app (P1-T10).
+
+## D-050: No privilege escalation
+- **Date:** 2026-12-27
+- **Question:** What stops a non-superuser administrator from giving more power?
+- **Options:** Can't give what you don't have / Only superusers manage roles / No restriction
+- **Answer:** **You cannot give what you do not have.**
+  - A non-superuser can only grant permissions, or assign and remove roles, whose codes they hold themselves.
+  - They can only edit roles whose permissions they fully hold, and cannot change a superuser's roles.
+  - Superusers are created only from the command line (D-038).
+
+## D-051: Deleting roles
+- **Date:** 2026-12-27
+- **Question:** When may a role be deleted?
+- **Options:** Not while in use; defaults never / Any role, removing it from users / Never delete, only deactivate
+- **Answer:** **Default (seeded) roles can be edited but never deleted**, because the importer maps old flags to them. **A custom role can be deleted only when nobody holds it.**
