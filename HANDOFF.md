@@ -46,7 +46,8 @@ Rebuild **MKCL One**, the internal management system of Majaz Al-Khalij Co. Ltd.
 - [x] P0-T03 extras kept and MinIO images removed (D-026). Backend runs in Docker (D-027).
 - [x] P0-T04 done 2026-12-27 (Opus tests first, Sonnet built, Opus reviewed): backend/ Django 5.2.20 + DRF + drf-spectacular + django-storages (SeaweedFS) + Celery 5.7. Image python:3.13.18-slim-trixie with uv 0.14.0. Compose services backend, worker and beat. /api/v1/health/ is live. 19 tests pass, 100% coverage on apps/, ruff + strict mypy clean, `check --deploy` clean.
   - Review fix: the Celery queues shared one routing key, so every job reached all three queues. Fixed, and a regression test was added.
-- [ ] **Now:** owner decision on HSTS preload + go-ahead for P0-T05 (React skeleton).
+- [x] HSTS switches off by default (D-028). Vite runs on Windows (D-029).
+- [~] **Now:** P0-T05 React skeleton approved, in progress (Opus spec + tests first, Sonnet build).
 - [ ] Phase 0: remaining tasks P0-T05..P0-T08 (see ROADMAP.md).
 
 ## How to resume

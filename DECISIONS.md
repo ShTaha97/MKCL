@@ -247,3 +247,20 @@ Do not reopen an answered decision unless the owner asks.
   - backend, worker and beat run as compose services, with the code mounted for live reload.
   - A local uv-managed 3.13 venv exists only for editor autocomplete and type checking.
   - Tests run inside the backend container, against the compose PostgreSQL.
+
+## D-028: HSTS in production
+- **Date:** 2026-12-27
+- **Question:** Keep HSTS include-subdomains and preload on in prod settings?
+- **Options:** Off until the domain is chosen / Keep both on / Subdomains on, preload off
+- **Answer:** **Off until the production domain is chosen.**
+  - HSTS stays on for 1 year.
+  - `DJANGO_HSTS_INCLUDE_SUBDOMAINS` and `DJANGO_HSTS_PRELOAD` are env switches that default to off.
+  - `check --deploy` shows the expected security.W005 and W021 warnings until then.
+
+## D-029: Where the frontend dev server runs
+- **Date:** 2026-12-27
+- **Question:** Run Vite on Windows or in Docker?
+- **Options:** On Windows, API in Docker / In Docker too / Not yet
+- **Answer:** **On Windows with pnpm (Node 24). The API stays in Docker.**
+  - Vite proxies `/api` to `127.0.0.1:8000`, so the app stays same-origin (D-008).
+  - A frontend compose service comes later, for CI/E2E.
