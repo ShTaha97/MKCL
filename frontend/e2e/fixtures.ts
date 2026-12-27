@@ -1,17 +1,35 @@
-import { test as base, expect } from '@playwright/test';
+import { test as base, expect, type BrowserContext } from '@playwright/test';
 
 import ar from '../src/i18n/locales/ar.json' with { type: 'json' };
 import en from '../src/i18n/locales/en.json' with { type: 'json' };
+import { account, type Account, type AccountName } from './accounts.ts';
 import type { LangOptions } from './options.ts';
 
 // Arabic is the source of truth (D-007), so its shape types both languages.
-type Strings = typeof ar;
+export type Strings = typeof ar;
 const LOCALES: Record<LangOptions['lang'], Strings> = { ar, en };
+
+/**
+ * Signs the context in the way the app does: CSRF cookie first, then the login POST
+ * with the token, the app header (D-061) and the page's own Origin.
+ */
+export async function signIn(context: BrowserContext, who: Account, origin: string) {
+  const request = context.request;
+  expect((await request.get('/api/v1/auth/csrf/')).ok()).toBe(true);
+  const token = (await context.cookies()).find((c) => c.name === 'csrftoken')?.value ?? '';
+  const response = await request.post('/api/v1/auth/login/', {
+    data: { login: who.username, password: who.password },
+    headers: { 'X-CSRFToken': token, 'X-MKCL': '1', Origin: origin },
+  });
+  expect(response.status(), await response.text()).toBe(200);
+}
 
 interface Fixtures {
   strings: Strings;
   initialStorage: undefined;
+  account: AccountName | null;
   signedIn: undefined;
+  allowedConsoleErrors: RegExp[];
   consoleGuard: undefined;
 }
 
@@ -38,27 +56,14 @@ export const test = base.extend<LangOptions & Fixtures>({
     { auto: true },
   ],
 
-  // P1-T09: the shell needs a signed-in user. Until P1-T11 signs in for real against the
-  // backend, the smoke suite stands in a user for /auth/me and the unread count; everything
-  // else (health, the proxy) is real.
+  // Console errors a test expects, such as Chromium logging an expected 400 response.
+  allowedConsoleErrors: [[], { option: true }],
+
+  // Signed in for real through the Vite proxy (D-078), as `account`; null stays signed out.
+  account: ['barcode', { option: true }],
   signedIn: [
-    async ({ context }, use) => {
-      await context.route('**/api/v1/auth/me/', (route) =>
-        route.fulfill({
-          json: {
-            id: 1,
-            username: 'e2e',
-            display_name: 'E2E',
-            email: 'e2e@example.com',
-            is_admin: false,
-            must_change_password: false,
-            permissions: ['barcode.access'],
-          },
-        }),
-      );
-      await context.route('**/api/v1/notifications/unread-count/', (route) =>
-        route.fulfill({ json: { unread: 0 } }),
-      );
+    async ({ context, account: name, baseURL }, use) => {
+      if (name !== null) await signIn(context, account(name), baseURL ?? '');
       await use(undefined);
     },
     { auto: true },
@@ -66,10 +71,13 @@ export const test = base.extend<LangOptions & Fixtures>({
 
   // Any console error or uncaught page error fails the test.
   consoleGuard: [
-    async ({ context }, use) => {
+    async ({ context, allowedConsoleErrors }, use) => {
       const errors: string[] = [];
       context.on('console', (message) => {
-        if (message.type() === 'error') errors.push(`console.error: ${message.text()}`);
+        if (message.type() !== 'error') return;
+        const text = message.text();
+        if (allowedConsoleErrors.some((pattern) => pattern.test(text))) return;
+        errors.push(`console.error: ${text}`);
       });
       context.on('weberror', (webError) => {
         errors.push(`pageerror: ${webError.error().message}`);

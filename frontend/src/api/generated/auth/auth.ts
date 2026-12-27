@@ -315,9 +315,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return `/api/v1/auth/me/`
 }
 
-export const authMe = async ( options?: Parameters<typeof apiFetch>[1]): Promise<CurrentUser> => {
+/**
+ * Who is signed in; 204 for a visitor, which is not an error (D-079).
+ */
+export const authMe = async ( options?: Parameters<typeof apiFetch>[1]): Promise<CurrentUser | void> => {
 
-  return apiFetch<CurrentUser>(getAuthMeUrl(),
+  return apiFetch<CurrentUser | void>(getAuthMeUrl(),
   {
     ...options,
     method: 'GET'
@@ -360,6 +363,7 @@ export type AuthMeQueryResult = NonNullable<Awaited<ReturnType<typeof authMe>>>
 export type AuthMeQueryError = ErrorType<unknown>
 
 
+/** Who is signed in; 204 for a visitor, which is not an error (D-079). */
 export function useAuthMe<TData = Awaited<ReturnType<typeof authMe>>, TError = ErrorType<unknown>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof authMe>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -370,6 +374,7 @@ export function useAuthMe<TData = Awaited<ReturnType<typeof authMe>>, TError = E
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof authMe>>, TError> }
+/** Who is signed in; 204 for a visitor, which is not an error (D-079). */
 export function useAuthMe<TData = Awaited<ReturnType<typeof authMe>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authMe>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -380,10 +385,12 @@ export function useAuthMe<TData = Awaited<ReturnType<typeof authMe>>, TError = E
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof authMe>>, TError> }
+/** Who is signed in; 204 for a visitor, which is not an error (D-079). */
 export function useAuthMe<TData = Awaited<ReturnType<typeof authMe>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authMe>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof authMe>>, TError> }
+/** Who is signed in; 204 for a visitor, which is not an error (D-079). */
 export function useAuthMe<TData = Awaited<ReturnType<typeof authMe>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authMe>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient

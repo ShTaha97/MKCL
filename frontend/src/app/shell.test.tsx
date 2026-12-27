@@ -44,6 +44,12 @@ describe('route guard', () => {
     expect(window.location.pathname).toBe('/login');
   });
 
+  it('also treats a 403 not_authenticated from /auth/me as signed out', async () => {
+    api.on('GET /api/v1/auth/me/', () => json(403, { code: 'not_authenticated', detail: '' }));
+    renderApp(<App />);
+    expect(await screen.findByRole('heading', { name: 'تسجيل الدخول' })).toBeInTheDocument();
+  });
+
   it('sends a visitor to sign-in from any deep link', async () => {
     goto('/notifications');
     renderApp(<App />);

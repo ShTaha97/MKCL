@@ -16,8 +16,8 @@ def test_enabling_the_account_again_does_not_revive_the_session() -> None:
 
     user.is_active = False
     user.save(update_fields=["is_active"])
-    assert client.get(ME_URL).status_code == 403
+    assert client.get(ME_URL).status_code == 204
     user.is_active = True
     user.save(update_fields=["is_active"])
 
-    assert client.get(ME_URL).status_code == 403
+    assert client.get(ME_URL).status_code == 204

@@ -124,7 +124,8 @@ erDiagram
   1. **Coarse:** `requires("code", …)` from `apps.access.checks` is the DRF permission class per endpoint and action (`has_code(user, code)` elsewhere).
   2. **Object level:** `policies.py` combines permission + ownership + status (for example the barcode flags `edit/editppl/upload/send/reject/final/del/reup`, spec §4.2).
 - Every object response includes `flags`, so the UI renders exactly the actions the server will accept.
-- `GET /api/v1/auth/me/` returns the user and their sorted permission codes, so the frontend never hard-codes roles.
+- `GET /api/v1/auth/me/` returns the user and their sorted permission codes, so the frontend never hard-codes roles. A visitor gets 204 No Content (D-079), so a signed-out page logs no error; every other endpoint answers 403 `not_authenticated`.
+- **End-to-end tests (D-078):** Playwright signs in for real through the Vite proxy as accounts from `manage.py e2e_seed` (development only; passwords in the git-ignored `frontend/e2e/.auth/accounts.json`).
 
 ## 5. Data model highlights
 

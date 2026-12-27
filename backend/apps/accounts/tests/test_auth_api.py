@@ -73,7 +73,7 @@ def test_login_without_csrf_token_is_refused(nora: User) -> None:
     )
     assert response.status_code == 403
     assert response.json()["code"] == "csrf_failed"
-    assert client.get(ME_URL).status_code == 403
+    assert client.get(ME_URL).status_code == 204
 
 
 def test_logout_without_csrf_token_is_refused(nora: User) -> None:
@@ -220,10 +220,12 @@ def test_incomplete_login_is_a_validation_error(
 # --- Who am I and sign-out ------------------------------------------------------
 
 
-def test_me_requires_a_session() -> None:
+def test_me_answers_204_for_a_visitor() -> None:
+    # D-079: a visitor is a normal state, not an error, so the console stays clean.
     response = browser().get(ME_URL)
-    assert response.status_code == 403
-    assert response.json()["code"] == "not_authenticated"
+    assert response.status_code == 204
+    assert response.content == b""
+    assert "no-store" in response["Cache-Control"]
 
 
 def test_me_returns_the_signed_in_user(nora: User) -> None:
@@ -245,7 +247,7 @@ def test_logout_ends_the_session(nora: User) -> None:
     client = browser()
     login(client, "nora", GOOD)
     assert post(client, LOGOUT_URL).status_code == 204
-    assert client.get(ME_URL).status_code == 403
+    assert client.get(ME_URL).status_code == 204
 
 
 def test_logout_when_not_signed_in_is_harmless() -> None:

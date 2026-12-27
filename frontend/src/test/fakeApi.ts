@@ -40,7 +40,8 @@ export class FakeApi {
   constructor() {
     // Sensible defaults: not signed in, no notifications, server healthy.
     this.on('GET /api/v1/auth/csrf/', () => json(204));
-    this.on('GET /api/v1/auth/me/', () => json(403, { code: 'not_authenticated', detail: '' }));
+    // D-079: a visitor gets 204 No Content.
+    this.on('GET /api/v1/auth/me/', () => json(204));
     this.on('GET /api/v1/health/', () =>
       json(200, { status: 'ok', checks: { database: 'ok', redis: 'ok', storage: 'ok' } }),
     );

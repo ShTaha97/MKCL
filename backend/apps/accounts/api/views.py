@@ -134,9 +134,18 @@ class LogoutView(APIView):
 
 @method_decorator(never_cache, name="dispatch")
 class MeView(APIView):
-    @extend_schema(operation_id="authMe", responses={200: CurrentUserSerializer})
+    """Who is signed in; 204 for a visitor, which is not an error (D-079)."""
+
+    permission_classes = [AllowAny]
+
+    @extend_schema(
+        operation_id="authMe",
+        responses={200: CurrentUserSerializer, 204: None},
+    )
     def get(self, request: Request) -> Response:
-        return Response(CurrentUserSerializer(cast("User", request.user)).data)
+        if not request.user.is_authenticated:
+            return Response(status=status.HTTP_204_NO_CONTENT)
+        return Response(CurrentUserSerializer(request.user).data)
 
 
 @method_decorator(csrf_protect, name="dispatch")

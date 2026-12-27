@@ -17,6 +17,8 @@ export default defineConfig<LangOptions>({
   workers: 2,
   reporter: [['list'], ['html', { open: 'never', outputFolder: 'playwright-report' }]],
   outputDir: 'test-results',
+  // The Phase 1 journeys sign in several times; each password hash costs seconds in Docker.
+  timeout: 60_000,
   globalSetup: './e2e/global-setup.ts',
   // No OS suffix: the committed baselines are rendered on Windows only for now.
   snapshotPathTemplate: '{testDir}/__screenshots__/{projectName}/{testFilePath}/{arg}{ext}',

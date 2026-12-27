@@ -39,7 +39,7 @@ def signed_in(username: str = "nora", ip: str = "198.51.100.7") -> APIClient:
 
 def is_signed_in(client: APIClient) -> bool:
     status = client.get(ME_URL).status_code
-    assert status in (200, 403)
+    assert status in (200, 204)  # D-079: 204 when signed out
     return status == 200
 
 

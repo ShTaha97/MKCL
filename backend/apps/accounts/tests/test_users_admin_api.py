@@ -323,7 +323,7 @@ def test_suspend_blocks_sign_in_and_ends_sessions(api: APIClient, nora: User) ->
     nora.refresh_from_db()
     assert not nora.is_active
     assert nora.password_version > version
-    assert session.get("/api/v1/auth/me/").status_code == 403
+    assert session.get("/api/v1/auth/me/").status_code == 204
 
     login = APIClient().post(
         "/api/v1/auth/login/", {"login": "nora", "password": GOOD}, format="json"
@@ -341,7 +341,7 @@ def test_reactivate_does_not_revive_old_sessions(api: APIClient, nora: User) -> 
     response = api.post(user_url(nora, "reactivate"))
     assert response.status_code == 200
     assert response.json()["is_active"] is True
-    assert session.get("/api/v1/auth/me/").status_code == 403
+    assert session.get("/api/v1/auth/me/").status_code == 204
     assert AuditEvent.objects.filter(action="accounts.user.reactivated").exists()
 
 
@@ -365,7 +365,7 @@ def test_temporary_password_replaces_the_old_one(api: APIClient, nora: User) -> 
     assert nora.check_password(password)
     assert not nora.check_password(GOOD)
     assert nora.must_change_password
-    assert session.get("/api/v1/auth/me/").status_code == 403
+    assert session.get("/api/v1/auth/me/").status_code == 204
     event = AuditEvent.objects.get(action="auth.password.temporary_set")
     assert password not in str([event.before, event.after, event.meta])
 

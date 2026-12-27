@@ -450,13 +450,15 @@
     "/api/v1/auth/me/": {
       "get": {
         "operationId": "authMe",
+        "description": "Who is signed in; 204 for a visitor, which is not an error (D-079).",
         "tags": [
           "auth"
         ],
         "security": [
           {
             "cookieAuth": []
-          }
+          },
+          {}
         ],
         "responses": {
           "200": {
@@ -468,6 +470,9 @@
               }
             },
             "description": ""
+          },
+          "204": {
+            "description": "No response body"
           }
         }
       }

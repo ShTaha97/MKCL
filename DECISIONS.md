@@ -626,3 +626,27 @@ Do not reopen an answered decision unless the owner asks.
 - **Question:** Approve the users, roles and audit log screens?
 - **Options:** Approve, commit after the fix / Changes first
 - **Answer:** **Approved**, to be committed once D-075 is in and `pnpm check` passes.
+
+## D-077: P1-T11 method
+- **Date:** 2026-12-27
+- **Question:** How to build the Phase 1 end-to-end and acceptance tests?
+- **Options:** Opus writes, Sonnet fixes / Opus does it all
+- **Answer:** **Opus writes the Playwright scenarios, Sonnet fixes what they expose, Opus reviews**, then the owner approves closing Phase 1. Scenarios: real sign-in, forced password change, section chooser, an admin adds a user who then signs in, suspension blocks them, and one real write through the Vite proxy (CSRF, Origin and X-MKCL end to end).
+
+## D-078: E2E accounts come from a dev-only seed command
+- **Date:** 2026-12-27
+- **Question:** How are e2e accounts created?
+- **Options:** Seed command, dev only / Separate e2e database
+- **Answer:** **A seed command.** It refuses to run unless DEBUG is on, creates or resets only accounts named `e2e_*` with fresh random passwords, and writes them to a git-ignored file. It never touches other accounts.
+
+## D-079: /auth/me answers 204 when signed out
+- **Date:** 2026-12-27
+- **Question:** A signed-out /auth/me 403 shows as a console error on every sign-in page visit. How to handle it?
+- **Options:** Return 204 when signed out / Keep 403, allow it in tests
+- **Answer:** **204 No Content for a visitor**, so the console stays clean. Every other endpoint still answers 403 `not_authenticated`.
+
+## D-080: Phase 1 closed and merged to main
+- **Date:** 2026-12-28
+- **Question:** P1-T11 done and every check passes. Close Phase 1?
+- **Options:** Commit, merge to main / Commit, keep branch / Review first
+- **Answer:** **Commit and merge.** Phase 1 (platform core) is done; main is fast-forwarded to `feat/p1-platform-core`, as for Phase 0 (D-037). Next: propose Phase 2 (unified master data).

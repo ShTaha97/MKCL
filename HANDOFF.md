@@ -68,7 +68,9 @@ Rebuild **MKCL One**, the internal management system of Majaz Al-Khalij Co. Ltd.
 - [x] P1-T08 notifications: app `apps.notifications`, `notify(...)` after commit, `KINDS`, last 100 per user, and `/api/v1/notifications/` (list, unread-count, read-all with `up_to`) (D-063..D-065). Nothing is polled in the background; the architecture doc is aligned with this.
 - [x] P1-T09 frontend: sign-in (split strata panel), forced and own password change, section chooser (`mkcl.section`), guarded routes, shell menus from `/auth/me` permissions, notifications badge (refresh on actions and focus) and screen (read-all `up_to`), ar/en texts for every error code (`src/i18n/errors.ts`). Screens approved (D-069); health badge keeps its 30 s check (D-070).
 - [x] P1-T10 admin: users API `/api/v1/users/` (list/search, add with one-time temporary password, edit, suspend/reactivate, new temporary password, role options) and screens for users, roles and permissions, and the audit log (D-071..D-074). Review found an escalation path; closed by D-075 (to manage someone you must hold all their permissions; `manageable` on each user). Screens approved (D-076).
-- [ ] **Now:** survey for the P1-T11 go-ahead (end-to-end and acceptance tests for Phase 1, with a real sign-in replacing the e2e stand-in user).
+- [x] P1-T11 e2e and acceptance: `manage.py e2e_seed` (dev only, D-078), `/auth/me` 204 for visitors (D-079), Playwright signs in for real; `e2e/phase1.spec.ts` covers sign-in, chooser, add user → temporary password → forced change → suspension, and the request guards through the Vite proxy. 26 e2e tests.
+- [x] Phase 1 closed and merged to main (D-080).
+- [ ] **Now:** survey for the Phase 2 go-ahead (unified master data, see ROADMAP).
 
 ## Quick start for a new session
 1. `pnpm diagnose`: is the environment OK? Docker running, disk space.

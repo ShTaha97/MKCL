@@ -11,7 +11,9 @@ const ME_KEY: readonly string[] = getAuthMeQueryKey();
 
 async function fetchCurrentUser(signal: AbortSignal): Promise<CurrentUser | null> {
   try {
-    return await authMe({ signal });
+    const user = await authMe({ signal });
+    // A visitor gets 204 No Content, which has no body (D-079).
+    return typeof user === 'object' ? user : null;
   } catch (error) {
     if (errorCode(error) === 'not_authenticated') return null;
     throw error;

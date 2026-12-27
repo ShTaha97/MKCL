@@ -47,3 +47,6 @@ desktop.ini
 !.vscode/extensions.json
 .idea/
 ~$*
+
+# E2E accounts written by the seed step (D-078): local passwords, never committed
+/frontend/e2e/.auth/
