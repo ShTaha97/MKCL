@@ -319,3 +319,36 @@ Do not reopen an answered decision unless the owner asks.
   - It works the same in PowerShell, Git Bash, macOS/Linux and CI.
   - `setup` and `up` clash with built-in pnpm commands, so they are named `pnpm bootstrap` and `pnpm stack:up` / `pnpm stack:down`.
   - `pnpm check` runs the full Definition of Done gate (D-018).
+
+## D-037: Phase 0 accepted, merged to main
+- **Date:** 2026-12-27
+- **Question:** Merge Phase 0 and start Phase 1?
+- **Options:** Merge to main, start Phase 1 / Start Phase 1, merge later / Pause here
+- **Answer:** **Merge `chore/p0-foundation` into main (fast-forward) and start Phase 1 on a new branch `feat/p1-platform-core`**: one commit per task, with the same Opus-spec / Sonnet-build / Opus-review loop and a survey before each task.
+
+## D-038: First administrator
+- **Date:** 2026-12-27
+- **Question:** How is the first admin created?
+- **Options:** Command line only / Web setup page like today / Both
+- **Answer:** **Command line only.**
+  - The first admin is created with a management command (exposed as `pnpm admin:create`) run by whoever controls the server.
+  - There is no web first-run setup page, so a visitor can never claim an empty server.
+  - This replaces the old one-time setup page (spec §3.4).
+
+## D-039: What is seeded
+- **Date:** 2026-12-27
+- **Question:** Which built-in accounts does the new system seed?
+- **Options:** Roles only, no people / Seed the 7 accounts, inactive / Demo accounts in dev only
+- **Answer:** **Roles and permissions only, no personal accounts.**
+  - The seed covers the barcode roles 0/2/3/4/5, full and final, and the lab personas.
+  - Real staff accounts come from the importer (Phase 12, which keeps their bcrypt hashes) or are added in the users admin screen.
+  - No staff names appear in code or Git.
+
+## D-040: Password rules
+- **Date:** 2026-12-27
+- **Question:** Which password rules apply?
+- **Options:** Spec + Django checks / Spec only (8–200) / Stricter (12+)
+- **Answer:** **8–200 characters, and Django's checks refuse common, all-numeric and username-like passwords.**
+  - Messages are clear, in Arabic and English.
+  - The rules apply whenever a password is set or changed.
+  - Imported legacy bcrypt hashes keep working until the user changes their password.

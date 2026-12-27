@@ -57,7 +57,8 @@ Rebuild **MKCL One**, the internal management system of Majaz Al-Khalij Co. Ltd.
 - [x] P0-T08 done 2026-12-27 (Opus spec, Sonnet built, Opus reviewed): root package.json with Node task scripts. Commands: `pnpm bootstrap | dev | check | test | lint | format | e2e | api [--check] | stack:up | stack:down | stack:logs | diagnose`. `pnpm check` is the full D-018 gate in 13 steps, including coverage floors (backend apps/ >= 90 %, frontend lines >= 90 %).
   - Review fixes: `doctor` (a pnpm built-in) was renamed to `diagnose`, the coverage floors are now enforced, and the e2e setup message points to `pnpm stack:up`.
 - [x] **PHASE 0 COMPLETE** (2026-12-27) on branch `chore/p0-foundation`.
-- [ ] **Now:** owner review of Phase 0, then the decision on merging to main and the plan and go-ahead for Phase 1 (platform core).
+- [x] Phase 0 accepted and merged to main (D-037). Phase 1 decisions: first admin by command line only (D-038); seed roles only, no people (D-039); password rules (D-040).
+- [ ] **Now:** Phase 1 on branch `feat/p1-platform-core`: survey for the P1-T01 go-ahead (User model).
 
 ## Quick start for a new session
 1. `pnpm diagnose`: is the environment OK? Docker running, disk space.
