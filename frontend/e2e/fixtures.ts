@@ -11,6 +11,7 @@ const LOCALES: Record<LangOptions['lang'], Strings> = { ar, en };
 interface Fixtures {
   strings: Strings;
   initialStorage: undefined;
+  signedIn: undefined;
   consoleGuard: undefined;
 }
 
@@ -32,6 +33,32 @@ export const test = base.extend<LangOptions & Fixtures>({
         localStorage.setItem('mkcl.lang', language);
         localStorage.removeItem('mantine-color-scheme-value');
       }, lang);
+      await use(undefined);
+    },
+    { auto: true },
+  ],
+
+  // P1-T09: the shell needs a signed-in user. Until P1-T11 signs in for real against the
+  // backend, the smoke suite stands in a user for /auth/me and the unread count; everything
+  // else (health, the proxy) is real.
+  signedIn: [
+    async ({ context }, use) => {
+      await context.route('**/api/v1/auth/me/', (route) =>
+        route.fulfill({
+          json: {
+            id: 1,
+            username: 'e2e',
+            display_name: 'E2E',
+            email: 'e2e@example.com',
+            is_admin: false,
+            must_change_password: false,
+            permissions: ['barcode.access'],
+          },
+        }),
+      );
+      await context.route('**/api/v1/notifications/unread-count/', (route) =>
+        route.fulfill({ json: { unread: 0 } }),
+      );
       await use(undefined);
     },
     { auto: true },

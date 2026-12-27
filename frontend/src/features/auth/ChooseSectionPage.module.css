@@ -1,0 +1,36 @@
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 80px;
+  padding: 16px;
+  border: 1px solid var(--mkcl-border);
+  border-inline-start: 4px solid var(--mkcl-sand);
+  border-radius: var(--mantine-radius-md);
+}
+
+.option:hover {
+  background: color-mix(in srgb, var(--mkcl-sheet), var(--mkcl-ink) 4%);
+}
+
+.option:focus-visible {
+  outline: 2px solid var(--mantine-color-anchor);
+  outline-offset: 2px;
+}
+
+.name {
+  display: block;
+  font-size: var(--mantine-font-size-lg);
+  font-weight: 600;
+}
+
+.description {
+  display: block;
+  color: var(--mkcl-muted);
+}

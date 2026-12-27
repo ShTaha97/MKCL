@@ -1,0 +1,43 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  padding-inline: 16px;
+  background: var(--mkcl-rail);
+  color: var(--mkcl-rail-text);
+  border-block-end: 3px solid var(--mkcl-sand);
+}
+
+.product {
+  flex: 1;
+  font-size: var(--mantine-font-size-lg);
+  font-weight: 600;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 512px;
+  margin-inline: auto;
+  padding: clamp(24px, 8vh, 80px) 16px 24px;
+}
+
+.sheet {
+  padding: 24px;
+  background: var(--mkcl-sheet);
+  border: 1px solid var(--mkcl-border);
+  border-radius: var(--mantine-radius-md);
+}
+
+.signOut {
+  align-self: flex-start;
+}

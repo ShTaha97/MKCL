@@ -1,0 +1,169 @@
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  min-height: 100dvh;
+}
+
+.brand {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--mkcl-rail);
+  color: var(--mkcl-rail-text);
+}
+
+/* The sand edge where the panel meets the form. */
+.brand::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: 4px;
+  background: var(--mkcl-sand);
+}
+
+.brandText {
+  position: relative;
+  padding-block: clamp(32px, 9vh, 96px) 24px;
+  padding-inline: clamp(24px, 4vw, 64px);
+}
+
+.brandText p {
+  margin: 0;
+}
+
+.product {
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.brandText .company {
+  margin-block-start: 12px;
+  font-size: var(--mantine-font-size-xl);
+  font-weight: 500;
+}
+
+.brandText .tagline {
+  margin-block-start: 4px;
+  color: var(--mkcl-rail-muted);
+}
+
+.strata {
+  display: block;
+  width: 100%;
+  height: 56%;
+}
+
+[data-soil='sand'] {
+  --soil: var(--mkcl-strata-sand);
+}
+
+[data-soil='clay'] {
+  --soil: var(--mkcl-strata-clay);
+}
+
+[data-soil='silt'] {
+  --soil: var(--mkcl-strata-silt);
+}
+
+[data-soil='rock'] {
+  --soil: var(--mkcl-strata-rock);
+}
+
+/* Mixed with the navy so the layers sit in the panel rather than on it. */
+.layer {
+  fill: color-mix(in srgb, var(--soil) 78%, var(--mkcl-rail));
+}
+
+.texture {
+  color: var(--mkcl-rail);
+}
+
+.strata circle {
+  fill: var(--mkcl-rail);
+  opacity: 0.45;
+}
+
+.strata pattern path {
+  stroke: var(--mkcl-rail);
+  stroke-width: 1.5;
+  opacity: 0.4;
+}
+
+.borehole {
+  position: absolute;
+  inset-block: 40% 0;
+  inset-inline-end: 18%;
+  width: 14px;
+  border-inline: 1px solid var(--mkcl-rail-text);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--mkcl-rail-text) 0 1px,
+    transparent 1px 32px
+  );
+  opacity: 0.55;
+}
+
+.formPanel {
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  background: var(--mkcl-sheet);
+}
+
+.toggles {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  max-width: 360px;
+  margin: auto;
+  padding-block: 32px;
+}
+
+@media (max-width: 699.98px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .brandText {
+    padding-block: 20px 12px;
+    padding-inline: 20px;
+  }
+
+  .product {
+    font-size: 22px;
+  }
+
+  .brandText .company {
+    margin-block-start: 4px;
+    font-size: var(--mantine-font-size-md);
+  }
+
+  .brandText .tagline,
+  .borehole {
+    display: none;
+  }
+
+  /* A short band: the section's edge turns to run along the bottom. */
+  .strata {
+    height: 36px;
+  }
+
+  .brand::after {
+    inset-block: auto 0;
+    inset-inline: 0;
+    width: auto;
+    height: 3px;
+  }
+}

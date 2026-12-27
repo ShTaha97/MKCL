@@ -1,0 +1,92 @@
+// Texts for the API's error codes: `{code, detail, fields?}` (D-040..D-065).
+// The server's `detail` is never shown; each code has its own `errors.<code>` text.
+import { ApiError } from '@/api/http';
+import i18n from '@/i18n';
+
+export const ERROR_CODES = [
+  'invalid',
+  'invalid_credentials',
+  'throttled',
+  'not_authenticated',
+  'permission_denied',
+  'password_change_required',
+  'csrf_failed',
+  'request_refused',
+  'request_too_large',
+  'not_found',
+  'server_error',
+  'method_not_allowed',
+  'parse_error',
+  'unsupported_media_type',
+  'wrong_password',
+  'password_unchanged',
+  'password_too_short',
+  'password_too_long',
+  'password_too_common',
+  'password_entirely_numeric',
+  'password_too_similar',
+  'upload_out_of_order',
+  'upload_part_mismatch',
+  'upload_part_size',
+  'upload_expired',
+  'upload_incomplete',
+  'upload_bad_type',
+  'too_many_uploads',
+  'file_too_large',
+  'permission_not_held',
+  'superuser_protected',
+  'role_seeded',
+  'role_in_use',
+  'unknown_permission',
+  'unique',
+  'required',
+  'blank',
+  'null',
+  'max_length',
+  'min_length',
+  'max_value',
+  'min_value',
+  'invalid_choice',
+  'does_not_exist',
+] as const;
+
+type ErrorCode = (typeof ERROR_CODES)[number];
+
+function isKnown(code: unknown): code is ErrorCode {
+  return (ERROR_CODES as readonly unknown[]).includes(code);
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/** The API's error code, if this is an API error that carries one. */
+export function errorCode(error: unknown): string | undefined {
+  if (!(error instanceof ApiError) || !isRecord(error.body)) return undefined;
+  return typeof error.body.code === 'string' ? error.body.code : undefined;
+}
+
+function codeText(code: unknown, retryAfter?: number): string {
+  if (!isKnown(code)) return i18n.t('errors.unknown');
+  const minutes = Math.max(1, Math.ceil((retryAfter ?? 0) / 60));
+  return i18n.t(`errors.${code}`, { minutes });
+}
+
+export function errorMessage(error: unknown): string {
+  if (!(error instanceof ApiError)) return i18n.t('errors.network');
+  return codeText(errorCode(error), error.retryAfter);
+}
+
+export function fieldErrors(error: unknown): Record<string, string[]> {
+  if (!(error instanceof ApiError) || !isRecord(error.body)) return {};
+  const { fields } = error.body;
+  if (!isRecord(fields)) return {};
+  return Object.fromEntries(
+    Object.entries(fields).map(([name, list]) => [
+      name,
+      Array.isArray(list)
+        ? list.map((item: unknown) => codeText(isRecord(item) ? item.code : undefined))
+        : [codeText(undefined)],
+    ]),
+  );
+}

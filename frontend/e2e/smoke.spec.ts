@@ -56,14 +56,7 @@ test.describe('app shell smoke', () => {
     await page.goto('/');
 
     const nav = page.getByRole('navigation', { name: strings.nav.label });
-    for (const item of [
-      strings.nav.home,
-      strings.nav.reports,
-      strings.nav.customers,
-      strings.nav.settings,
-    ]) {
-      await expect(nav.getByText(item, { exact: true })).toBeVisible();
-    }
+    await expect(nav.getByText(strings.nav.home, { exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: strings.nav.open })).toBeHidden();
   });
 

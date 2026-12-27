@@ -551,3 +551,42 @@ Do not reopen an answered decision unless the owner asks.
 - **Question:** When does the unread badge update?
 - **Options:** Actions + when the tab comes back / Also poll every 60 seconds / Exactly like today
 - **Answer:** **After every action, on reload, and whenever the user comes back to the tab or window**, with one small unread-count request. There is no constant polling. The frontend part is built with the app shell (P1-T09).
+
+## D-066: P1-T09 build and review
+- **Date:** 2026-12-27
+- **Answer:** **Opus writes the screen spec and component tests, Sonnet builds, Opus takes screenshots, and the owner approves them in a design survey before the commit** (like P0-T06).
+  - Screenshots cover light/dark, Arabic/English, and phone/desktop.
+  - The task covers:
+    - the sign-in screen and the forced change of a temporary password;
+    - your own password change;
+    - the app shell with permission-driven menus;
+    - the notifications badge and screen;
+    - Arabic and English texts for every API error code.
+
+## D-067: Sign-in screen layout
+- **Date:** 2026-12-27
+- **Question:** What should the sign-in screen look like?
+- **Options:** Split: brand panel + form / Centred card
+- **Answer:** **Split.** A deep navy brand panel carries the company name and the soil-strata motif from the app shell, beside a calm form. On phones the panel becomes a band at the top.
+
+## D-068: Keep the section chooser
+- **Date:** 2026-12-27
+- **Question:** After sign-in, show the old chooser (barcode system or internal lab)?
+- **Options:** One app, sections in the menu / Keep the chooser
+- **Answer:** **Keep the chooser.** After sign-in, a person who can use both sections chooses one:
+  - `barcode.access` is the barcode system;
+  - `lab.access` is the internal lab.
+- A person with only one section goes straight to it. A person with neither (for example, administration only) goes to the home screen.
+- The shell shows the chosen section's menu plus administration and account items, and has a "switch section" control for people who can use both.
+
+## D-069: P1-T09 screens approved
+- **Date:** 2026-12-27
+- **Question:** Approve the P1-T09 screens (sign-in, forced and own password change, section chooser, shell with permission menus, notifications badge and screen) and their wording?
+- **Options:** Approve and commit / Changes first; wording fine / change wording
+- **Answer:** **Approved as built.** Wording kept: sign-in tagline «المختبر الجيوتقني وفحص المواد»; sections «تقارير الباركود» (stamped reports and their check codes) and «المختبر الداخلي» (testing requests and work inside the lab).
+
+## D-070: Keep the 30 s server-status check
+- **Date:** 2026-12-27
+- **Question:** The home page's server-status badge checks the server every 30 s (D-023). Keep it, given D-065 (no polling)?
+- **Options:** Keep the 30 s check / Check on focus only
+- **Answer:** **Keep it.** It is the one timed request in the app: one light request, only while the home page is open. Nothing else is polled.

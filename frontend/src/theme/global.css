@@ -1,6 +1,12 @@
 /* Controls are 40px on desktop and 44px on touch-sized screens (D-020). */
 :root {
   --mkcl-control: 40px;
+
+  /* Soil colours of the strata motif, the same in both schemes. */
+  --mkcl-strata-sand: #c49a5a;
+  --mkcl-strata-clay: #a2573f;
+  --mkcl-strata-silt: #8d7b63;
+  --mkcl-strata-rock: #6f7480;
 }
 
 @media (max-width: 699.98px) {

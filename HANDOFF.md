@@ -66,7 +66,8 @@ Rebuild **MKCL One**, the internal management system of Majaz Al-Khalij Co. Ltd.
 - [x] P1-T06 file storage: `/api/v1/uploads/` chunked upload (with a 5 open uploads per user limit), `StoredFile`, `apps.core.files.store_bytes`/`stream_file` (downloads streamed, D-059), and expiry cleanup in Celery beat (D-058, D-059).
 - [x] P1-T07 request guards: `RequestGuardMiddleware` enforces the 16 MiB body limit, same-origin writes, `X-MKCL: 1` and the API safety headers and CSP, and returns JSON 404/500. `apiFetch` sends `X-MKCL`. Test clients add it through the root `backend/conftest.py` (D-060..D-062).
 - [x] P1-T08 notifications: app `apps.notifications`, `notify(...)` after commit, `KINDS`, last 100 per user, and `/api/v1/notifications/` (list, unread-count, read-all with `up_to`) (D-063..D-065). Nothing is polled in the background; the architecture doc is aligned with this.
-- [ ] **Now:** survey for the P1-T09 go-ahead (frontend sign-in, forced password change, real app shell with permission-driven menus, notifications badge, error-code texts).
+- [x] P1-T09 frontend: sign-in (split strata panel), forced and own password change, section chooser (`mkcl.section`), guarded routes, shell menus from `/auth/me` permissions, notifications badge (refresh on actions and focus) and screen (read-all `up_to`), ar/en texts for every error code (`src/i18n/errors.ts`). Screens approved (D-069); health badge keeps its 30 s check (D-070).
+- [ ] **Now:** survey for the P1-T10 go-ahead (admin screens: users, roles and permissions, audit viewer).
 
 ## Quick start for a new session
 1. `pnpm diagnose`: is the environment OK? Docker running, disk space.

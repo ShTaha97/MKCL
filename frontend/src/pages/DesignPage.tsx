@@ -280,7 +280,7 @@ export function DesignPage() {
   useViewFromUrl();
 
   return (
-    <AppShellLayout title={t('title')} active="reports">
+    <AppShellLayout title={t('title')}>
       <Stack gap="lg">
         <Register />
         <Section title={t('badges.heading')}>

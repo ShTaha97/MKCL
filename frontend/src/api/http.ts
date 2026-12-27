@@ -6,12 +6,15 @@ const UNSAFE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 export class ApiError extends Error {
   readonly status: number;
   readonly body: unknown;
+  /** Seconds to wait, from the `Retry-After` header. */
+  readonly retryAfter: number | undefined;
 
-  constructor(status: number, body: unknown) {
+  constructor(status: number, body: unknown, retryAfter?: number) {
     super(`API request failed with status ${String(status)}`);
     this.name = 'ApiError';
     this.status = status;
     this.body = body;
+    this.retryAfter = retryAfter;
   }
 }
 
@@ -22,6 +25,10 @@ function readCookie(name: string): string | undefined {
   const prefix = `${name}=`;
   const pair = document.cookie.split('; ').find((entry) => entry.startsWith(prefix));
   return pair === undefined ? undefined : decodeURIComponent(pair.slice(prefix.length));
+}
+
+function parseRetryAfter(value: string | null): number | undefined {
+  return value !== null && /^\d+$/.test(value) ? Number(value) : undefined;
 }
 
 function parseErrorBody(text: string): unknown {
@@ -56,7 +63,10 @@ export async function apiFetch<T>(url: string, options: RequestInit = {}): Promi
   });
   const text = await response.text();
 
-  if (!response.ok) throw new ApiError(response.status, parseErrorBody(text));
+  if (!response.ok) {
+    const retryAfter = parseRetryAfter(response.headers.get('Retry-After'));
+    throw new ApiError(response.status, parseErrorBody(text), retryAfter);
+  }
 
   return (text === '' ? undefined : JSON.parse(text)) as T;
 }

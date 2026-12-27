@@ -1,0 +1,49 @@
+.sheet {
+  max-width: 880px;
+  overflow: hidden;
+  background: var(--mkcl-sheet);
+  border: 1px solid var(--mkcl-border);
+  border-radius: var(--mantine-radius-md);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  min-height: 44px;
+  padding: 12px 16px;
+  border-inline-start: 4px solid transparent;
+}
+
+.item + .item {
+  border-block-start: 1px solid var(--mkcl-border);
+}
+
+/* Unread: a sand marker and heavier text, never colour alone. */
+.item[data-unread] {
+  border-inline-start-color: var(--mkcl-sand);
+  background: color-mix(in srgb, var(--mkcl-sheet), var(--mkcl-sand) 9%);
+  font-weight: 600;
+}
+
+.text {
+  flex: 1 1 240px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: inherit;
+  text-align: start;
+}
+
+.date {
+  color: var(--mkcl-muted);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 400;
+}

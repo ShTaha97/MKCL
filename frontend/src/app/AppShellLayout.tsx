@@ -1,11 +1,26 @@
 import { AppShell, Burger, Drawer, Title, Tooltip, VisuallyHidden } from '@mantine/core';
 import { useDisclosure, useMediaQuery } from '@mantine/hooks';
-import { IconFileText, IconHome, IconSettings, IconUsers } from '@tabler/icons-react';
+import {
+  IconArrowsExchange,
+  IconHistory,
+  IconHome,
+  IconKey,
+  IconLogout,
+  IconShieldLock,
+  IconUsers,
+  type Icon,
+} from '@tabler/icons-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import { NavLink } from 'react-router';
 
 import classes from '@/app/AppShellLayout.module.css';
+import type { CurrentUser } from '@/api/generated/model';
+import { allowedSections, currentSection } from '@/features/auth/section';
+import { useCurrentUser } from '@/features/auth/session';
+import { useSignOut } from '@/features/auth/useSignOut';
+import { NotificationsLink } from '@/features/notifications/NotificationsLink';
+import { errorMessage } from '@/i18n/errors';
 import { ColorSchemeToggle } from '@/shared/ColorSchemeToggle';
 import { LanguageToggle } from '@/shared/LanguageToggle';
 
@@ -16,74 +31,168 @@ const RAIL_WIDTH = 248;
 const ICON_RAIL_WIDTH = 64;
 const FULL_RAIL_QUERY = '(min-width: 1100.02px)';
 
-const NAV_ITEMS = ['home', 'reports', 'customers', 'settings'] as const;
-export type NavItem = (typeof NAV_ITEMS)[number];
+const ADMIN_ITEMS = [
+  { to: '/admin/users', label: 'nav.users', icon: IconUsers, permission: 'admin.users.manage' },
+  {
+    to: '/admin/roles',
+    label: 'nav.roles',
+    icon: IconShieldLock,
+    permission: 'admin.roles.manage',
+  },
+  { to: '/admin/audit', label: 'nav.audit', icon: IconHistory, permission: 'admin.audit.view' },
+] as const;
 
-const NAV_ICONS = {
-  home: IconHome,
-  reports: IconFileText,
-  customers: IconUsers,
-  settings: IconSettings,
-};
+/** Names an icon-only item on hover, focus and touch. */
+function RailTooltip({
+  label,
+  compact,
+  children,
+}: {
+  label: string;
+  compact: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <Tooltip
+      label={label}
+      disabled={!compact}
+      // Mantine mirrors this in RTL: always towards the content.
+      position="right"
+      events={{ hover: true, focus: true, touch: true }}
+    >
+      {children}
+    </Tooltip>
+  );
+}
+
+function ItemContent({
+  icon: ItemIcon,
+  label,
+  compact,
+}: {
+  icon: Icon;
+  label: string;
+  compact: boolean;
+}) {
+  return (
+    <>
+      <ItemIcon size={compact ? 22 : 20} stroke={1.8} aria-hidden="true" />
+      {compact ? <VisuallyHidden>{label}</VisuallyHidden> : <span>{label}</span>}
+    </>
+  );
+}
 
 interface RailProps {
-  active: NavItem;
   compact?: boolean;
   onNavigate?: () => void;
 }
 
-function Rail({ active, compact = false, onNavigate }: RailProps) {
+function RailLink({
+  to,
+  label,
+  icon,
+  compact = false,
+  onNavigate,
+}: RailProps & { to: string; label: string; icon: Icon }) {
+  return (
+    <RailTooltip label={label} compact={compact}>
+      <NavLink to={to} end className={classes.item ?? ''} onClick={onNavigate}>
+        <ItemContent icon={icon} label={label} compact={compact} />
+      </NavLink>
+    </RailTooltip>
+  );
+}
+
+function Account({ user, compact = false, onNavigate }: RailProps & { user: CurrentUser }) {
   const { t } = useTranslation();
+  const { signOut, isPending, error } = useSignOut();
+  const name = user.display_name || user.username;
+  const signOutLabel = t('nav.signOut');
+  const shared = { compact, onNavigate };
+
+  return (
+    <div className={classes.account}>
+      {allowedSections(user).length > 1 && (
+        <RailLink
+          to="/choose"
+          label={t('nav.switchSection')}
+          icon={IconArrowsExchange}
+          {...shared}
+        />
+      )}
+      <RailLink to="/password" label={t('nav.changePassword')} icon={IconKey} {...shared} />
+      <RailTooltip label={signOutLabel} compact={compact}>
+        <button type="button" className={classes.item} disabled={isPending} onClick={signOut}>
+          <ItemContent icon={IconLogout} label={signOutLabel} compact={compact} />
+        </button>
+      </RailTooltip>
+      {error && (
+        <p role="alert" className={classes.error}>
+          {errorMessage(error)}
+        </p>
+      )}
+      <RailTooltip label={name} compact={compact}>
+        <div className={classes.user}>
+          <span className={classes.avatar} aria-hidden="true">
+            {Array.from(name)[0]}
+          </span>
+          {compact ? (
+            <VisuallyHidden>{name}</VisuallyHidden>
+          ) : (
+            <bdi className={classes.userName}>{name}</bdi>
+          )}
+        </div>
+      </RailTooltip>
+    </div>
+  );
+}
+
+function Rail({ compact = false, onNavigate }: RailProps) {
+  const { t } = useTranslation();
+  const { data: user } = useCurrentUser();
+  const section = user ? currentSection(user) : null;
+  const adminItems = ADMIN_ITEMS.filter((item) => user?.permissions.includes(item.permission));
+  const shared = { compact, onNavigate };
 
   return (
     <nav className={classes.rail} data-compact={compact || undefined} aria-label={t('nav.label')}>
-      <div className={classes.brand}>{compact ? 'MKCL' : t('app.name')}</div>
-      {NAV_ITEMS.map((item) => {
-        const current = item === active ? 'page' : undefined;
-        const label = t(`nav.${item}`);
-        const Icon = NAV_ICONS[item];
-        const content = compact ? (
-          <>
-            <Icon size={22} stroke={1.8} aria-hidden="true" />
-            <VisuallyHidden>{label}</VisuallyHidden>
-          </>
-        ) : (
-          label
-        );
-        return (
-          <Tooltip
-            key={item}
-            label={label}
-            disabled={!compact}
-            // Mantine mirrors this in RTL: always towards the content.
-            position="right"
-            events={{ hover: true, focus: true, touch: true }}
-          >
-            {/* Only Home has a screen so far; the other items are placeholders. */}
-            {item === 'home' ? (
-              <Link to="/" className={classes.item} aria-current={current} onClick={onNavigate}>
-                {content}
-              </Link>
-            ) : (
-              <span className={classes.item} aria-current={current}>
-                {content}
-              </span>
-            )}
-          </Tooltip>
-        );
-      })}
+      <div className={classes.scroll}>
+        <div className={classes.brand}>{compact ? 'MKCL' : t('app.name')}</div>
+        {section &&
+          (compact ? (
+            <VisuallyHidden>{t(`sections.${section}.name`)}</VisuallyHidden>
+          ) : (
+            <p className={classes.section}>{t(`sections.${section}.name`)}</p>
+          ))}
+        {/* The chosen section's own screens will be listed here. */}
+        <RailLink to="/" label={t('nav.home')} icon={IconHome} {...shared} />
+        {adminItems.length > 0 && (
+          <div className={classes.group}>
+            {adminItems.map((item) => (
+              <RailLink
+                key={item.to}
+                to={item.to}
+                label={t(item.label)}
+                icon={item.icon}
+                {...shared}
+              />
+            ))}
+          </div>
+        )}
+        {user && <Account user={user} {...shared} />}
+      </div>
     </nav>
   );
 }
 
 interface AppShellLayoutProps {
   title: string;
-  active: NavItem;
   children: ReactNode;
 }
 
-export function AppShellLayout({ title, active, children }: AppShellLayoutProps) {
+export function AppShellLayout({ title, children }: AppShellLayoutProps) {
   const { t } = useTranslation();
+  const { data: user } = useCurrentUser();
   const [opened, { toggle, close }] = useDisclosure(false);
   // Read on the first render, so the rail does not change width after load.
   const wide = useMediaQuery(FULL_RAIL_QUERY, undefined, { getInitialValueInEffect: false });
@@ -114,13 +223,14 @@ export function AppShellLayout({ title, active, children }: AppShellLayoutProps)
           <Title order={1} className={classes.title}>
             {title}
           </Title>
+          {user && <NotificationsLink />}
           <LanguageToggle />
           <ColorSchemeToggle />
         </div>
       </AppShell.Header>
 
       <AppShell.Navbar className={classes.navbar} withBorder={false}>
-        <Rail active={active} compact={!wide} />
+        <Rail compact={!wide} />
       </AppShell.Navbar>
 
       <Drawer
@@ -134,7 +244,7 @@ export function AppShellLayout({ title, active, children }: AppShellLayoutProps)
         aria-label={t('nav.label')}
         styles={{ body: { height: '100%' } }}
       >
-        <Rail active={active} onNavigate={close} />
+        <Rail onNavigate={close} />
       </Drawer>
 
       <AppShell.Main className={classes.main}>{children}</AppShell.Main>

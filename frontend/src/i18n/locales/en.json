@@ -18,9 +18,12 @@
     "label": "Main menu",
     "open": "Open menu",
     "home": "Home",
-    "reports": "Reports",
-    "customers": "Customers",
-    "settings": "Settings"
+    "users": "Users",
+    "roles": "Roles and permissions",
+    "audit": "Audit log",
+    "switchSection": "Switch section",
+    "changePassword": "Change password",
+    "signOut": "Sign out"
   },
   "report": {
     "status": {
@@ -33,5 +36,103 @@
       "6": "Deleted",
       "7": "Awaiting final approval"
     }
+  },
+  "common": {
+    "retry": "Try again",
+    "loading": "Loading…"
+  },
+  "auth": {
+    "company": "Majaz Al-Khalij Engineering Consultancy",
+    "tagline": "Geotechnical and materials testing laboratory",
+    "login": {
+      "title": "Sign in",
+      "identifier": "Username or e-mail",
+      "password": "Password",
+      "submit": "Sign in"
+    },
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "password": {
+      "title": "Change password",
+      "forcedTitle": "Change your temporary password",
+      "forcedIntro": "Your account uses a temporary password. Choose your own to continue.",
+      "current": "Current password",
+      "new": "New password",
+      "confirm": "Confirm new password",
+      "rules": "8 to 200 characters; not only numbers, not a common word, not close to your name.",
+      "mismatch": "The two passwords don’t match.",
+      "save": "Save password",
+      "saved": "Password changed."
+    }
+  },
+  "sections": {
+    "heading": "Choose a section",
+    "barcode": {
+      "name": "Barcode reports",
+      "description": "Stamped reports and their verification codes."
+    },
+    "lab": {
+      "name": "Internal lab",
+      "description": "Test requests and work inside the laboratory."
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "titleUnread": "Notifications ({{total}})",
+    "empty": "No notifications.",
+    "unread": "Unread",
+    "generic": "You have a new notification."
+  },
+  "admin": {
+    "comingSoon": "This screen arrives in the next task.",
+    "notAllowed": "You don’t have permission to open this screen."
+  },
+  "errors": {
+    "unknown": "Something went wrong.",
+    "network": "Can’t reach the server. Check the network and try again.",
+    "invalid": "Some of the values are not valid.",
+    "invalid_credentials": "The username or password is incorrect.",
+    "throttled": "Too many attempts. Try again in {{minutes}} min.",
+    "not_authenticated": "Your session has ended. Sign in again.",
+    "permission_denied": "You don’t have permission to do this.",
+    "password_change_required": "Change your temporary password first.",
+    "csrf_failed": "Reload the page and try again.",
+    "request_refused": "Request refused.",
+    "request_too_large": "The request is too large.",
+    "not_found": "Not found.",
+    "server_error": "Server error.",
+    "method_not_allowed": "This action is not allowed.",
+    "parse_error": "The server couldn’t read the request.",
+    "unsupported_media_type": "This type of data is not supported.",
+    "wrong_password": "The current password is wrong.",
+    "password_unchanged": "Choose a password different from the current one.",
+    "password_too_short": "Password too short: at least 8 characters.",
+    "password_too_long": "Password too long: at most 200 characters.",
+    "password_too_common": "This password is too common. Choose another.",
+    "password_entirely_numeric": "The password can’t be only numbers.",
+    "password_too_similar": "The password is too close to your name or e-mail.",
+    "upload_out_of_order": "The parts arrived out of order. Upload again.",
+    "upload_part_mismatch": "A part doesn’t match what was uploaded before. Upload again.",
+    "upload_part_size": "A part of the file has the wrong size. Upload again.",
+    "upload_expired": "Reload the page, then upload again.",
+    "upload_incomplete": "The file arrived incomplete or changed during upload. Upload again.",
+    "upload_bad_type": "The file is not a valid PDF.",
+    "too_many_uploads": "Too many uploads at once. Wait for them to finish.",
+    "file_too_large": "The file is too large.",
+    "permission_not_held": "You can’t grant or remove a permission you don’t have.",
+    "superuser_protected": "The system administrator account can’t be changed.",
+    "role_seeded": "This is a built-in role and can’t be changed this way.",
+    "role_in_use": "Users still have this role. Remove it from them first.",
+    "unknown_permission": "Unknown permission.",
+    "unique": "This value is already in use.",
+    "required": "This field is required.",
+    "blank": "This field can’t be empty.",
+    "null": "This field is required.",
+    "max_length": "This text is too long.",
+    "min_length": "This text is too short.",
+    "max_value": "The value is too high.",
+    "min_value": "The value is too low.",
+    "invalid_choice": "Not a valid choice.",
+    "does_not_exist": "The selected item doesn’t exist."
   }
 }

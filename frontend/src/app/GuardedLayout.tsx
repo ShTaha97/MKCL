@@ -1,0 +1,63 @@
+// Everything but the sign-in screen: who may see it, and inside which frame.
+import { Alert, Button, Center, Stack } from '@mantine/core';
+import { useLayoutEffect } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Navigate, Outlet, useLocation } from 'react-router';
+
+import { AppShellLayout } from '@/app/AppShellLayout';
+import { currentSection, needsSectionChoice, storeSection } from '@/features/auth/section';
+import { useCurrentUser } from '@/features/auth/session';
+import { errorMessage } from '@/i18n/errors';
+import { FullPageLoader } from '@/shared/FullPageLoader';
+
+const TITLES: Partial<Record<string, string>> = {
+  '/': 'app.name',
+  '/password': 'auth.password.title',
+  '/notifications': 'notifications.title',
+  '/admin/users': 'nav.users',
+  '/admin/roles': 'nav.roles',
+  '/admin/audit': 'nav.audit',
+};
+
+export function GuardedLayout() {
+  const { t } = useTranslation();
+  const { data: user, isPending, error, refetch } = useCurrentUser();
+  const path = useLocation().pathname.replace(/(?<=.)\/+$/, '');
+  const section = user ? currentSection(user) : null;
+
+  // Someone with a single section never chooses it, so remember it here.
+  useLayoutEffect(() => {
+    if (section) storeSection(section);
+  }, [section]);
+
+  if (isPending) return <FullPageLoader />;
+
+  if (user === undefined) {
+    return (
+      <Center mih="100dvh" p="md">
+        <Stack align="center">
+          <Alert color="clay" variant="light">
+            {errorMessage(error)}
+          </Alert>
+          <Button variant="default" onClick={() => void refetch()}>
+            {t('common.retry')}
+          </Button>
+        </Stack>
+      </Center>
+    );
+  }
+
+  if (user === null) return <Navigate to="/login" replace />;
+
+  if (user.must_change_password) {
+    return path === '/password' ? <Outlet /> : <Navigate to="/password" replace />;
+  }
+  if (path === '/choose') return <Outlet />;
+  if (needsSectionChoice(user)) return <Navigate to="/choose" replace />;
+
+  return (
+    <AppShellLayout title={t(TITLES[path] ?? 'app.name')}>
+      <Outlet />
+    </AppShellLayout>
+  );
+}

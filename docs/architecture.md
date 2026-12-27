@@ -251,7 +251,7 @@ frontend/src/
   public/     verification page (no auth, minimal bundle)
 ```
 - **Server state:** TanStack Query only. There is no global store for server data; UI-only state stays in component state or the URL (filters live in the query string, so views are shareable).
-- **Freshness (D-023):** data is invalidated after every mutation and refetched on window focus. Nothing is polled in the background, neither counters nor notifications (spec §4.4, D-065).
+- **Freshness (D-023):** data is invalidated after every mutation and refetched on window focus. Nothing is polled in the background, neither counters nor notifications (spec §4.4, D-065). The one exception is the home page server-status badge, every 30 s while that page is open (D-070).
 - **Permissions:** the menu comes from `/api/me`, and actions are rendered from each object's `flags`.
 - **Routing:** lazy-loaded routes per feature. The public verify route is a separate entry chunk.
 - **Forms:** Mantine Form + zod schemas, with server validation errors mapped onto the fields.

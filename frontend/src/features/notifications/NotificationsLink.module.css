@@ -1,0 +1,21 @@
+.link {
+  position: relative;
+  overflow: visible;
+}
+
+.badge {
+  position: absolute;
+  inset-block-start: -6px;
+  inset-inline-end: -6px;
+  min-width: 18px;
+  height: 18px;
+  padding-inline: 4px;
+  border-radius: 999px;
+  background: var(--mkcl-sand);
+  color: var(--mkcl-rail);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+  direction: ltr;
+}
