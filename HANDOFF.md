@@ -47,8 +47,11 @@ Rebuild **MKCL One**, the internal management system of Majaz Al-Khalij Co. Ltd.
 - [x] P0-T04 done 2026-12-27 (Opus tests first, Sonnet built, Opus reviewed): backend/ Django 5.2.20 + DRF + drf-spectacular + django-storages (SeaweedFS) + Celery 5.7. Image python:3.13.18-slim-trixie with uv 0.14.0. Compose services backend, worker and beat. /api/v1/health/ is live. 19 tests pass, 100% coverage on apps/, ruff + strict mypy clean, `check --deploy` clean.
   - Review fix: the Celery queues shared one routing key, so every job reached all three queues. Fixed, and a regression test was added.
 - [x] HSTS switches off by default (D-028). Vite runs on Windows (D-029).
-- [~] **Now:** P0-T05 React skeleton approved, in progress (Opus spec + tests first, Sonnet build).
-- [ ] Phase 0: remaining tasks P0-T05..P0-T08 (see ROADMAP.md).
+- [x] P0-T05 done 2026-12-27 (Opus tests first, Sonnet built, Opus reviewed): frontend/ React 19.3 + TS 6.0 strict + Vite 8 + Mantine 9.9 (RTL) + React Router 7 + TanStack Query 5 + orval 8.55 client (per-resource, from Django schema) + i18next AR/EN. 20 tests pass. tsc, eslint (0 warnings), prettier and build are clean. The Vite proxy was checked live.
+  - Review notes: the Vite proxy keeps the Host header (changeOrigin false), otherwise Django's CSRF check rejects POSTs. Verify this with the real login in P1. drf-spectacular SCHEMA_PATH_PREFIX is set so the client is split per resource.
+  - Version holds: TypeScript 6.0 (typescript-eslint needs <6.1), ESLint 9 (jsx-a11y needs <=9), orval 8.55 (8.56 was <1 day old).
+- [ ] **Now:** owner go-ahead for P0-T06 (design system / MKCL theme).
+- [ ] Phase 0: remaining tasks P0-T06..P0-T08 (see ROADMAP.md).
 
 ## How to resume
 1. Read the four files above.

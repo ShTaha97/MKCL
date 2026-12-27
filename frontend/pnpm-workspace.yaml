@@ -1,0 +1,3 @@
+# esbuild (used by orval) gets its binary from an optional dependency; no install script needed.
+allowBuilds:
+  esbuild: false

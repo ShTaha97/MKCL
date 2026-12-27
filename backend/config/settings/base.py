@@ -159,6 +159,9 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "0.1.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
+    # Tags and operation ids come from the path after /api/v<n>/, so the generated
+    # client is split per resource (health/, reports/ …) instead of one "v1" file.
+    "SCHEMA_PATH_PREFIX": r"/api/v[0-9]+",
     # Several fields share the ok/error choices; give that enum one stable name.
     "ENUM_NAME_OVERRIDES": {"HealthStateEnum": "apps.core.api.serializers.STATES"},
 }

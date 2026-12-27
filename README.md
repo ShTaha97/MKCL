@@ -53,3 +53,29 @@ docker compose up -d --wait backend worker beat
 | `http://127.0.0.1:8000/api/v1/health/` | database, Redis and storage status |
 | `http://127.0.0.1:8000/api/docs/` | Swagger UI (dev settings only) |
 | `http://127.0.0.1:8000/api/schema/` | OpenAPI schema (dev settings only) |
+
+## Frontend (React)
+
+React + TypeScript + Vite + Mantine in `frontend/`. The dev server runs on the host, not in Docker (D-029).
+
+Prerequisites: Node 24 and `corepack enable` (provides the pnpm version pinned in `frontend/package.json`).
+
+All commands run from `frontend/`:
+
+```sh
+pnpm install
+pnpm dev        # http://127.0.0.1:5173
+```
+
+The backend stack must be running (see above): Vite proxies `/api` to `127.0.0.1:8000`, so the app is same-origin and no CORS is needed (D-008).
+
+| Task | Command |
+| --- | --- |
+| Tests | `pnpm test` (watch: `pnpm test:watch`, coverage: `pnpm coverage`) |
+| Lint | `pnpm lint` |
+| Format | `pnpm format` (check only: `pnpm format:check`) |
+| Type check | `pnpm typecheck` |
+| Production build | `pnpm build` (preview: `pnpm preview`) |
+| Regenerate the API client | `pnpm api` |
+
+`pnpm api` exports the OpenAPI schema from Django in Docker to `openapi/schema.json` (needs the `mkcl-backend:dev` image), then generates `src/api/generated/` with orval. Run it after any API change and commit the result; never edit the generated files. `pnpm api:schema` and `pnpm api:gen` run the two steps separately.

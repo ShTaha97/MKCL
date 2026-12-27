@@ -1,0 +1,13 @@
+{
+  "app": {
+    "name": "MKCL One"
+  },
+  "language": {
+    "switchTo": "English"
+  },
+  "system": {
+    "checking": "جارٍ التحقق…",
+    "online": "الخادم متصل",
+    "offline": "الخادم غير متاح"
+  }
+}

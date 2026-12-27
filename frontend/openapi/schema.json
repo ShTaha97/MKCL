@@ -1,0 +1,87 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "MKCL One API",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/v1/health/": {
+      "get": {
+        "operationId": "health_retrieve",
+        "description": "Public: used by load balancers and compose healthchecks.",
+        "summary": "Dependency health",
+        "tags": [
+          "health"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            },
+            "description": ""
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Health": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/HealthStateEnum"
+          },
+          "checks": {
+            "$ref": "#/components/schemas/HealthChecks"
+          }
+        },
+        "required": [
+          "checks",
+          "status"
+        ]
+      },
+      "HealthChecks": {
+        "type": "object",
+        "properties": {
+          "database": {
+            "$ref": "#/components/schemas/HealthStateEnum"
+          },
+          "redis": {
+            "$ref": "#/components/schemas/HealthStateEnum"
+          },
+          "storage": {
+            "$ref": "#/components/schemas/HealthStateEnum"
+          }
+        },
+        "required": [
+          "database",
+          "redis",
+          "storage"
+        ]
+      },
+      "HealthStateEnum": {
+        "enum": [
+          "ok",
+          "error"
+        ],
+        "type": "string",
+        "description": "* `ok` - ok\n* `error` - error"
+      }
+    }
+  }
+}

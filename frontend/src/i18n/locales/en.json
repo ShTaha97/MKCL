@@ -1,0 +1,13 @@
+{
+  "app": {
+    "name": "MKCL One"
+  },
+  "language": {
+    "switchTo": "العربية"
+  },
+  "system": {
+    "checking": "Checking…",
+    "online": "Server online",
+    "offline": "Server unavailable"
+  }
+}
