@@ -468,3 +468,25 @@ Do not reopen an answered decision unless the owner asks.
   - secret changes (never the value);
   - creation of superusers.
 - Business changes are recorded as each module is built.
+
+## D-055: P1-T05 go-ahead
+- **Date:** 2026-12-27
+- **Answer:** **Build the shared number counters and text helpers: Opus writes the tests first (including concurrency), Sonnet implements.**
+  - Counters never issue a number twice. They start from the spec's values (MG 6831, MGFD 18510, MGDL 1200, CN 300, SMP 312), and the importer may only raise them, never lower them.
+  - The text helpers are:
+    - Arabic search normalisation;
+    - Arabic-Indic digits → 0–9;
+    - Saudi phone matching keys (numbers are kept as typed);
+    - the plot key.
+
+## D-056: Year in coded numbers
+- **Date:** 2026-12-27
+- **Question:** Sample codes contain the year (old system: fixed "26"). What should the new system use?
+- **Options:** Current year, counter continues / Current year, counter restarts / Keep '26' fixed
+- **Answer:** **The current year (2 digits, Asia/Riyadh date), and the counter keeps running across years.** For example `SL26002835`, and later `SL27002836`.
+
+## D-057: One MG counter
+- **Date:** 2026-12-27
+- **Question:** The old registry and soil projects issue MG numbers from separate counters, so they can collide. What now?
+- **Answer:** **One MG counter for every soil project.**
+  - The importer starts it above the highest MG in either old source and reports any duplicates it finds.

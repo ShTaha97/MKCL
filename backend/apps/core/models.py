@@ -42,3 +42,13 @@ class Secret(models.Model):
 
     def __str__(self) -> str:
         return self.name
+
+
+class Counter(models.Model):
+    """The last number issued per key. Use `apps.core.counters`, not this model."""
+
+    key = models.CharField(max_length=20, unique=True)
+    last_value = models.BigIntegerField()
+
+    def __str__(self) -> str:
+        return f"{self.key}: {self.last_value}"

@@ -132,7 +132,9 @@ erDiagram
   - `Plot` has a unique key: `plan digits + "#" + normalised plot`.
   - `Project` is the one hub that barcode reports and every lab service hang from (FK `project`).
 - **Numbering.**
-  - Each prefix has one `Counter(prefix, last_value, padding)` row. `allocate(prefix)` runs `SELECT … FOR UPDATE` inside the caller's transaction, so numbers never collide (`MG-`, `RC-`, `MGDL-`, …).
+  - Each prefix has one `Counter(key, last_value)` row. `allocate(key)` runs `SELECT … FOR UPDATE` inside the caller's transaction, so numbers never collide (`MG-`, `RC-`, `MGDL-`, …).
+  - Numbering and text helpers: `apps.core.counters` (`allocate`, `peek`, `raise_to`, `year_code`; D-056, D-057) and `apps.core.text` (Latin digits, Arabic search, phone and plot keys).
+  - `allocate` holds the counter's row lock until the caller's transaction ends. Keep those transactions short, and when one takes several counters, take them in alphabetical key order to avoid deadlocks. `year_code` fits 6 digits, so each coded counter has a lifetime limit of 999,999 numbers.
   - Barcode numbers keep the spec's "next number" rule (prefix + digits + suffix, padding kept). Their uniqueness is case-insensitive, enforced by a functional unique index on `upper(number)`.
 - **Audit.** `AuditEvent(actor, action, target_type, target_id, before, after, ip, at)` is append-only (no update or delete permission, and a DB trigger guards against UPDATE/DELETE). Services write it, not signals, so every event has business meaning.
 - **Soft delete.** Barcode status 6 and similar states are statuses, not row deletions. Nothing a user can see is ever hard-deleted.
