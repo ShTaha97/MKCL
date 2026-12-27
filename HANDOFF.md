@@ -64,7 +64,8 @@ Rebuild **MKCL One**, the internal management system of Majaz Al-Khalij Co. Ltd.
 - [x] P1-T04 audit log and secrets: `AuditEvent` is append-only (DB triggers) and records the full security trail. A lockout is recorded once, when it starts. `GET /api/v1/audit/events/`. `apps.core.secrets` uses Fernet with `MKCL_SECRETS_KEY` (rotatable; `pnpm bootstrap` generates it) (D-052..D-054).
 - [x] P1-T05 counters and text helpers: `apps.core.counters` (`allocate`, `peek`, `raise_to`, `year_code`) and `apps.core.text` (`search_key`, `phone_key`, `looks_like_phone`, `plot_key`, `to_latin_digits`) (D-055..D-057).
 - [x] P1-T06 file storage: `/api/v1/uploads/` chunked upload (with a 5 open uploads per user limit), `StoredFile`, `apps.core.files.store_bytes`/`stream_file` (downloads streamed, D-059), and expiry cleanup in Celery beat (D-058, D-059).
-- [ ] **Now:** survey for the P1-T07 go-ahead (request guards: 17 MB body → 413, cross-origin → 403, CSRF).
+- [x] P1-T07 request guards: `RequestGuardMiddleware` enforces the 16 MiB body limit, same-origin writes, `X-MKCL: 1` and the API safety headers and CSP, and returns JSON 404/500. `apiFetch` sends `X-MKCL`. Test clients add it through the root `backend/conftest.py` (D-060..D-062).
+- [ ] **Now:** survey for the P1-T08 go-ahead (notifications).
 
 ## Quick start for a new session
 1. `pnpm diagnose`: is the environment OK? Docker running, disk space.

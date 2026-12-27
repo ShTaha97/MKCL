@@ -78,6 +78,7 @@ Goal: an empty but production-grade skeleton that runs with one command and has 
 > - **P1-T10 (from P1-T03 review):** the users API must stop a non-superuser from changing a superuser's account (temporary password, disabling, editing), just as D-050 protects a superuser's roles. Saving a role's permissions drops retired (inactive) codes from that role, which is intended.
 > - **P1-T09 (from P1-T06 review):** the API sends stable error `code`s with English `detail`; the frontend shows each code's text in Arabic or English. The ar/en locale files must carry the spec's exact Arabic messages: upload codes `upload_out_of_order` → «ترتيب الأجزاء غير صحيح، أعد الرفع», `upload_expired` → «حدّث الصفحة ثم أعد الرفع», `upload_incomplete` → «الملف وصل ناقصًا أو تغيّر أثناء الرفع، أعد الرفع», `upload_bad_type` → «الملف ليس PDF صحيحًا», plus the sign-in and password codes. No backend gettext pipeline is needed.
 > - **Later (first module that attaches files):** files uploaded but never attached to anything stay forever. Add a sweep for unattached `StoredFile`s older than a day, once modules reference them.
+> - **P1-T09/P1-T11 (from P1-T07 review):** the code→text map also needs `request_refused` → «طلب مرفوض», `not_found` → «غير موجود» and `server_error` → «خطأ في السيرفر». The e2e sign-in test must make a real write through the Vite proxy, proving the CSRF token, the `Origin` check and `X-MKCL` end to end; today's e2e tests send no writes.
 > - **Accepted limits:**
 >   - Parallel requests can get a few guesses past a limit, because the lock is checked before the password.
 >   - Until an imported user first signs in, their legacy bcrypt check takes a different time from the dummy hash.
@@ -153,9 +154,11 @@ Standalone calculators, not linked to projects (S, O verifies the formulas).
 ## Phase 13: Hardening and final handover
 - Full security review, accessibility audit (WCAG 2.1 AA) and performance pass.
 - Importer dry run on the full fake data set, including the localStorage-export path.
+- The spec's page Content-Security-Policy (D-062) on the server that serves the built frontend: scripts from self only, no inline scripts, `object-src 'none'`, `frame-ancestors 'self'`. With a test of the served headers. The API already sends its own (P1-T07).
 - Production Docker images and a runbook (hosting still per D-004). The dev image includes dev tools and runs `runserver`. Production needs a separate stage without dev dependencies, running gunicorn.
 - Production object storage: the SeaweedFS filer (port 8888) and internal ports have no authentication and bypass S3 auth. Close them off or use a managed S3 service. Enable SSE-S3 encryption at rest. (Found in P0-T03.)
 - Audit log (P1-T04): the app must connect as a database role that owns neither the audit table nor its triggers. That role must also lack TRUNCATE, so the log stays append-only even against the app's own credentials. Django's built-in `createsuperuser` is not audited: document `pnpm admin:create` as the only way, or disable the built-in command. The audit log stores the typed sign-in name, so a password typed into the username box by mistake is kept; review this with the owner if it matters.
+- The reverse proxy must pass the original `Host` and `X-Forwarded-Proto`, or the same-origin check (P1-T07) refuses every write. The 16 MiB body guard relies on `Content-Length`: configure the server to refuse chunked request bodies, or to cap them.
 - Behind the reverse proxy, every request shows the proxy's IP. The login throttles (by IP, P1-T02) must read the client IP from a trusted `X-Forwarded-For`, set only by our own proxy. Otherwise 30 failures from anyone lock out everyone.
 - Final HANDOFF.md covering how to run, test, extend and migrate.
 

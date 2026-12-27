@@ -507,3 +507,27 @@ Do not reopen an answered decision unless the owner asks.
 - **Answer:** **Every download is streamed through the app, which checks permissions each time.**
   - The S3 store stays fully private and is never reachable from browsers.
   - This resolves the P0-T04 note about presigned URLs pointing at `http://s3:8333`.
+
+## D-060: P1-T07 go-ahead
+- **Date:** 2026-12-27
+- **Answer:** **Build the request guards from spec §2.4: Opus writes the tests first, Sonnet implements.**
+  - A body over 16 MiB gets 413.
+  - Write requests must be same-origin: `Sec-Fetch-Site` same-origin or none, and `Origin` must match the host. Otherwise 403.
+  - No CORS anywhere.
+  - API responses carry no-store, nosniff, noindex and Referrer-Policy same-origin.
+  - Unknown API paths get a JSON 404, and a crash gets a JSON 500 with code `server_error` (details only in the server log).
+
+## D-061: Keep the X-MKCL header
+- **Date:** 2026-12-27
+- **Question:** Keep the old custom header `X-MKCL: 1` on write requests?
+- **Options:** Keep it as a third layer / Drop it
+- **Answer:** **Keep it.** Every write request to `/api/` must carry `X-MKCL: 1`, which the frontend's `apiFetch` adds. Without it the request gets 403.
+  - Write requests now pass three independent checks: the CSRF token, the origin and the custom header.
+
+## D-062: Content-Security-Policy
+- **Date:** 2026-12-27
+- **Question:** When is the strict CSP set?
+- **Options:** API now, pages with production / Pages now too
+- **Answer:** **The API now, the pages in Phase 13.**
+  - API responses get `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'` and `X-Frame-Options: DENY`.
+  - The spec's page CSP (scripts from self only, no inline scripts, `object-src 'none'`, `frame-ancestors 'self'`) is written and tested in Phase 13, together with whatever serves the built frontend.

@@ -38,6 +38,8 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    # Everything under /api/, before sessions, CSRF and authentication.
+    "apps.core.middleware.RequestGuardMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -137,7 +139,10 @@ MKCL_UPLOAD_MAX_BYTES = 80 * 1024 * 1024
 MKCL_UPLOAD_TTL_SECONDS = 3600
 # Unfinished uploads one user may have open at once (abuse limit).
 MKCL_UPLOAD_MAX_OPEN = 5
-# Must exceed one upload part. P1-T07 adds the overall 17 MB request body guard.
+# Largest request body (spec §2.4), checked by RequestGuardMiddleware.
+MKCL_MAX_BODY_BYTES = 16 * 1024 * 1024
+# What Django holds in memory for a non-file body: above one upload part, below
+# the limit above.
 DATA_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
 
 STATIC_URL = "static/"
@@ -176,6 +181,9 @@ LANGUAGES = [("ar", "العربية"), ("en", "English")]
 TIME_ZONE = "Asia/Riyadh"
 USE_I18N = True
 USE_TZ = True
+
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = "same-origin"
 
 # Same-origin only (D-008).
 SESSION_COOKIE_NAME = "mkcl_session"

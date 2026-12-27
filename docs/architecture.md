@@ -254,14 +254,20 @@ frontend/src/
 ## 12. API conventions
 
 - REST under `/api/v1/…`, with plural nouns and actions as sub-resources (`POST /reports/{id}/send`).
-- Errors follow one shape: `{code, message, fields?}`. `message` is localised from `Accept-Language`, and `code` is stable for tests.
+- Errors follow one shape: `{code, detail, fields?}`. `code` is stable and is what the frontend translates: the ar/en locale files hold the spec's exact Arabic texts. `detail` is an English fallback for logs and developers.
 - Lists use page-number pagination (50 per page, as in the spec) with `?search=`, filter params and `?ordering=`.
 - drf-spectacular serves `/api/schema` and `/api/docs` (dev only). `pnpm api:gen` regenerates the client, and CI fails if the generated client is out of date.
 
 ## 13. Security baseline (spec §2.4)
 
-- Same-origin only, with no CORS. CSRF is enforced on every unsafe method. An Origin/Referer check rejects cross-origin POSTs with 403.
-- Headers: a strict CSP (no inline script), HSTS in production, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`.
+- Same-origin only, with no CORS (no CORS package, no `Access-Control-*` header).
+- `apps.core.middleware.RequestGuardMiddleware` covers everything under `/api/`. It sits just after `SecurityMiddleware` and before sessions, CSRF, authentication and the session policy. In order:
+  1. a body over `MKCL_MAX_BODY_BYTES` (16 MiB, by `Content-Length`) gets 413 `request_too_large`, unread;
+  2. `POST`, `PUT`, `PATCH` and `DELETE` get 403 `request_refused` unless `X-MKCL: 1` is sent (D-061), `Sec-Fetch-Site` is absent, `same-origin` or `none`, and `Origin` is absent or equals the request's scheme and host;
+  3. Django's CSRF check then applies as a separate layer.
+- Headers on every `/api/` response, refusals included: `Cache-Control: no-store` (added to what a view set, such as `private`), `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin`, `X-Robots-Tag: noindex`, `X-Frame-Options: DENY`, `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'` (D-062; with `DEBUG`, HTML pages such as the API docs are left without it).
+- Errors: an unknown path gives a JSON 404 `not_found`; an unhandled exception gives a JSON 500 `server_error`, with the details only in the server log.
+- The pages' strict CSP (no inline script) is set in Phase 13 (D-062), and HSTS in production.
 - Uploads are checked by magic bytes, not the extension. PDFs are parsed in the worker with limits.
 - Secrets come only from env vars or `SecretStore`, and no secret or customer data ever goes into git.
 - Personal IDs and CR numbers are hidden by permission at the serializer level.

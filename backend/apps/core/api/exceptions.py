@@ -8,12 +8,18 @@ from typing import Any
 
 from django.core.exceptions import PermissionDenied
 from django.http import Http404, HttpRequest, JsonResponse
+from django.utils.functional import Promise
 from django.utils.translation import gettext_lazy as _
 from rest_framework import exceptions, views
 from rest_framework.response import Response
 from rest_framework.settings import api_settings
 
 FieldErrors = dict[str, list[dict[str, str]]]
+
+
+def error_response(status: int, code: str, detail: str | Promise) -> JsonResponse:
+    """Our error body outside DRF."""
+    return JsonResponse({"code": code, "detail": str(detail)}, status=status)
 
 
 def exception_handler(exc: Exception, context: dict[str, Any]) -> Response | None:
@@ -42,12 +48,8 @@ def exception_handler(exc: Exception, context: dict[str, Any]) -> Response | Non
 
 def csrf_failure(request: HttpRequest, reason: str = "") -> JsonResponse:
     """`CSRF_FAILURE_VIEW`. The reason is logged by Django, not sent."""
-    return JsonResponse(
-        {
-            "code": "csrf_failed",
-            "detail": str(_("The security token is missing or out of date.")),
-        },
-        status=403,
+    return error_response(
+        403, "csrf_failed", _("The security token is missing or out of date.")
     )
 
 

@@ -69,6 +69,23 @@ describe('apiFetch', () => {
     },
   );
 
+  // D-061: the server refuses writes without it (third anti-forgery layer).
+  it.each(['POST', 'PUT', 'PATCH', 'DELETE'])('sends X-MKCL: 1 on %s', async (method) => {
+    fetchMock.mockResolvedValue(jsonResponse({}));
+
+    await apiFetch('/api/v1/anything/', { method });
+
+    expect(sentHeaders().get('X-MKCL')).toBe('1');
+  });
+
+  it('does not send X-MKCL on safe methods', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({}));
+
+    await apiFetch('/api/v1/health/');
+
+    expect(sentHeaders().has('X-MKCL')).toBe(false);
+  });
+
   it('sends the current UI language', async () => {
     fetchMock.mockResolvedValue(jsonResponse({}));
     await setLanguage('en');

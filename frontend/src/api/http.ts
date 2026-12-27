@@ -42,6 +42,8 @@ function buildHeaders(options: RequestInit): Headers {
   if (UNSAFE_METHODS.has((options.method ?? 'GET').toUpperCase())) {
     const token = readCookie('csrftoken');
     if (token !== undefined) headers.set('X-CSRFToken', token);
+    // The server refuses writes without it (D-061).
+    headers.set('X-MKCL', '1');
   }
   return headers;
 }
