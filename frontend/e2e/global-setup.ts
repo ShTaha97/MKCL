@@ -1,8 +1,7 @@
 // Fails the whole run at once, with a useful message, when the backend is not up.
 const HEALTH_URL = 'http://127.0.0.1:8000/api/v1/health/';
 
-const START_COMMAND =
-  'docker compose up -d --wait db redis s3 && docker compose up s3-init && docker compose up -d --wait backend worker beat';
+const START_COMMAND = 'pnpm stack:up   (from the repository root)';
 
 export default async function globalSetup(): Promise<void> {
   let problem: string;

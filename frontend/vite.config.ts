@@ -25,6 +25,8 @@ export default defineConfig({
     coverage: {
       include: ['src/**/*.{ts,tsx}'],
       exclude: ['src/api/generated/**', 'src/test/**', 'src/**/*.test.{ts,tsx}'],
+      // D-018: the coverage run fails below these floors.
+      thresholds: { lines: 90, statements: 90, functions: 90, branches: 75 },
     },
   },
 });

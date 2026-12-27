@@ -1,0 +1,24 @@
+{
+  "name": "mkcl-one",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "bootstrap": "node scripts/bootstrap.mjs",
+    "dev": "node scripts/dev.mjs",
+    "check": "node scripts/check.mjs",
+    "test": "node scripts/test.mjs",
+    "lint": "node scripts/lint.mjs",
+    "format": "node scripts/format.mjs",
+    "e2e": "node scripts/e2e.mjs",
+    "api": "node scripts/api.mjs",
+    "stack:up": "node scripts/stack-up.mjs",
+    "stack:down": "node scripts/stack-down.mjs",
+    "stack:logs": "node scripts/stack-logs.mjs",
+    "diagnose": "node scripts/diagnose.mjs"
+  }
+}

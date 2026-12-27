@@ -8,13 +8,35 @@ Requirements: [PROJECT_SUMMARY.md](PROJECT_SUMMARY.md) (full spec) and `MKCL_One
 
 > `old code/` (the legacy PHP system) and any real data are deliberately **not** tracked in git.
 
-## Start the services (development)
+## Everyday commands
 
-Requires Docker Desktop.
+Requires Docker Desktop, Node 24 and `corepack enable` (provides the pinned pnpm). Run them from the repository root, in PowerShell, Git Bash or any other shell (D-036). The root has no dependencies of its own; each command is a small script in `scripts/`.
 
-1. `cp .env.example .env` (first time only)
-2. `docker compose up -d --wait db redis s3` then `docker compose up s3-init` (creates the bucket, then exits)
-3. Check: `docker compose ps -a` shows `db`, `redis` and `s3` healthy and `s3-init` exited with code 0.
+| Command | What it does |
+| --- | --- |
+| `pnpm bootstrap` | First-time setup, safe to repeat: creates `.env` if missing, builds the backend image, starts the stack, installs frontend packages and the Playwright browser |
+| `pnpm dev` | Starts the stack if needed, then Vite on `http://127.0.0.1:5173`. Ctrl+C stops Vite only |
+| `pnpm check` | The full Definition of Done gate (D-018): lint and type checks, missing migrations, API drift, tests, build, end-to-end. Stops at the first failure |
+| `pnpm test` | Backend pytest and frontend Vitest, with coverage |
+| `pnpm lint` | ruff, mypy, tsc, ESLint, Prettier (changes nothing) |
+| `pnpm format` | Applies ruff fixes, ruff format and Prettier |
+| `pnpm e2e` | Playwright; arguments pass through, e.g. `pnpm e2e --project=ar-rtl` |
+| `pnpm api` | Regenerates the API schema and client; `pnpm api --check` only reports drift |
+| `pnpm stack:up` / `pnpm stack:down` | Starts / stops the Docker services (data is kept) |
+| `pnpm stack:logs` | Follows the logs, e.g. `pnpm stack:logs backend` |
+| `pnpm diagnose` | Read-only environment report: tools, Docker, stack health, browsers, free disk space |
+
+## Services (development)
+
+`pnpm stack:up` runs these, in order:
+
+```sh
+docker compose up -d --wait db redis s3
+docker compose up s3-init                          # creates the bucket, then exits
+docker compose up -d --wait backend worker beat
+```
+
+`docker compose ps -a` then shows the services healthy or running, and `s3-init` exited with code 0.
 
 | Service | Address |
 | --- | --- |
@@ -23,22 +45,17 @@ Requires Docker Desktop.
 | S3 API (SeaweedFS) | `http://127.0.0.1:8333`, bucket `mkcl-files` |
 | SeaweedFS filer UI | `http://127.0.0.1:8888` |
 
-Stop: `docker compose down` (data is kept). Wipe data: `docker compose down -v`.
+Stop: `pnpm stack:down` (data is kept). Wipe data: `docker compose down -v`.
 
 ## Backend (Django)
 
 Runs in Docker with Python 3.13 (D-027). Dependencies are managed with uv (`backend/pyproject.toml`, `backend/uv.lock`).
 
-Start (after `.env` exists):
+Start it with `pnpm stack:up` (first time: `pnpm bootstrap`). After changing dependencies, rebuild with `docker compose build backend`.
 
-```sh
-docker compose build backend
-docker compose up -d --wait db redis s3
-docker compose up s3-init
-docker compose up -d --wait backend worker beat
-```
+`backend` applies migrations on start. The code is bind-mounted, so `runserver` reloads on save; restart `worker` and `beat` after changing task code (`docker compose restart worker beat`).
 
-`backend` applies migrations on start. The code is bind-mounted, so `runserver` reloads on save; restart `worker` and `beat` after changing task code (`docker compose restart worker beat`). Rebuild after changing dependencies.
+`pnpm test` and `pnpm lint` cover both halves. To run one backend tool on its own:
 
 | Task | Command |
 | --- | --- |
@@ -60,14 +77,9 @@ React + TypeScript + Vite + Mantine in `frontend/`. The dev server runs on the h
 
 Prerequisites: Node 24 and `corepack enable` (provides the pnpm version pinned in `frontend/package.json`).
 
-All commands run from `frontend/`:
+Start it with `pnpm dev` from the repository root. Vite proxies `/api` to `127.0.0.1:8000`, so the app is same-origin and no CORS is needed (D-008).
 
-```sh
-pnpm install
-pnpm dev        # http://127.0.0.1:5173
-```
-
-The backend stack must be running (see above): Vite proxies `/api` to `127.0.0.1:8000`, so the app is same-origin and no CORS is needed (D-008).
+To run one frontend task on its own, from `frontend/`:
 
 | Task | Command |
 | --- | --- |
@@ -78,15 +90,17 @@ The backend stack must be running (see above): Vite proxies `/api` to `127.0.0.1
 | Production build | `pnpm build` (preview: `pnpm preview`) |
 | Regenerate the API client | `pnpm api` |
 
-`pnpm api` exports the OpenAPI schema from Django in Docker to `openapi/schema.json` (needs the `mkcl-backend:dev` image), then generates `src/api/generated/` with orval. Run it after any API change and commit the result; never edit the generated files. `pnpm api:schema` and `pnpm api:gen` run the two steps separately.
+`pnpm api` (from the root or `frontend/`) exports the OpenAPI schema from Django in Docker to `openapi/schema.json` (needs the `mkcl-backend:dev` image), then generates `src/api/generated/` with orval. Run it after any API change and commit the result; never edit the generated files. `pnpm api:schema` and `pnpm api:gen` run the two steps separately.
 
 ## End-to-end tests (Playwright)
 
 Smoke and flow tests in `frontend/e2e/`, run in two projects: `ar-rtl` (Arabic) and `en-ltr` (English) (D-035). Chromium only for now.
 
-One-time setup, from `frontend/`: `pnpm install`, then `pnpm e2e:install`. The browsers go to `F:\PlaywrightBrowsers`; the `e2e*` scripts set `PLAYWRIGHT_BROWSERS_PATH`, so use them instead of calling `playwright` directly.
+`pnpm bootstrap` installs everything needed (or, from `frontend/`: `pnpm install`, then `pnpm e2e:install`). The browsers go to `F:\PlaywrightBrowsers`; the `e2e*` scripts set `PLAYWRIGHT_BROWSERS_PATH`, so use them instead of calling `playwright` directly.
 
-The Docker stack must be up (see "Backend (Django)" above); the run stops at once if the health check fails. Playwright starts the Vite dev server itself, or reuses one already running on port 5173.
+The Docker stack must be up (`pnpm stack:up`); the run stops at once if the health check fails. Playwright starts the Vite dev server itself, or reuses one already running on port 5173.
+
+Run all tests with `pnpm e2e` from the root. The other modes run from `frontend/`:
 
 | Task | Command |
 | --- | --- |

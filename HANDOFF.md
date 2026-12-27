@@ -54,8 +54,15 @@ Rebuild **MKCL One**, the internal management system of Majaz Al-Khalij Co. Ltd.
 - [x] P0-T06 approved and closed (D-031..D-034, commit d37e8b1). Review page: https://claude.ai/artifact/EMFsr4gv9qhMH1QzCU8Gkm
 - [x] P0-T07 done 2026-12-27 (Opus smoke spec first, Sonnet built, Opus reviewed): Playwright 1.66.1, projects ar-rtl and en-ltr, Chromium in F:\PlaywrightBrowsers. Auto fixtures set the language and light scheme and fail on any console error. globalSetup fails fast if the backend is down. Visual baselines are committed (Windows-rendered). 16 e2e tests are stable with 2 workers.
   - Review fix: the health check built a new boto3 session per call (~0.2 s CPU), which made e2e flaky under parallel load. The S3 client is now cached and the endpoint takes 0.036 s; a regression test was added.
-- [~] **Now:** P0-T08 one-command tasks approved (D-036), in progress (Opus spec, Sonnet builds).
-- [ ] Phase 0: remaining task P0-T08 (see ROADMAP.md).
+- [x] P0-T08 done 2026-12-27 (Opus spec, Sonnet built, Opus reviewed): root package.json with Node task scripts. Commands: `pnpm bootstrap | dev | check | test | lint | format | e2e | api [--check] | stack:up | stack:down | stack:logs | diagnose`. `pnpm check` is the full D-018 gate in 13 steps, including coverage floors (backend apps/ >= 90 %, frontend lines >= 90 %).
+  - Review fixes: `doctor` (a pnpm built-in) was renamed to `diagnose`, the coverage floors are now enforced, and the e2e setup message points to `pnpm stack:up`.
+- [x] **PHASE 0 COMPLETE** (2026-12-27) on branch `chore/p0-foundation`.
+- [ ] **Now:** owner review of Phase 0, then the decision on merging to main and the plan and go-ahead for Phase 1 (platform core).
+
+## Quick start for a new session
+1. `pnpm diagnose`: is the environment OK? Docker running, disk space.
+2. `pnpm stack:up`, then `pnpm dev` (http://127.0.0.1:5173).
+3. `pnpm check` before calling any task done (D-018).
 
 ## How to resume
 1. Read the four files above.
