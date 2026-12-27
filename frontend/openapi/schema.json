@@ -305,6 +305,75 @@
         }
       }
     },
+    "/api/v1/audit/events/": {
+      "get": {
+        "operationId": "auditEventsList",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "action",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "An exact code, or a prefix ending in \".\" such as \"auth.\"."
+          },
+          {
+            "in": "query",
+            "name": "actor",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "رقم الصفحة ضمن النتائج المقسمة.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "target_id",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "in": "query",
+            "name": "target_type",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "tags": [
+          "audit"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedAuditEventList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/v1/auth/csrf/": {
       "get": {
         "operationId": "authCsrf",
@@ -483,6 +552,70 @@
   },
   "components": {
     "schemas": {
+      "AuditEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "actor_id": {
+            "type": "integer",
+            "readOnly": true,
+            "nullable": true
+          },
+          "actor_label": {
+            "type": "string",
+            "readOnly": true
+          },
+          "action": {
+            "type": "string",
+            "readOnly": true
+          },
+          "target_type": {
+            "type": "string",
+            "readOnly": true
+          },
+          "target_id": {
+            "type": "string",
+            "readOnly": true
+          },
+          "before": {
+            "readOnly": true,
+            "nullable": true
+          },
+          "after": {
+            "readOnly": true,
+            "nullable": true
+          },
+          "ip": {
+            "type": "string",
+            "readOnly": true,
+            "nullable": true
+          },
+          "meta": {
+            "readOnly": true
+          }
+        },
+        "required": [
+          "action",
+          "actor_id",
+          "actor_label",
+          "after",
+          "at",
+          "before",
+          "id",
+          "ip",
+          "meta",
+          "target_id",
+          "target_type"
+        ]
+      },
       "CurrentUser": {
         "type": "object",
         "description": "The signed-in user, as the frontend sees them.",
@@ -590,6 +723,37 @@
           "login",
           "password"
         ]
+      },
+      "PaginatedAuditEventList": {
+        "type": "object",
+        "required": [
+          "count",
+          "results"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "example": 123
+          },
+          "next": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=4"
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=2"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditEvent"
+            }
+          }
+        }
       },
       "PasswordChangeRequest": {
         "type": "object",

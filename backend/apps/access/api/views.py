@@ -72,6 +72,7 @@ class RoleListView(APIView):
             cast("User", request.user),
             None,
             cast("services.RoleData", serializer.validated_data),
+            request=request,
         )
         return Response(_role_data(role.pk), status=status.HTTP_201_CREATED)
 
@@ -96,13 +97,14 @@ class RoleDetailView(APIView):
             cast("User", request.user),
             role,
             cast("services.RoleData", serializer.validated_data),
+            request=request,
         )
         return Response(_role_data(pk))
 
     @extend_schema(operation_id="accessRolesDestroy", responses={204: None})
     def delete(self, request: Request, pk: int) -> Response:
         role = get_object_or_404(Role, pk=pk)
-        services.delete_role(cast("User", request.user), role)
+        services.delete_role(cast("User", request.user), role, request=request)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
@@ -125,7 +127,10 @@ class UserRolesView(APIView):
         serializer = UserRolesSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         services.set_user_roles(
-            cast("User", request.user), user, serializer.validated_data["roles"]
+            cast("User", request.user),
+            user,
+            serializer.validated_data["roles"],
+            request=request,
         )
         return self._respond(user)
 

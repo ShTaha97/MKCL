@@ -443,3 +443,28 @@ Do not reopen an answered decision unless the owner asks.
 - **Question:** When may a role be deleted?
 - **Options:** Not while in use; defaults never / Any role, removing it from users / Never delete, only deactivate
 - **Answer:** **Default (seeded) roles can be edited but never deleted**, because the importer maps old flags to them. **A custom role can be deleted only when nobody holds it.**
+
+## D-052: P1-T04 go-ahead
+- **Date:** 2026-12-27
+- **Answer:** **Build the append-only audit log and the encrypted secrets store: Opus writes the tests first, Sonnet implements, Opus reviews.**
+  - The audit log is wired into the existing sign-in and roles code.
+
+## D-053: Secrets encryption key
+- **Date:** 2026-12-27
+- **Question:** Where does the key that encrypts stored secrets come from?
+- **Options:** Its own env variable / Derived from Django's secret key / Not encrypted, just hidden
+- **Answer:** **Its own env variable, `MKCL_SECRETS_KEY`**, separate from Django's secret key.
+  - It holds a comma-separated list of Fernet keys: the first encrypts and all decrypt, so the key can be rotated without losing data.
+  - Production refuses to start without it; `pnpm bootstrap` generates one into `.env` for development.
+
+## D-054: Audit scope and retention
+- **Date:** 2026-12-27
+- **Question:** Which security events does the audit log record?
+- **Options:** Full security trail / Changes only / Full trail, kept 2 years
+- **Answer:** **The full security trail, kept forever.** It records:
+  - successful and failed sign-ins (the typed name, never the password), lockouts and sign-outs;
+  - password changes and temporary passwords;
+  - role and permission changes;
+  - secret changes (never the value);
+  - creation of superusers.
+- Business changes are recorded as each module is built.

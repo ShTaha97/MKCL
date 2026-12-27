@@ -2,6 +2,7 @@
 import { existsSync, statfsSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { hasSecretsKey } from './env-file.mjs';
 import { bold, capture, green, HEALTH_URL, main, red, ROOT, yellow } from './lib.mjs';
 import { backendHealth } from './steps.mjs';
 
@@ -33,8 +34,12 @@ await main(async () => {
   else warn('Docker running', 'no: start Docker Desktop');
 
   console.log(bold('\nProject'));
-  if (existsSync(join(ROOT, '.env'))) ok('.env', 'present');
-  else warn('.env', 'missing: run `pnpm bootstrap`');
+  const env = join(ROOT, '.env');
+  if (existsSync(env)) {
+    ok('.env', 'present');
+    if (hasSecretsKey(env)) ok('MKCL_SECRETS_KEY', 'set');
+    else warn('MKCL_SECRETS_KEY', 'missing: run `pnpm bootstrap`');
+  } else warn('.env', 'missing: run `pnpm bootstrap`');
 
   if (process.platform === 'win32' || process.env.PLAYWRIGHT_BROWSERS_PATH) {
     const browsers = process.env.PLAYWRIGHT_BROWSERS_PATH ?? 'F:\\PlaywrightBrowsers';

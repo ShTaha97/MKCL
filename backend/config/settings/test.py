@@ -1,8 +1,13 @@
 """Automated tests (compose stack, separate test database)."""
 
+from cryptography.fernet import Fernet
+
 from .base import *  # noqa: F403
 
 DEBUG = False
+
+# A throwaway key for each test process.
+MKCL_SECRETS_KEY = [Fernet.generate_key().decode()]
 
 CELERY_TASK_ALWAYS_EAGER = True
 CELERY_TASK_EAGER_PROPAGATES = True

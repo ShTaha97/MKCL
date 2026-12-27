@@ -14,7 +14,7 @@ Requires Docker Desktop, Node 24 and `corepack enable` (provides the pinned pnpm
 
 | Command | What it does |
 | --- | --- |
-| `pnpm bootstrap` | First-time setup, safe to repeat: creates `.env` if missing, builds the backend image, starts the stack, installs frontend packages and the Playwright browser |
+| `pnpm bootstrap` | First-time setup, safe to repeat: creates `.env` if missing and generates `MKCL_SECRETS_KEY` when it is empty, builds the backend image, starts the stack, installs frontend packages and the Playwright browser |
 | `pnpm dev` | Starts the stack if needed, then Vite on `http://127.0.0.1:5173`. Ctrl+C stops Vite only |
 | `pnpm check` | The full Definition of Done gate (D-018): lint and type checks, missing migrations, API drift, tests, build, end-to-end. Stops at the first failure |
 | `pnpm test` | Backend pytest and frontend Vitest, with coverage |
@@ -55,6 +55,8 @@ Runs in Docker with Python 3.13 (D-027). Dependencies are managed with uv (`back
 Start it with `pnpm stack:up` (first time: `pnpm bootstrap`). After changing dependencies, rebuild with `docker compose build backend`.
 
 `backend` applies migrations on start. The code is bind-mounted, so `runserver` reloads on save; restart `worker` and `beat` after changing task code (`docker compose restart worker beat`).
+
+`MKCL_SECRETS_KEY` (in `.env`; required in production) encrypts stored secrets. To replace it, put a new Fernet key first (`new,old`), run `docker compose up -d backend worker beat`, then `docker compose exec backend python manage.py rotate_secrets`, then drop the old key. Losing every key loses the stored secrets.
 
 `pnpm test` and `pnpm lint` cover both halves. To run one backend tool on its own:
 

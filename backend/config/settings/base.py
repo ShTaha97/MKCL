@@ -12,6 +12,11 @@ BASE_DIR = Path(__file__).resolve().parents[2]
 # Obviously insecure fallback for dev and test only; prod.py refuses it.
 SECRET_KEY = env.str("DJANGO_SECRET_KEY", default="dev-insecure-change-me")
 DEBUG = False
+# Fernet keys for the secrets store, comma-separated: the first encrypts, all
+# decrypt (D-053). Deliberately not derived from SECRET_KEY.
+MKCL_SECRETS_KEY: list[str] = [
+    key.strip() for key in env.list("MKCL_SECRETS_KEY", default=[]) if key.strip()
+]
 ALLOWED_HOSTS = env.list(
     "DJANGO_ALLOWED_HOSTS", default=["localhost", "127.0.0.1", "backend"]
 )

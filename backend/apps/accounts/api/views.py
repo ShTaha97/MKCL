@@ -8,6 +8,8 @@ from typing import cast
 
 from django.contrib.auth import login, logout, update_session_auth_hash
 from django.contrib.auth.hashers import make_password
+from django.contrib.auth.models import AnonymousUser
+from django.db import transaction
 from django.utils.decorators import method_decorator
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
@@ -22,6 +24,7 @@ from rest_framework.views import APIView
 
 from apps.accounts import services, sessions, throttling
 from apps.accounts.models import User
+from apps.core import audit
 
 from .serializers import (
     CurrentUserSerializer,
@@ -72,6 +75,7 @@ class LoginView(APIView):
         except User.DoesNotExist:
             user = None
 
+        # Refused attempts are not recorded: the lockout was, when it started.
         wait = throttling.check(identifier, ip, user)
         if wait is not None:
             raise Throttled(wait=wait)
@@ -84,10 +88,33 @@ class LoginView(APIView):
         if user is None or not (
             valid and user.is_active and user.has_usable_password()
         ):
-            throttling.record_failure(identifier, ip, user)
+            locked_for = throttling.record_failure(identifier, ip, user)
+            audit.record(
+                "auth.login.failed",
+                actor=AnonymousUser(),
+                request=request,
+                target=user,
+                meta={"login": identifier},
+            )
+            if locked_for is not None:
+                audit.record(
+                    "auth.login.throttled",
+                    actor=AnonymousUser(),
+                    request=request,
+                    target=user,
+                    meta={"login": identifier, "retry_after": locked_for},
+                )
             raise InvalidCredentials
 
-        login(request._request, user)
+        with transaction.atomic():
+            login(request._request, user)
+            audit.record(
+                "auth.login.succeeded",
+                actor=user,
+                request=request,
+                target=user,
+                meta={"login": identifier},
+            )
         throttling.record_success(identifier, ip, user)
         return Response(CurrentUserSerializer(user).data)
 
@@ -98,6 +125,9 @@ class LogoutView(APIView):
 
     @extend_schema(operation_id="authLogout", request=None, responses={204: None})
     def post(self, request: Request) -> Response:
+        # Recorded first: signing out forgets who it was.
+        if request.user.is_authenticated:
+            audit.record("auth.logout", request=request)
         logout(request._request)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
@@ -128,11 +158,28 @@ class PasswordChangeView(APIView):
         serializer = PasswordChangeSerializer(user, data=request.data)
         if not serializer.is_valid():
             if "current_password" in serializer.errors:
-                throttling.record_failure(user.username, ip, user)
+                locked_for = throttling.record_failure(user.username, ip, user)
+                audit.record(
+                    "auth.password.change_failed", request=request, target=user
+                )
+                if locked_for is not None:
+                    audit.record(
+                        "auth.login.throttled",
+                        request=request,
+                        target=user,
+                        meta={
+                            "login": user.username,
+                            "retry_after": locked_for,
+                            "via": "password_change",
+                        },
+                    )
             raise ValidationError(serializer.errors)
 
         services.set_password(
-            user, serializer.validated_data["new_password"], temporary=False
+            user,
+            serializer.validated_data["new_password"],
+            temporary=False,
+            request=request,
         )
         update_session_auth_hash(request._request, user)
         sessions.keep_after_password_change(request._request, user)

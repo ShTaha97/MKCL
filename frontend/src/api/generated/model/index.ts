@@ -5,11 +5,14 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './auditEvent';
+export * from './auditEventsListParams';
 export * from './currentUser';
 export * from './health';
 export * from './healthChecks';
 export * from './healthStateEnum';
 export * from './loginRequest';
+export * from './paginatedAuditEventList';
 export * from './passwordChangeRequest';
 export * from './patchedRoleWriteRequest';
 export * from './permission';

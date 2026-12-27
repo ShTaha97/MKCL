@@ -2,17 +2,19 @@
 import { constants, copyFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { ensureSecretsKey } from './env-file.mjs';
 import { ROOT, runSteps } from './lib.mjs';
 import { compose, frontend, requireDocker, stackUp } from './steps.mjs';
 
 function createEnvFile() {
   const env = join(ROOT, '.env');
   if (existsSync(env)) {
-    console.log('.env already exists: left unchanged.');
-    return;
+    console.log('.env already exists: its values are kept.');
+  } else {
+    copyFileSync(join(ROOT, '.env.example'), env, constants.COPYFILE_EXCL);
+    console.log('Created .env from .env.example (development values).');
   }
-  copyFileSync(join(ROOT, '.env.example'), env, constants.COPYFILE_EXCL);
-  console.log('Created .env from .env.example (development values).');
+  if (ensureSecretsKey(env)) console.log('Added a new MKCL_SECRETS_KEY to .env.');
 }
 
 const passed = await runSteps([

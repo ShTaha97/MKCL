@@ -61,7 +61,8 @@ Rebuild **MKCL One**, the internal management system of Majaz Al-Khalij Co. Ltd.
 - [x] P1-T01 User model: legacy PHP bcrypt hashes, `password_version`, password rules, `pnpm admin:create` (D-041..D-043).
 - [x] P1-T02 sign-in API: `/api/v1/auth/{csrf,login,logout,me,password}/`, session limits, the 4 throttles (also on password change), the temporary-password gate, and the error format `{code, detail, fields?}` (D-044, D-045).
 - [x] P1-T03 roles and permissions: app `apps.access`, 49 codes and 30 default roles (`docs/permissions.md`), `requires(...)`, `/api/v1/access/` roles admin API, no-escalation rule, and `permissions` in "who am I" (D-046..D-051).
-- [ ] **Now:** survey for the P1-T04 go-ahead (audit log + encrypted secrets).
+- [x] P1-T04 audit log and secrets: `AuditEvent` is append-only (DB triggers) and records the full security trail. A lockout is recorded once, when it starts. `GET /api/v1/audit/events/`. `apps.core.secrets` uses Fernet with `MKCL_SECRETS_KEY` (rotatable; `pnpm bootstrap` generates it) (D-052..D-054).
+- [ ] **Now:** survey for the P1-T05 go-ahead (counters + Arabic/phone normalisers).
 
 ## Quick start for a new session
 1. `pnpm diagnose`: is the environment OK? Docker running, disk space.

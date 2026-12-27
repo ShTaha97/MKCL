@@ -138,6 +138,14 @@ erDiagram
 - **Soft delete.** Barcode status 6 and similar states are statuses, not row deletions. Nothing a user can see is ever hard-deleted.
 - **Trial data.** Lab records carry `is_trial`. Trial numbering uses separate counters (`RC-9001`, `TEST-001`), and verification shows trial documents as trial.
 
+### Audit and secrets
+
+- **Writing.** `apps.core.audit.record(...)` is the only way in; action codes are listed in `audit.ACTIONS`. It is called inside the transaction of the change, so refused changes leave nothing.
+- **Trail (D-054), kept forever.** Sign-ins (succeeded, failed, locked out), sign-outs, password changes and temporary passwords, role and permission changes, secret changes, superuser creation. The actor is stored as id plus username, without a foreign key.
+- **Append-only.** Triggers refuse UPDATE and DELETE. TRUNCATE is left open (the test runner needs it), and the database owner can drop the triggers: production should connect with a role that owns neither.
+- **Reading.** `GET /api/v1/audit/events/` with `admin.audit.view`.
+- **Secrets (D-053).** `apps.core.secrets` keeps them Fernet-encrypted under `MKCL_SECRETS_KEY`; only the allowed names exist, and values never reach the audit log.
+
 ## 6. Workflows as state machines
 
 Each workflow is a declared table of transitions:

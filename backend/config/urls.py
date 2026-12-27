@@ -5,6 +5,7 @@ urlpatterns: list[URLPattern | URLResolver] = [
     path("api/v1/", include("apps.core.urls")),
     path("api/v1/auth/", include("apps.accounts.api.urls")),
     path("api/v1/access/", include("apps.access.api.urls")),
+    path("api/v1/audit/", include("apps.core.api.audit_urls")),
 ]
 
 if settings.DEBUG:

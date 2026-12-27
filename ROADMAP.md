@@ -153,6 +153,7 @@ Standalone calculators, not linked to projects (S, O verifies the formulas).
 - Importer dry run on the full fake data set, including the localStorage-export path.
 - Production Docker images and a runbook (hosting still per D-004). The dev image includes dev tools and runs `runserver`. Production needs a separate stage without dev dependencies, running gunicorn.
 - Production object storage: the SeaweedFS filer (port 8888) and internal ports have no authentication and bypass S3 auth. Close them off or use a managed S3 service. Enable SSE-S3 encryption at rest. (Found in P0-T03.)
+- Audit log (P1-T04): the app must connect as a database role that owns neither the audit table nor its triggers. That role must also lack TRUNCATE, so the log stays append-only even against the app's own credentials. Django's built-in `createsuperuser` is not audited: document `pnpm admin:create` as the only way, or disable the built-in command. The audit log stores the typed sign-in name, so a password typed into the username box by mistake is kept; review this with the owner if it matters.
 - Behind the reverse proxy, every request shows the proxy's IP. The login throttles (by IP, P1-T02) must read the client IP from a trusted `X-Forwarded-For`, set only by our own proxy. Otherwise 30 failures from anyone lock out everyone.
 - Final HANDOFF.md covering how to run, test, extend and migrate.
 

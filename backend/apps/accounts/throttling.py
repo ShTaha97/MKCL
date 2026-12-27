@@ -23,13 +23,17 @@ def check(identifier: str, ip: str, user: User | None) -> int | None:
     return math.ceil(longest) if longest > 0 else None
 
 
-def record_failure(identifier: str, ip: str, user: User | None) -> None:
+def record_failure(identifier: str, ip: str, user: User | None) -> int | None:
+    """Counts a failure. Returns the longest wait if it started a lock, else None."""
+    started: list[int] = []
     for scope, key in _keys(identifier, ip, user).items():
         limit, wait = settings.MKCL_LOGIN_THROTTLES[scope]
         if _count(key, wait) >= limit:
             cache.set(_lock_key(key), clock.now() + wait, timeout=wait)
             # Counting starts again once the lock is over.
             cache.delete(key)
+            started.append(wait)
+    return max(started, default=None)
 
 
 def record_success(identifier: str, ip: str, user: User) -> None:

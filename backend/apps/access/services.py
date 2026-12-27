@@ -1,17 +1,19 @@
 """Every change to roles and to who holds them, with its rules (D-050, D-051).
-
-The one place to add audit events (P1-T04).
+Each change that happens is written to the audit log in the same transaction.
 """
 
 from collections.abc import Iterable
 from typing import TypedDict
 
 from django.db import transaction
+from django.http import HttpRequest
 from django.utils.translation import gettext_lazy as _
 from rest_framework import status
 from rest_framework.exceptions import APIException, ErrorDetail, ValidationError
+from rest_framework.request import Request
 
 from apps.accounts.models import User
+from apps.core import audit
 
 from .checks import codes_for
 from .models import Permission, Role, RoleAssignment
@@ -49,13 +51,21 @@ class RoleData(TypedDict, total=False):
 
 
 @transaction.atomic
-def save_role(actor: User, role: Role | None, data: RoleData) -> Role:
+def save_role(
+    actor: User,
+    role: Role | None,
+    data: RoleData,
+    *,
+    request: HttpRequest | Request | None = None,
+) -> Role:
     """Creates a custom role (`role` is None) or edits an existing one."""
+    before = None
     if role is None:
         role = Role()
     else:
         role = Role.objects.select_for_update().get(pk=role.pk)
         _require_held(actor, [role])
+        before = _snapshot(role)
 
     permissions = data.get("permissions")
     if (
@@ -72,11 +82,24 @@ def save_role(actor: User, role: Role | None, data: RoleData) -> Role:
     role.save()
     if permissions is not None:
         role.permissions.set(permissions)
+
+    after = _snapshot(role)
+    if after != before:
+        audit.record(
+            "access.role.created" if before is None else "access.role.updated",
+            actor=actor,
+            request=request,
+            target=role,
+            before=before,
+            after=after,
+        )
     return role
 
 
 @transaction.atomic
-def delete_role(actor: User, role: Role) -> None:
+def delete_role(
+    actor: User, role: Role, *, request: HttpRequest | Request | None = None
+) -> None:
     # The lock also holds back a concurrent assignment of this role.
     role = Role.objects.select_for_update().get(pk=role.pk)
     _require_held(actor, [role])
@@ -84,11 +107,25 @@ def delete_role(actor: User, role: Role) -> None:
         raise RoleSeeded
     if role.assignments.exists():
         raise RoleInUse
+    # Recorded first: deleting clears the id and the permissions.
+    audit.record(
+        "access.role.deleted",
+        actor=actor,
+        request=request,
+        target=role,
+        before=_snapshot(role),
+    )
     role.delete()
 
 
 @transaction.atomic
-def set_user_roles(actor: User, user: User, roles: Iterable[Role]) -> None:
+def set_user_roles(
+    actor: User,
+    user: User,
+    roles: Iterable[Role],
+    *,
+    request: HttpRequest | Request | None = None,
+) -> None:
     """Replaces the roles the user holds."""
     # Locked so that two changes to one user cannot interleave.
     user = User.objects.select_for_update().get(pk=user.pk)
@@ -103,12 +140,38 @@ def set_user_roles(actor: User, user: User, roles: Iterable[Role]) -> None:
     if not _holds_all(actor, list(changed)):
         message = _("You can only assign or remove roles whose permissions you have.")
         raise _not_held_field("roles", str(message))
+    if wanted == current:
+        return
 
+    before = _role_names(current)
     RoleAssignment.objects.filter(user=user, role_id__in=current - wanted).delete()
     RoleAssignment.objects.bulk_create(
         RoleAssignment(user=user, role_id=role_id, assigned_by=actor)
         for role_id in sorted(wanted - current)
     )
+    audit.record(
+        "access.user_roles.changed",
+        actor=actor,
+        request=request,
+        target=user,
+        before=before,
+        after=_role_names(wanted),
+    )
+
+
+def _snapshot(role: Role) -> dict[str, object]:
+    """A role as the audit log keeps it."""
+    return {
+        "name_en": role.name_en,
+        "name_ar": role.name_ar,
+        "description": role.description,
+        "permissions": sorted(role.permissions.values_list("code", flat=True)),
+    }
+
+
+def _role_names(ids: set[int]) -> dict[str, list[str]]:
+    names = Role.objects.filter(pk__in=ids).values_list("name_en", flat=True)
+    return {"roles": sorted(names)}
 
 
 def _holds_all(actor: User, roles: list[Role]) -> bool:

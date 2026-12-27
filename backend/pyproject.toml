@@ -6,6 +6,7 @@ requires-python = ">=3.13,<3.14"
 dependencies = [
     "bcrypt",
     "celery[redis]",
+    "cryptography",
     "django>=5.2,<5.3",
     "django-environ",
     "django-storages[s3]",

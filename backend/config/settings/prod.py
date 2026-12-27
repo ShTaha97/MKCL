@@ -3,7 +3,7 @@
 from django.core.exceptions import ImproperlyConfigured
 
 from .base import *  # noqa: F403
-from .base import env
+from .base import MKCL_SECRETS_KEY, env
 
 DEBUG = False
 
@@ -12,6 +12,8 @@ SECRET_KEY = env.str("DJANGO_SECRET_KEY")
 if not SECRET_KEY or SECRET_KEY.startswith("dev-insecure"):
     raise ImproperlyConfigured("DJANGO_SECRET_KEY must be a real secret in production")
 ALLOWED_HOSTS = env.list("DJANGO_ALLOWED_HOSTS")
+if not MKCL_SECRETS_KEY:
+    raise ImproperlyConfigured("MKCL_SECRETS_KEY must be set in production")
 
 # TLS ends at the reverse proxy, which must set X-Forwarded-Proto.
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

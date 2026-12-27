@@ -10,6 +10,7 @@ from django.core.management.base import BaseCommand, CommandError, CommandParser
 from django.db import transaction
 
 from apps.accounts.models import User, normalize_identifier
+from apps.core import audit
 
 ENVIRONMENT_VARIABLE = "MKCL_ADMIN_PASSWORD"
 
@@ -61,6 +62,9 @@ class Command(BaseCommand):
 
             user.set_password(password)
             user.save(force_insert=True)
+            audit.record(
+                "accounts.superuser.created", target=user, meta={"via": "command"}
+            )
 
         self.stdout.write(
             self.style.SUCCESS(f"Administrator '{user.username}' created.")
