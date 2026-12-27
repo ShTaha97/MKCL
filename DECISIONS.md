@@ -298,3 +298,15 @@ Do not reopen an answered decision unless the owner asks.
   - Formatting uses the `latn` numbering system (e.g. `ar-u-nu-latn`).
   - Dates are shown as `YYYY-MM-DD`.
   - No Arabic-Indic digits appear in the translation files.
+
+## D-034: Design system closed
+- **Date:** 2026-12-27
+- **Answer:** **P0-T06 is approved and closed** after the polish round (commit d37e8b1). The design system is final for Phase 0, and later screens build on it.
+
+## D-035: End-to-end test setup
+- **Date:** 2026-12-27
+- **Question:** Where should Playwright's browsers be stored?
+- **Options:** Browsers on F: / Browsers on C: (default) / Chromium + WebKit on F: / Not yet
+- **Answer:** **Store them on F: (`F:\PlaywrightBrowsers`, via `PLAYWRIGHT_BROWSERS_PATH` in the project scripts).**
+  - Chromium only for now. WebKit (the Safari/iPad engine) comes later with the field screens.
+  - Tests run on Windows against the Vite dev server and the Docker backend, in two projects: `ar-rtl` and `en-ltr`.
