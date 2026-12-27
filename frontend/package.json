@@ -20,7 +20,12 @@
     "coverage": "vitest run --coverage",
     "api:schema": "node scripts/export-schema.mjs",
     "api:gen": "orval --config orval.config.ts",
-    "api": "pnpm api:schema && pnpm api:gen"
+    "api": "pnpm api:schema && pnpm api:gen",
+    "e2e": "node scripts/playwright.mjs test",
+    "e2e:ui": "node scripts/playwright.mjs test --ui",
+    "e2e:update": "node scripts/playwright.mjs test --update-snapshots",
+    "e2e:report": "node scripts/playwright.mjs show-report",
+    "e2e:install": "node scripts/playwright.mjs install chromium"
   },
   "dependencies": {
     "@fontsource/ibm-plex-sans": "6.0.0",
@@ -39,6 +44,7 @@
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",
+    "@playwright/test": "1.66.1",
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "8.0.0",
     "@testing-library/react": "16.3.3",
@@ -50,6 +56,7 @@
     "@vitest/coverage-v8": "5.1.2",
     "eslint": "9.39.5",
     "eslint-plugin-jsx-a11y": "6.10.2",
+    "eslint-plugin-playwright": "2.12.3",
     "eslint-plugin-react-hooks": "7.1.1",
     "eslint-plugin-react-refresh": "0.5.8",
     "globals": "17.15.1",

@@ -3,3 +3,6 @@ coverage
 pnpm-lock.yaml
 openapi/schema.json
 src/api/generated
+playwright-report
+test-results
+blob-report

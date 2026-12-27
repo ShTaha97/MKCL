@@ -52,8 +52,10 @@ Rebuild **MKCL One**, the internal management system of Majaz Al-Khalij Co. Ltd.
   - Version holds: TypeScript 6.0 (typescript-eslint needs <6.1), ESLint 9 (jsx-a11y needs <=9), orval 8.55 (8.56 was <1 day old).
 - [~] P0-T06 built 2026-12-27 (Opus design brief docs/design-system.md + tests, Sonnet built, Opus reviewed): MKCL Mantine theme, tokens with tested contrast, self-hosted Plex fonts, app shell with navy rail + strata edge, ReportStatusBadge (verbatim Arabic), light/dark toggle, dev-only /design showcase. 67 tests pass, all gates are clean.
 - [x] P0-T06 approved and closed (D-031..D-034, commit d37e8b1). Review page: https://claude.ai/artifact/EMFsr4gv9qhMH1QzCU8Gkm
-- [~] **Now:** P0-T07 Playwright harness approved (D-035), in progress (Opus specs first, Sonnet builds).
-- [ ] Phase 0: remaining tasks P0-T07..P0-T08 (see ROADMAP.md).
+- [x] P0-T07 done 2026-12-27 (Opus smoke spec first, Sonnet built, Opus reviewed): Playwright 1.66.1, projects ar-rtl and en-ltr, Chromium in F:\PlaywrightBrowsers. Auto fixtures set the language and light scheme and fail on any console error. globalSetup fails fast if the backend is down. Visual baselines are committed (Windows-rendered). 16 e2e tests are stable with 2 workers.
+  - Review fix: the health check built a new boto3 session per call (~0.2 s CPU), which made e2e flaky under parallel load. The S3 client is now cached and the endpoint takes 0.036 s; a regression test was added.
+- [ ] **Now:** owner go-ahead for P0-T08 (one-command scripts). That is the last Phase 0 task.
+- [ ] Phase 0: remaining task P0-T08 (see ROADMAP.md).
 
 ## How to resume
 1. Read the four files above.

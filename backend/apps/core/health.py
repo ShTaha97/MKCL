@@ -4,6 +4,8 @@ Every check uses short timeouts, so a dead dependency cannot hang the endpoint.
 """
 
 import logging
+from functools import cache
+from typing import Any
 
 import boto3
 from botocore.config import Config
@@ -31,10 +33,12 @@ def check_redis() -> bool:
         return bool(client.ping())
 
 
-def check_storage() -> bool:
-    """Ask for the bucket itself, so a missing bucket or bad keys also fail."""
+@cache
+def storage_client() -> Any:
+    """One S3 client per process: creating a boto3 session costs ~0.2 s of CPU,
+    which piled up under concurrent health checks (found in P0-T07)."""
     options = settings.STORAGES["default"]["OPTIONS"]
-    client = boto3.session.Session().client(
+    return boto3.session.Session().client(
         "s3",
         endpoint_url=options["endpoint_url"],
         aws_access_key_id=options["access_key"],
@@ -48,7 +52,12 @@ def check_storage() -> bool:
             s3={"addressing_style": options["addressing_style"]},
         ),
     )
-    client.head_bucket(Bucket=options["bucket_name"])
+
+
+def check_storage() -> bool:
+    """Ask for the bucket itself, so a missing bucket or bad keys also fail."""
+    bucket = settings.STORAGES["default"]["OPTIONS"]["bucket_name"]
+    storage_client().head_bucket(Bucket=bucket)
     return True
 
 

@@ -40,7 +40,10 @@ export function AppProviders({ children, queryClient }: AppProvidersProps) {
         >
           <QueryClientProvider client={client}>
             {children}
-            {import.meta.env.MODE === 'development' && <ReactQueryDevtools />}
+            {/* Not under browser automation: its button would end up in Playwright screenshots. */}
+            {import.meta.env.MODE === 'development' && !navigator.webdriver && (
+              <ReactQueryDevtools />
+            )}
           </QueryClientProvider>
         </MantineProvider>
       </DirectionProvider>

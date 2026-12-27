@@ -75,3 +75,9 @@ def test_health_only_allows_get(client: APIClient) -> None:
     response = client.post(URL)
 
     assert response.status_code in (403, 405)
+
+
+def test_storage_client_is_built_once_per_process() -> None:
+    """Regression (P0-T07): a new boto3 session per health call cost ~0.2 s of CPU
+    and made the endpoint slow under concurrent requests."""
+    assert health.storage_client() is health.storage_client()
