@@ -54,7 +54,7 @@ Rebuild **MKCL One**, the internal management system of Majaz Al-Khalij Co. Ltd.
 - [x] P0-T06 approved and closed (D-031..D-034, commit d37e8b1). Review page: https://claude.ai/artifact/EMFsr4gv9qhMH1QzCU8Gkm
 - [x] P0-T07 done 2026-12-27 (Opus smoke spec first, Sonnet built, Opus reviewed): Playwright 1.66.1, projects ar-rtl and en-ltr, Chromium in F:\PlaywrightBrowsers. Auto fixtures set the language and light scheme and fail on any console error. globalSetup fails fast if the backend is down. Visual baselines are committed (Windows-rendered). 16 e2e tests are stable with 2 workers.
   - Review fix: the health check built a new boto3 session per call (~0.2 s CPU), which made e2e flaky under parallel load. The S3 client is now cached and the endpoint takes 0.036 s; a regression test was added.
-- [ ] **Now:** owner go-ahead for P0-T08 (one-command scripts). That is the last Phase 0 task.
+- [~] **Now:** P0-T08 one-command tasks approved (D-036), in progress (Opus spec, Sonnet builds).
 - [ ] Phase 0: remaining task P0-T08 (see ROADMAP.md).
 
 ## How to resume

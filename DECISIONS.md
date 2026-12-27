@@ -310,3 +310,12 @@ Do not reopen an answered decision unless the owner asks.
 - **Answer:** **Store them on F: (`F:\PlaywrightBrowsers`, via `PLAYWRIGHT_BROWSERS_PATH` in the project scripts).**
   - Chromium only for now. WebKit (the Safari/iPad engine) comes later with the field screens.
   - Tests run on Windows against the Vite dev server and the Docker backend, in two projects: `ar-rtl` and `en-ltr`.
+
+## D-036: One-command project tasks
+- **Date:** 2026-12-27
+- **Question:** Which runner provides the project-wide commands (P0-T08)?
+- **Options:** Root package.json + pnpm / PowerShell script / just / Not yet
+- **Answer:** **A root `package.json`, run with pnpm, with each task as a small Node script.**
+  - It works the same in PowerShell, Git Bash, macOS/Linux and CI.
+  - `setup` and `up` clash with built-in pnpm commands, so they are named `pnpm bootstrap` and `pnpm stack:up` / `pnpm stack:down`.
+  - `pnpm check` runs the full Definition of Done gate (D-018).
