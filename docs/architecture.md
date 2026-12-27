@@ -49,7 +49,7 @@ backend/
                      SecretStore (encrypted), storage service, chunked upload, request guards
     accounts/        User, sessions/throttling, Permission catalogue, Role, UserRole, policies helpers
     masterdata/      Customer, EngineeringOffice, Plot (+owners, boundaries), Project
-    notifications/   Notification + service `notify(users, kind, target, text_key, params)`
+    notifications/   Notification + service `notify(recipients, kind, params, target, actor)`
     verification/    IssuedDocument (token → target), public view, legacy v.php route
     barcode/         ReportType, Report, ReportVersion, ReportNote, ReportHistory, workflow, stamping, jobs
     ai/              Claude client wrapper, rate limits, ID scrubbing, prompts
@@ -212,6 +212,12 @@ Codes keep the legacy numbers (1 قيد التنفيذ, 3 تم رفع التقر
   - The stamper is a pure function, golden-tested against fixture PDFs (rotated, cropped, multi-page).
 - **Final approval** = one service call: lock the report → stamp → store the stamped version → set the status → register/confirm the verification token → notify. Bulk approve and restamp are Celery jobs, with progress shown in the UI.
 
+**Notifications** (spec §4.4, D-063..D-065), `apps.notifications`:
+- Modules send with `services.notify(recipients, kind, params=…, target=…, actor=…)`. Rows are written by `transaction.on_commit`, so a rolled-back change sends nothing. Each active recipient gets one; the actor gets none.
+- A row holds a `kind` and `params`, not text. `kinds.KINDS` lists each kind's parameter names (a mismatch raises at once); the frontend holds the ar/en wording.
+- Each user keeps their newest 100 (`MKCL_NOTIFICATIONS_KEEP`); older rows are deleted on delivery.
+- `/api/v1/notifications/`: the user's own list, `unread-count/`, and `read-all/` (POST). The badge refreshes after actions, on reload and when the tab regains focus, without polling (frontend in P1-T09).
+
 ## 8. Public verification (D-013)
 
 - `IssuedDocument(token CHAR(20) hex = 80 bits, kind, target, issued_at, is_trial)`. The token is created once and never changes.
@@ -245,7 +251,7 @@ frontend/src/
   public/     verification page (no auth, minimal bundle)
 ```
 - **Server state:** TanStack Query only. There is no global store for server data; UI-only state stays in component state or the URL (filters live in the query string, so views are shareable).
-- **Freshness (D-023):** data is invalidated after every mutation, refetched on window focus, and counters/notifications are polled every 30 s.
+- **Freshness (D-023):** data is invalidated after every mutation and refetched on window focus. Nothing is polled in the background, neither counters nor notifications (spec §4.4, D-065).
 - **Permissions:** the menu comes from `/api/me`, and actions are rendered from each object's `flags`.
 - **Routing:** lazy-loaded routes per feature. The public verify route is a separate entry chunk.
 - **Forms:** Mantine Form + zod schemas, with server validation errors mapped onto the fields.

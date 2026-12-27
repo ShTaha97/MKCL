@@ -531,3 +531,23 @@ Do not reopen an answered decision unless the owner asks.
 - **Answer:** **The API now, the pages in Phase 13.**
   - API responses get `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'` and `X-Frame-Options: DENY`.
   - The spec's page CSP (scripts from self only, no inline scripts, `object-src 'none'`, `frame-ancestors 'self'`) is written and tested in Phase 13, together with whatever serves the built frontend.
+
+## D-063: P1-T08 go-ahead
+- **Date:** 2026-12-27
+- **Answer:** **Build in-app notifications: Opus writes the tests first, Sonnet implements.**
+  - Each user has a notification box with an unread count for the badge, and opening the screen marks everything read (spec §4.4).
+  - A notification is stored as a message code (`kind`) plus values, and the frontend shows it in the reader's language.
+  - Notifications are sent only after the change that caused them is saved, through one service, `notify(...)`.
+  - Nobody is notified about their own action, and inactive users are skipped.
+
+## D-064: Notification retention
+- **Date:** 2026-12-27
+- **Question:** How many notifications does each user keep?
+- **Options:** The last 100, like today / Everything, forever / Last 12 months
+- **Answer:** **The last 100 per user.** Older ones are removed automatically; the audit log and each record's history hold the permanent trail.
+
+## D-065: When the badge updates
+- **Date:** 2026-12-27
+- **Question:** When does the unread badge update?
+- **Options:** Actions + when the tab comes back / Also poll every 60 seconds / Exactly like today
+- **Answer:** **After every action, on reload, and whenever the user comes back to the tab or window**, with one small unread-count request. There is no constant polling. The frontend part is built with the app shell (P1-T09).

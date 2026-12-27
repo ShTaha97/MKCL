@@ -549,6 +549,96 @@
         }
       }
     },
+    "/api/v1/notifications/": {
+      "get": {
+        "operationId": "notificationsList",
+        "tags": [
+          "notifications"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Notification"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/notifications/read-all/": {
+      "post": {
+        "operationId": "notificationsReadAll",
+        "tags": [
+          "notifications"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReadAllRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/ReadAllRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/ReadAllRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No response body"
+          }
+        }
+      }
+    },
+    "/api/v1/notifications/unread-count/": {
+      "get": {
+        "operationId": "notificationsUnreadCount",
+        "tags": [
+          "notifications"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnreadCount"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/v1/uploads/": {
       "post": {
         "operationId": "uploadsCreate",
@@ -877,6 +967,46 @@
           "password"
         ]
       },
+      "Notification": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "kind": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "params": {
+            "type": "object",
+            "additionalProperties": {},
+            "readOnly": true
+          },
+          "target_type": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "target_id": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "read": {
+            "type": "boolean",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "params",
+          "read"
+        ]
+      },
       "PaginatedAuditEventList": {
         "type": "object",
         "required": [
@@ -984,6 +1114,16 @@
           "label_en",
           "module"
         ]
+      },
+      "ReadAllRequest": {
+        "type": "object",
+        "description": "Optional: mark only up to the newest notification the screen showed.",
+        "properties": {
+          "up_to": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
       },
       "Role": {
         "type": "object",
@@ -1119,6 +1259,17 @@
           "name",
           "sha256",
           "size"
+        ]
+      },
+      "UnreadCount": {
+        "type": "object",
+        "properties": {
+          "unread": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "unread"
         ]
       },
       "UploadProgress": {

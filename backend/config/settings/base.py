@@ -34,6 +34,7 @@ INSTALLED_APPS = [
     "apps.core",
     "apps.accounts",
     "apps.access",
+    "apps.notifications",
 ]
 
 MIDDLEWARE = [
@@ -144,6 +145,9 @@ MKCL_MAX_BODY_BYTES = 16 * 1024 * 1024
 # What Django holds in memory for a non-file body: above one upload part, below
 # the limit above.
 DATA_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
+
+# In-app notifications kept per user (D-064).
+MKCL_NOTIFICATIONS_KEEP = 100
 
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
