@@ -352,3 +352,29 @@ Do not reopen an answered decision unless the owner asks.
   - Messages are clear, in Arabic and English.
   - The rules apply whenever a password is set or changed.
   - Imported legacy bcrypt hashes keep working until the user changes their password.
+
+## D-041: P1-T01 scope and build split
+- **Date:** 2026-12-27
+- **Answer:** **The custom User model holds:**
+  - a lowercase username matching `^[a-z][a-z0-9_.-]{2,30}$`;
+  - an optional unique e-mail (sign-in by username or e-mail);
+  - display name and mobile;
+  - active and must-change-password flags;
+  - `password_version`, the last sign-in and the old-system id.
+- Legacy PHP bcrypt hashes (`$2y$`) are accepted and upgraded on next login.
+- Password rules follow D-040; `pnpm admin:create` follows D-038.
+- **Build split:** Opus writes the spec and failing tests, Sonnet implements, Opus reviews and runs `pnpm check`.
+
+## D-042: Old account flags become roles
+- **Date:** 2026-12-27
+- **Question:** How are the old `bcr`/`bcfull`/`lab` columns and the hard-coded special cases held?
+- **Options:** As role assignments / Keep the columns too / Keep columns, decide access from them
+- **Answer:** **As role assignments in the RBAC (P1-T03), with no special ids or names in code.**
+  - The old special cases (role `abdullah` = admin, old id 8 = executive director) also become roles.
+  - The importer maps each old account's flags to roles.
+  - Only the barcode display name stays, as a profile field (`barcode_display_name`).
+
+## D-043: No account cap
+- **Date:** 2026-12-27
+- **Question:** Keep the old 60-account limit?
+- **Answer:** **No cap.** The limit only protected the old JSON file.

@@ -25,6 +25,7 @@ Requires Docker Desktop, Node 24 and `corepack enable` (provides the pinned pnpm
 | `pnpm stack:up` / `pnpm stack:down` | Starts / stops the Docker services (data is kept) |
 | `pnpm stack:logs` | Follows the logs, e.g. `pnpm stack:logs backend` |
 | `pnpm diagnose` | Read-only environment report: tools, Docker, stack health, browsers, free disk space |
+| `pnpm admin:create` | Creates the first administrator (the stack must be up) and asks for the password twice: `pnpm admin:create --username <name> --display-name "<name>"` |
 
 ## Services (development)
 

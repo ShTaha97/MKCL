@@ -71,6 +71,8 @@ Goal: an empty but production-grade skeleton that runs with one command and has 
 | P1-T10 | Frontend admin: users (add, suspend, temp password), roles & permissions editor | S |
 | P1-T11 | E2E + acceptance tests for this phase | S, O review |
 
+> **P1 note (from P1-T01 review):** every password change must go through `apps.accounts.services.set_password`, which bumps `password_version` and so ends other sessions. Django's built-in admin password form does not. The Django admin is not routed today. If it is ever exposed, override that form; the users admin screen (P1-T10) must use the service.
+
 **Exit:** admins manage users and roles, every security acceptance test passes, and the shell looks final.
 
 ## Phase 2: Unified master data (D-012)

@@ -19,6 +19,7 @@
     "stack:up": "node scripts/stack-up.mjs",
     "stack:down": "node scripts/stack-down.mjs",
     "stack:logs": "node scripts/stack-logs.mjs",
-    "diagnose": "node scripts/diagnose.mjs"
+    "diagnose": "node scripts/diagnose.mjs",
+    "admin:create": "node scripts/admin-create.mjs"
   }
 }

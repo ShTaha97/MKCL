@@ -58,12 +58,14 @@ Rebuild **MKCL One**, the internal management system of Majaz Al-Khalij Co. Ltd.
   - Review fixes: `doctor` (a pnpm built-in) was renamed to `diagnose`, the coverage floors are now enforced, and the e2e setup message points to `pnpm stack:up`.
 - [x] **PHASE 0 COMPLETE** (2026-12-27) on branch `chore/p0-foundation`.
 - [x] Phase 0 accepted and merged to main (D-037). Phase 1 decisions: first admin by command line only (D-038); seed roles only, no people (D-039); password rules (D-040).
-- [ ] **Now:** Phase 1 on branch `feat/p1-platform-core`: survey for the P1-T01 go-ahead (User model).
+- [x] P1-T01 User model: legacy PHP bcrypt hashes, `password_version`, password rules, `pnpm admin:create` (D-041..D-043).
+- [ ] **Now:** survey for the P1-T02 go-ahead (login/logout/session API, throttling, temporary-password change).
 
 ## Quick start for a new session
 1. `pnpm diagnose`: is the environment OK? Docker running, disk space.
 2. `pnpm stack:up`, then `pnpm dev` (http://127.0.0.1:5173).
 3. `pnpm check` before calling any task done (D-018).
+4. Create the first admin (stack up; command line only, D-038): `pnpm admin:create --username <name> --display-name "<name>"`.
 
 ## How to resume
 1. Read the four files above.

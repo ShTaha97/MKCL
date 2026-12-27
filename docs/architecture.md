@@ -101,7 +101,8 @@ An arrow `A --> B` means **B may import A**. `core` and `accounts` import no dom
 **Sessions (D-008).** Django's session framework (DB-backed), with an httponly `SameSite=Lax` cookie that is `Secure` in production. The session id rotates at login.
 - A middleware enforces the 12 h idle and 72 h absolute limits, and compares the session's stored `password_version` with the user's current one. A mismatch, or a disabled account, ends the session.
 - Login throttling uses Redis counters per username, per IP, and per username+IP (plus a global counter), with HTTP 429 and `Retry-After`. Unknown usernames still run a dummy password hash, so the response time is constant.
-- Legacy bcrypt hashes are accepted through a `BCryptPasswordHasher` and upgraded at the next login (D-002).
+- Legacy PHP bcrypt hashes (`$2y$`) are stored as `bcrypt_php$<hash>` and checked by `LegacyPhpBcryptHasher`. Like PHP, it compares only the first 72 bytes. They are re-hashed with the default hasher at the next successful login (D-002, D-041). The re-hash does not change `password_version`.
+- The first admin is created only from the command line (`pnpm admin:create`, D-038). There is no web setup page. Only roles are seeded, never staff accounts (D-039).
 
 **RBAC (D-003).**
 ```mermaid
