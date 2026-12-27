@@ -55,8 +55,11 @@ export function GuardedLayout() {
   if (path === '/choose') return <Outlet />;
   if (needsSectionChoice(user)) return <Navigate to="/choose" replace />;
 
+  // A detail page takes its parent's title.
+  const title = TITLES[path] ?? TITLES[path.replace(/\/[^/]+$/, '')] ?? 'app.name';
+
   return (
-    <AppShellLayout title={t(TITLES[path] ?? 'app.name')}>
+    <AppShellLayout title={t(title)}>
       <Outlet />
     </AppShellLayout>
   );

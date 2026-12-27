@@ -2,7 +2,12 @@ import { useState } from 'react';
 import { createBrowserRouter, Navigate, RouterProvider, type RouteObject } from 'react-router';
 
 import { GuardedLayout } from '@/app/GuardedLayout';
-import { AdminPlaceholderPage } from '@/features/admin/AdminPlaceholderPage';
+import { AuditPage } from '@/features/admin/AuditPage';
+import { RequirePermission } from '@/features/admin/RequirePermission';
+import { RoleEditorPage } from '@/features/admin/RoleEditorPage';
+import { RolesPage } from '@/features/admin/RolesPage';
+import { UserPage } from '@/features/admin/UserPage';
+import { UsersPage } from '@/features/admin/UsersPage';
 import { ChooseSectionPage } from '@/features/auth/ChooseSectionPage';
 import { LoginPage } from '@/features/auth/LoginPage';
 import { PasswordPage } from '@/features/auth/PasswordPage';
@@ -31,13 +36,52 @@ const routes: RouteObject[] = [
       { path: '/notifications', element: <NotificationsPage /> },
       {
         path: '/admin/users',
-        element: <AdminPlaceholderPage permission="admin.users.manage" />,
+        element: (
+          <RequirePermission permission="admin.users.manage">
+            <UsersPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: '/admin/users/:id',
+        element: (
+          <RequirePermission permission="admin.users.manage">
+            <UserPage />
+          </RequirePermission>
+        ),
       },
       {
         path: '/admin/roles',
-        element: <AdminPlaceholderPage permission="admin.roles.manage" />,
+        element: (
+          <RequirePermission permission="admin.roles.manage">
+            <RolesPage />
+          </RequirePermission>
+        ),
       },
-      { path: '/admin/audit', element: <AdminPlaceholderPage permission="admin.audit.view" /> },
+      {
+        path: '/admin/roles/new',
+        element: (
+          <RequirePermission permission="admin.roles.manage">
+            <RoleEditorPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: '/admin/roles/:id',
+        element: (
+          <RequirePermission permission="admin.roles.manage">
+            <RoleEditorPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: '/admin/audit',
+        element: (
+          <RequirePermission permission="admin.audit.view">
+            <AuditPage />
+          </RequirePermission>
+        ),
+      },
     ],
   },
   ...devRoutes,

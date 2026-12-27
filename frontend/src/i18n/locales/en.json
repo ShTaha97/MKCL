@@ -39,7 +39,13 @@
   },
   "common": {
     "retry": "Try again",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "close": "Close",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {{page}} of {{pages}}"
   },
   "auth": {
     "company": "Majaz Al-Khalij Engineering Consultancy",
@@ -84,8 +90,75 @@
     "generic": "You have a new notification."
   },
   "admin": {
-    "comingSoon": "This screen arrives in the next task.",
-    "notAllowed": "You don’t have permission to open this screen."
+    "notAllowed": "You don’t have permission to open this screen.",
+    "saved": "Saved.",
+    "password": {
+      "title": "Temporary password",
+      "note": "This password won’t be shown again. Give it to the account holder, who must change it at first sign-in.",
+      "copy": "Copy",
+      "copied": "Copied",
+      "noCopy": "Couldn’t copy. Select the password and copy it yourself.",
+      "done": "Done"
+    },
+    "users": {
+      "search": "Search",
+      "status": "Status",
+      "filterAll": "All",
+      "filterActive": "Active",
+      "filterSuspended": "Suspended",
+      "active": "Active",
+      "suspended": "Suspended",
+      "awaitingPassword": "Waiting for a password change",
+      "empty": "No matching users.",
+      "add": "Add user",
+      "create": "Create account",
+      "back": "All users",
+      "username": "Username",
+      "usernameRules": "3 to 31 characters: Latin letters, digits, dot, dash or underscore, starting with a letter. It can’t be changed later.",
+      "displayName": "Display name",
+      "email": "E-mail",
+      "mobile": "Mobile",
+      "barcodeName": "Name on barcode reports",
+      "roles": "Roles",
+      "notAssignable": "It has permissions you don’t have.",
+      "details": "Details",
+      "saveDetails": "Save changes",
+      "saveRoles": "Save roles",
+      "lastLogin": "Last sign-in",
+      "neverSignedIn": "Never signed in",
+      "joined": "Created",
+      "superuser": "This is a superuser account; only a superuser can change it.",
+      "account": "Account",
+      "suspend": "Suspend account",
+      "reactivate": "Reactivate account",
+      "newPassword": "New temporary password",
+      "suspendText": "They won’t be able to sign in, and are signed out everywhere at once.",
+      "reactivateText": "They will be able to sign in again with their password.",
+      "newPasswordText": "The current password stops working, they are signed out everywhere, and you see a temporary one once.",
+      "suspendDone": "Account suspended.",
+      "reactivateDone": "Account reactivated.",
+      "moreRights": "This person has permissions you do not have, so only someone holding all of them can change this account."
+    },
+    "roles": {
+      "add": "New role",
+      "back": "All roles",
+      "name": "Role",
+      "users": "Users",
+      "seeded": "Built-in",
+      "nameAr": "Arabic name",
+      "nameEn": "English name",
+      "description": "Description",
+      "save": "Save role",
+      "locked": "This role has permissions you don’t have, so only someone who has them can change it.",
+      "delete": "Delete role",
+      "deleteText": "The role is deleted for good.",
+      "inUse": "Can’t delete it: held by {{count}} user(s)."
+    },
+    "modules": {
+      "admin": "Administration",
+      "barcode": "Barcode",
+      "lab": "Lab"
+    }
   },
   "errors": {
     "unknown": "Something went wrong.",
@@ -124,6 +197,7 @@
     "role_seeded": "This is a built-in role and can’t be changed this way.",
     "role_in_use": "Users still have this role. Remove it from them first.",
     "unknown_permission": "Unknown permission.",
+    "not_for_self": "You can’t do this to your own account.",
     "unique": "This value is already in use.",
     "required": "This field is required.",
     "blank": "This field can’t be empty.",
@@ -134,5 +208,62 @@
     "min_value": "The value is too low.",
     "invalid_choice": "Not a valid choice.",
     "does_not_exist": "The selected item doesn’t exist."
+  },
+  "audit": {
+    "type": "Type",
+    "groups": {
+      "all": "All",
+      "auth": "Sign-in and passwords",
+      "accounts": "Accounts",
+      "access": "Roles and permissions",
+      "secrets": "Secrets"
+    },
+    "system": "System",
+    "details": "Details",
+    "before": "Before",
+    "after": "After",
+    "meta": "More information",
+    "ip": "IP address",
+    "empty": "No events.",
+    "actions": {
+      "auth": {
+        "login": {
+          "succeeded": "Signed in",
+          "failed": "Failed sign-in",
+          "throttled": "Sign-in temporarily blocked"
+        },
+        "logout": "Signed out",
+        "password": {
+          "changed": "Password changed",
+          "change_failed": "Failed password change",
+          "temporary_set": "Temporary password set"
+        }
+      },
+      "accounts": {
+        "superuser": {
+          "created": "Superuser created"
+        },
+        "user": {
+          "created": "Account created",
+          "updated": "Account details changed",
+          "suspended": "Account suspended",
+          "reactivated": "Account reactivated"
+        }
+      },
+      "access": {
+        "role": {
+          "created": "Role created",
+          "updated": "Role changed",
+          "deleted": "Role deleted"
+        },
+        "user_roles": {
+          "changed": "User roles changed"
+        }
+      },
+      "secrets": {
+        "set": "Secret saved",
+        "deleted": "Secret deleted"
+      }
+    }
   }
 }

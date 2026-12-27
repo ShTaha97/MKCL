@@ -6,6 +6,9 @@ from django.db import models
 from django.db.models.functions import Lower
 from django.utils.translation import gettext_lazy as _
 
+if TYPE_CHECKING:
+    from apps.access.models import Role
+
 # `\Z` rather than `$`: `$` would also accept a trailing newline.
 username_validator = RegexValidator(
     r"^[a-z][a-z0-9_.-]{2,30}\Z",
@@ -90,6 +93,10 @@ class User(AbstractUser):
     )
 
     objects: ClassVar[AccountManager] = AccountManager()
+
+    if TYPE_CHECKING:
+        # The reverse side of `Role.users`, which the type stubs do not find.
+        roles: models.Manager[Role]
 
     class Meta:
         verbose_name = _("user")

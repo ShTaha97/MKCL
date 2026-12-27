@@ -783,6 +783,326 @@
           }
         }
       }
+    },
+    "/api/v1/users/": {
+      "get": {
+        "operationId": "usersList",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "active",
+            "schema": {
+              "enum": [
+                "true",
+                "false"
+              ],
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "* `true` - true\n* `false` - false"
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "رقم الصفحة ضمن النتائج المقسمة.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Part of the username, display name, e-mail or mobile."
+          }
+        ],
+        "tags": [
+          "users"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedUserAdminList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "usersCreate",
+        "tags": [
+          "users"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserCreateRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/UserCreateRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/UserCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserCreated"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/users/{id}/": {
+      "get": {
+        "operationId": "usersRetrieve",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "users"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserAdmin"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "usersUpdate",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "users"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedUserUpdateRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedUserUpdateRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedUserUpdateRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserAdmin"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/users/{id}/reactivate/": {
+      "post": {
+        "operationId": "usersReactivate",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "users"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserAdmin"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/users/{id}/suspend/": {
+      "post": {
+        "operationId": "usersSuspend",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "users"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserAdmin"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/users/{id}/temporary-password/": {
+      "post": {
+        "operationId": "usersTemporaryPassword",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "users"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemporaryPassword"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/users/role-options/": {
+      "get": {
+        "operationId": "usersRoleOptions",
+        "tags": [
+          "users"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RoleOption"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1038,6 +1358,37 @@
           }
         }
       },
+      "PaginatedUserAdminList": {
+        "type": "object",
+        "required": [
+          "count",
+          "results"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "example": 123
+          },
+          "next": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=4"
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=2"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserAdmin"
+            }
+          }
+        }
+      },
       "PasswordChangeRequest": {
         "type": "object",
         "description": "Needs the signed-in user as `instance`.",
@@ -1083,6 +1434,38 @@
               "type": "string",
               "minLength": 1
             }
+          }
+        }
+      },
+      "PatchedUserUpdateRequest": {
+        "type": "object",
+        "description": "The details an administrator may edit. The username is fixed (D-074).",
+        "properties": {
+          "display_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150
+          },
+          "email": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "email",
+                "maxLength": 254
+              },
+              {
+                "type": "string",
+                "maxLength": 0
+              }
+            ]
+          },
+          "mobile": {
+            "type": "string",
+            "maxLength": 32
+          },
+          "barcode_display_name": {
+            "type": "string",
+            "maxLength": 150
           }
         }
       },
@@ -1186,6 +1569,29 @@
           "user_count"
         ]
       },
+      "RoleOption": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name_en": {
+            "type": "string"
+          },
+          "name_ar": {
+            "type": "string"
+          },
+          "assignable": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "assignable",
+          "id",
+          "name_ar",
+          "name_en"
+        ]
+      },
       "RoleWriteRequest": {
         "type": "object",
         "description": "What an admin may set. Saving is done by `services.save_role`.",
@@ -1259,6 +1665,17 @@
           "name",
           "sha256",
           "size"
+        ]
+      },
+      "TemporaryPassword": {
+        "type": "object",
+        "properties": {
+          "temporary_password": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "temporary_password"
         ]
       },
       "UnreadCount": {
@@ -1346,6 +1763,182 @@
           "name",
           "sha256",
           "size"
+        ]
+      },
+      "UserAdmin": {
+        "type": "object",
+        "description": "An account as an administrator sees it.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "username": {
+            "type": "string",
+            "readOnly": true,
+            "title": "اسم المستخدم",
+            "description": "Use 3 to 31 characters: lowercase Latin letters, digits, dot, dash or underscore, starting with a letter."
+          },
+          "display_name": {
+            "type": "string",
+            "readOnly": true
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "readOnly": true,
+            "title": "عنوان بريد إلكتروني"
+          },
+          "mobile": {
+            "type": "string",
+            "readOnly": true
+          },
+          "barcode_display_name": {
+            "type": "string",
+            "readOnly": true
+          },
+          "is_active": {
+            "type": "boolean",
+            "readOnly": true,
+            "title": "نشط",
+            "description": "يحدد ما إذا كان المستخدم سيُعامل على أنّه نشط. أزل تحديد هذا الحقل بدلاً من حذف الحسابات."
+          },
+          "is_superuser": {
+            "type": "boolean",
+            "readOnly": true,
+            "title": "حالة المستخدم الفائق",
+            "description": "يقضي بأن هذا المستخدم يمتلك كافة الصلاحيات دون الحاجة لمنحها له تصريحاً."
+          },
+          "must_change_password": {
+            "type": "boolean",
+            "readOnly": true
+          },
+          "last_login": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true,
+            "nullable": true,
+            "title": "آخر دخول"
+          },
+          "date_joined": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true,
+            "title": "تاريخ الانضمام"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserRoleName"
+            },
+            "readOnly": true
+          },
+          "manageable": {
+            "type": "boolean",
+            "description": "Whether the viewer may change this account (D-075).",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "barcode_display_name",
+          "date_joined",
+          "display_name",
+          "email",
+          "id",
+          "is_active",
+          "is_superuser",
+          "last_login",
+          "manageable",
+          "mobile",
+          "must_change_password",
+          "roles",
+          "username"
+        ]
+      },
+      "UserCreateRequest": {
+        "type": "object",
+        "description": "A new account.",
+        "properties": {
+          "display_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150
+          },
+          "email": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "email",
+                "maxLength": 254
+              },
+              {
+                "type": "string",
+                "maxLength": 0
+              }
+            ]
+          },
+          "mobile": {
+            "type": "string",
+            "maxLength": 32
+          },
+          "barcode_display_name": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "username": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 31
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          }
+        },
+        "required": [
+          "display_name",
+          "username"
+        ]
+      },
+      "UserCreated": {
+        "type": "object",
+        "properties": {
+          "temporary_password": {
+            "type": "string"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserAdmin"
+          }
+        },
+        "required": [
+          "temporary_password",
+          "user"
+        ]
+      },
+      "UserRoleName": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "name_en": {
+            "type": "string",
+            "readOnly": true,
+            "title": "English name"
+          },
+          "name_ar": {
+            "type": "string",
+            "readOnly": true,
+            "title": "Arabic name"
+          }
+        },
+        "required": [
+          "id",
+          "name_ar",
+          "name_en"
         ]
       },
       "UserRoles": {

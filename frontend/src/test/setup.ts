@@ -18,6 +18,9 @@ Object.defineProperty(window, 'matchMedia', {
   }),
 });
 
+// Mantine's Select keeps the highlighted option in view.
+Element.prototype.scrollIntoView = () => undefined;
+
 window.ResizeObserver = class {
   observe() {
     return undefined;

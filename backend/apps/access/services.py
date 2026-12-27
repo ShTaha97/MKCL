@@ -182,6 +182,23 @@ def _holds_all(actor: User, roles: list[Role]) -> bool:
     return codes_for(actor).issuperset(needed.values_list("code", flat=True))
 
 
+def roles_with_assignability(actor: User) -> list[tuple[Role, bool]]:
+    """Every role, by English name, with whether the actor may give it (D-050)."""
+    held = codes_for(actor)
+    # Sorted here: the database collation ignores punctuation.
+    roles = sorted(
+        Role.objects.prefetch_related("permissions"), key=lambda role: role.name_en
+    )
+    return [
+        (
+            role,
+            actor.is_superuser
+            or held.issuperset(p.code for p in role.permissions.all() if p.is_active),
+        )
+        for role in roles
+    ]
+
+
 def _require_held(actor: User, roles: list[Role]) -> None:
     if not _holds_all(actor, roles):
         raise PermissionNotHeld

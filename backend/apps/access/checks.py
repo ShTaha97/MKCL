@@ -27,6 +27,28 @@ def codes_for(user: User | AnonymousUser) -> frozenset[str]:
     return cached
 
 
+def role_codes(user: User) -> frozenset[str]:
+    """The active codes the user's roles give, whether or not the account is active.
+
+    Uses `roles__permissions` when prefetched.
+    """
+    return frozenset(
+        permission.code
+        for role in user.roles.all()
+        for permission in role.permissions.all()
+        if permission.is_active
+    )
+
+
+def may_manage(actor: User, user: User) -> bool:
+    """D-075: change an account only when holding every permission it has."""
+    if actor.is_superuser:
+        return True
+    if user.is_superuser:
+        return False
+    return codes_for(actor).issuperset(role_codes(user))
+
+
 def has_code(user: User | AnonymousUser, code: str) -> bool:
     _reject_unknown(code)
     return code in codes_for(user)

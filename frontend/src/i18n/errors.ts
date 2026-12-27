@@ -38,6 +38,7 @@ export const ERROR_CODES = [
   'role_seeded',
   'role_in_use',
   'unknown_permission',
+  'not_for_self',
   'unique',
   'required',
   'blank',

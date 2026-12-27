@@ -8,6 +8,7 @@ import type { CurrentUser } from '@/api/generated/model';
 export interface FakeCall {
   method: string;
   path: string;
+  query: URLSearchParams;
   body: unknown;
   headers: Headers;
 }
@@ -75,6 +76,7 @@ export class FakeApi {
         const call: FakeCall = {
           method,
           path: url.pathname,
+          query: url.searchParams,
           body: raw === undefined ? undefined : (JSON.parse(raw) as unknown),
           headers: new Headers(init.headers),
         };

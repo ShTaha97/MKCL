@@ -1,0 +1,333 @@
+/* The administration screens: dense sheets with hairline rules (docs/design-system.md). */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 1100px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.search {
+  flex: 0 1 320px;
+  min-width: 200px;
+}
+
+.segments {
+  max-width: 100%;
+}
+
+.segments label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+}
+
+@media (max-width: 699.98px) {
+  .segments label {
+    min-height: 44px;
+  }
+}
+
+.end {
+  margin-inline-start: auto;
+}
+
+.sheet {
+  overflow: hidden;
+  background: var(--mkcl-sheet);
+  border: 1px solid var(--mkcl-border);
+  border-radius: var(--mantine-radius-md);
+}
+
+.section {
+  margin: 0;
+  padding: 16px;
+}
+
+.section + .section {
+  border-block-start: 1px solid var(--mkcl-border);
+}
+
+.title {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--mantine-font-size-xl);
+}
+
+.heading,
+.groupLabel,
+.fieldset legend {
+  margin: 0;
+  padding-block-end: 8px;
+  font-size: var(--mantine-font-size-md);
+  font-weight: 600;
+}
+
+.submit {
+  align-self: flex-start;
+}
+
+.tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.link {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  min-height: 44px;
+  color: var(--mantine-color-anchor);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--mantine-color-anchor);
+  outline-offset: 2px;
+}
+
+.close {
+  width: 44px;
+  height: 44px;
+}
+
+.password {
+  display: block;
+  padding: 16px;
+  border: 1px dashed var(--mkcl-border);
+  border-radius: 4px;
+  background: var(--mkcl-page);
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: var(--mantine-font-size-xl);
+  text-align: center;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.notice {
+  margin: 0;
+  padding: 8px 12px;
+  border-inline-start: 4px solid var(--mkcl-sand);
+  background: color-mix(in srgb, var(--mkcl-sheet), var(--mkcl-sand) 9%);
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  margin-block: 8px 0;
+}
+
+.facts dt,
+.values dt {
+  color: var(--mkcl-muted);
+  font-size: var(--mantine-font-size-sm);
+}
+
+.facts dd,
+.values dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.facts + .notice {
+  margin-block-start: 12px;
+}
+
+.checks {
+  padding-block-start: 4px;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* The label carries the touch target; the box moves down with its text. */
+.checkInner {
+  margin-block-start: 12px;
+}
+
+.checkLabel {
+  padding-block: 12px;
+  cursor: pointer;
+}
+
+.fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--mkcl-border);
+  border-radius: 4px;
+}
+
+.fieldset legend {
+  padding: 0 4px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  column-gap: 16px;
+}
+
+.table th {
+  font-weight: 500;
+  text-align: start;
+}
+
+.table th,
+.table td {
+  height: 44px;
+  padding-inline: 12px;
+  text-align: start;
+}
+
+.table .number {
+  text-align: end;
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.events {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.event {
+  padding: 4px 16px;
+}
+
+.event + .event {
+  border-block-start: 1px solid var(--mkcl-border);
+}
+
+.eventLine {
+  display: grid;
+  grid-template-columns: 10.5rem minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1.5fr) auto;
+  align-items: center;
+  column-gap: 12px;
+  min-height: 44px;
+  overflow-wrap: anywhere;
+}
+
+.eventLine > * {
+  text-align: start;
+}
+
+.action {
+  font-weight: 600;
+}
+
+.muted {
+  color: var(--mkcl-muted);
+  font-size: var(--mantine-font-size-sm);
+}
+
+.details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px 32px;
+  padding-block: 8px;
+  border-block-start: 1px dashed var(--mkcl-border);
+}
+
+.details > p {
+  flex-basis: 100%;
+}
+
+.values {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+}
+
+.values dt {
+  text-align: start;
+}
+
+@media (max-width: 1099.98px) {
+  .eventLine {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-block: 8px;
+    row-gap: 2px;
+  }
+
+  .eventLine > * {
+    grid-column: 1;
+  }
+
+  .eventLine > button {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+  }
+}
+
+/* Below 700px each row becomes a card: the name, then label/value pairs (D-031). */
+@media (max-width: 699.98px) {
+  .search {
+    flex-basis: 100%;
+  }
+
+  .table,
+  .table tbody,
+  .table tr {
+    display: block;
+  }
+
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .table tr {
+    padding: 8px 16px;
+    border-block-end: 1px solid var(--mkcl-border);
+  }
+
+  .table td,
+  .table .number {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    height: auto;
+    padding: 2px 0;
+    border: 0;
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+
+  .table td::before {
+    content: attr(data-label);
+    flex: 0 0 6rem;
+    color: var(--mkcl-muted);
+    font-size: var(--mantine-font-size-sm);
+  }
+
+  .table .primary::before {
+    content: none;
+  }
+}
