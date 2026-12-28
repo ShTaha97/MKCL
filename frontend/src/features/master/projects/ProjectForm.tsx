@@ -12,7 +12,7 @@ import { RecordPicker, type PickedRecord } from '@/features/master/RecordPicker'
 import { bindText, changedValues, recordPath, useRefreshMaster } from '@/features/master/shared';
 import { fieldErrors } from '@/i18n/errors';
 
-const FIELDS = ['name', 'customer', 'office', 'plot', 'district'] as const;
+const FIELDS = ['name', 'customer', 'office', 'plot', 'district', 'land_number'] as const;
 
 function picked(record: { id: number; name: string } | null): PickedRecord | null {
   return record ? { id: record.id, label: record.name } : null;
@@ -42,6 +42,7 @@ export function ProjectForm({
   const [initial] = useState(() => ({
     name: project?.name ?? '',
     district: project?.district ?? '',
+    land_number: project?.land_number ?? '',
   }));
   const [values, setValues] = useState(initial);
   const [customer, setCustomer] = useState<PickedRecord | null>(
@@ -135,6 +136,12 @@ export function ProjectForm({
         error={errors.plot?.join(' ')}
       />
       <TextInput {...text('district', label('district'))} autoComplete="off" />
+      <TextInput
+        {...text('land_number', label('landNumber'))}
+        description={label('landNumberHint')}
+        dir="ltr"
+        autoComplete="off"
+      />
     </FormDialog>
   );
 }

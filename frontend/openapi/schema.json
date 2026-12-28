@@ -305,6 +305,142 @@
         }
       }
     },
+    "/api/v1/ai/settings/": {
+      "get": {
+        "operationId": "aiSettingsRetrieve",
+        "tags": [
+          "ai"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiSettings"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "aiSettingsUpdate",
+        "tags": [
+          "ai"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedAiSettingsWriteRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedAiSettingsWriteRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedAiSettingsWriteRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiSettings"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/ai/settings/key/": {
+      "delete": {
+        "operationId": "aiKeyDestroy",
+        "tags": [
+          "ai"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No response body"
+          }
+        }
+      }
+    },
+    "/api/v1/ai/settings/test/": {
+      "post": {
+        "operationId": "aiTestConnection",
+        "tags": [
+          "ai"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiTest"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/ai/status/": {
+      "get": {
+        "operationId": "aiStatus",
+        "description": "Whether AI actions can be offered. Any signed-in user may ask.",
+        "tags": [
+          "ai"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiStatus"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/v1/audit/events/": {
       "get": {
         "operationId": "auditEventsList",
@@ -1930,6 +2066,910 @@
         }
       }
     },
+    "/api/v1/lab/alerts/": {
+      "get": {
+        "operationId": "labAlertsList",
+        "tags": [
+          "lab"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Alert"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/lab/alerts/{id}/resolve/": {
+      "post": {
+        "operationId": "labAlertsResolve",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "lab"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No response body"
+          }
+        }
+      }
+    },
+    "/api/v1/lab/assignees/": {
+      "get": {
+        "operationId": "labAssignees",
+        "tags": [
+          "lab"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Person"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/lab/inbox/": {
+      "get": {
+        "operationId": "labInboxList",
+        "description": "50 per page, newest first.",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "رقم الصفحة ضمن النتائج المقسمة.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "enum": [
+                "new",
+                "handled",
+                "dismissed"
+              ],
+              "type": "string",
+              "default": "new",
+              "minLength": 1
+            },
+            "description": "* `new` - new\n* `handled` - handled\n* `dismissed` - dismissed"
+          }
+        ],
+        "tags": [
+          "lab"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedInboxItemList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "labInboxCreate",
+        "description": "50 per page, newest first.",
+        "tags": [
+          "lab"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InboxCreateRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/InboxCreateRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/InboxCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboxItem"
+                }
+              }
+            },
+            "description": ""
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboxItem"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/lab/inbox/{id}/": {
+      "get": {
+        "operationId": "labInboxRetrieve",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "lab"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboxItem"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "labInboxPartialUpdate",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "lab"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedInboxUpdateRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedInboxUpdateRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedInboxUpdateRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboxItem"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/lab/inbox/{id}/customer/": {
+      "post": {
+        "operationId": "labInboxCreateCustomer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "lab"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InboxCustomerRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/InboxCustomerRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/InboxCustomerRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboxItem"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/lab/inbox/{id}/dismiss/": {
+      "post": {
+        "operationId": "labInboxDismiss",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "lab"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboxItem"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/lab/inbox/{id}/extract/": {
+      "post": {
+        "operationId": "labInboxExtract",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "lab"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboxItem"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/lab/inbox/{id}/handled/": {
+      "post": {
+        "operationId": "labInboxHandled",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "lab"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboxItem"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/lab/inbox/{id}/reopen/": {
+      "post": {
+        "operationId": "labInboxReopen",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "lab"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboxItem"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/lab/settings/": {
+      "get": {
+        "operationId": "labSettingsRetrieve",
+        "description": "Anyone in the lab may read them (P7/P8 screens use them); changing needs\n`lab.settings.manage`.",
+        "tags": [
+          "lab"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SettingSpec"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "labSettingsUpdate",
+        "description": "Anyone in the lab may read them (P7/P8 screens use them); changing needs\n`lab.settings.manage`.",
+        "tags": [
+          "lab"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedSettingsWriteRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedSettingsWriteRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedSettingsWriteRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SettingSpec"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/lab/tasks/": {
+      "get": {
+        "operationId": "labTasksList",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "رقم الصفحة ضمن النتائج المقسمة.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "scope",
+            "schema": {
+              "enum": [
+                "mine",
+                "team",
+                "done"
+              ],
+              "type": "string",
+              "default": "mine",
+              "minLength": 1
+            },
+            "description": "mine: my open tasks; team: others' open tasks (managers); done: finished tasks I may see, newest first.\n\n* `mine` - mine\n* `team` - team\n* `done` - done"
+          }
+        ],
+        "tags": [
+          "lab"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedTaskList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "labTasksAssign",
+        "tags": [
+          "lab"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaskAssignRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/TaskAssignRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/TaskAssignRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Task"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/lab/tasks/{id}/done/": {
+      "post": {
+        "operationId": "labTasksDone",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "lab"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Task"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/lab/templates/": {
+      "get": {
+        "operationId": "labTemplatesList",
+        "tags": [
+          "lab"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Template"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "labTemplatesCreate",
+        "tags": [
+          "lab"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TemplateCreateRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/TemplateCreateRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/TemplateCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Template"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/lab/templates/{id}/": {
+      "delete": {
+        "operationId": "labTemplatesDestroy",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "lab"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No response body"
+          }
+        }
+      }
+    },
+    "/api/v1/lab/templates/{id}/download/": {
+      "get": {
+        "operationId": "labTemplatesDownload",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "lab"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/lab/today/": {
+      "get": {
+        "operationId": "labToday",
+        "tags": [
+          "lab"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Today"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/lab/trial/": {
+      "get": {
+        "operationId": "trialCounts",
+        "tags": [
+          "lab"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrialCounts"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "trialDelete",
+        "tags": [
+          "lab"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrialDeleteRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/TrialDeleteRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/TrialDeleteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrialDeleted"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/v1/master/customers/": {
       "get": {
         "operationId": "masterCustomersList",
@@ -3468,6 +4508,596 @@
         }
       }
     },
+    "/api/v1/settlement/compute/": {
+      "post": {
+        "operationId": "settlementCompute",
+        "description": "A preview: computes footings without saving anything.",
+        "tags": [
+          "settlement"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ComputeRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/ComputeRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/ComputeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComputeResult"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/settlement/sets/": {
+      "get": {
+        "operationId": "settlementSetsList",
+        "description": "Client data: never cached.",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "رقم الصفحة ضمن النتائج المقسمة.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "reference",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20
+            }
+          }
+        ],
+        "tags": [
+          "settlement"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedCalculationSetRowList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "settlementSetsCreate",
+        "description": "Client data: never cached.",
+        "tags": [
+          "settlement"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetCreateRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/SetCreateRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/SetCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalculationSet"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/settlement/sets/{id}/": {
+      "get": {
+        "operationId": "settlementSetsRetrieve",
+        "description": "Client data: never cached.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "settlement"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalculationSet"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "settlementSetsPartialUpdate",
+        "description": "Client data: never cached.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "settlement"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedSetWriteRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedSetWriteRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedSetWriteRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalculationSet"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "operationId": "settlementSetsDestroy",
+        "description": "Client data: never cached.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "settlement"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No response body"
+          }
+        }
+      }
+    },
+    "/api/v1/settlement/sets/{id}/files/": {
+      "post": {
+        "operationId": "settlementFilesCreate",
+        "description": "Client data: never cached.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "settlement"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttachFileRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/AttachFileRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/AttachFileRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalculationSet"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/settlement/sets/{id}/files/{file_pk}/": {
+      "get": {
+        "operationId": "settlementFilesDownload",
+        "description": "Client data: never cached.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "file_pk",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "settlement"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "operationId": "settlementFilesDestroy",
+        "description": "Client data: never cached.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "file_pk",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "settlement"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No response body"
+          }
+        }
+      }
+    },
+    "/api/v1/settlement/sets/{id}/footings/": {
+      "post": {
+        "operationId": "settlementFootingsCreate",
+        "description": "Client data: never cached.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "settlement"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SizeRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/SizeRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/SizeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Footing"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/settlement/sets/{id}/footings/{footing_pk}/": {
+      "patch": {
+        "operationId": "settlementFootingsUpdate",
+        "description": "Client data: never cached.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "footing_pk",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "settlement"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedSizeRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedSizeRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedSizeRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Footing"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "operationId": "settlementFootingsDestroy",
+        "description": "Client data: never cached.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "footing_pk",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "settlement"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No response body"
+          }
+        }
+      }
+    },
+    "/api/v1/settlement/sets/{id}/footings/{footing_pk}/workbook/": {
+      "get": {
+        "operationId": "settlementFootingsWorkbook",
+        "description": "The company's workbook for one footing, filled and streamed (not stored).",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "footing_pk",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "settlement"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            },
+            "description": ""
+          },
+          "409": {
+            "description": "no_workbook, header_not_english or an input error code"
+          }
+        }
+      }
+    },
     "/api/v1/uploads/": {
       "post": {
         "operationId": "uploadsCreate",
@@ -3932,6 +5562,315 @@
           }
         }
       }
+    },
+    "/api/v1/verify/{token}/": {
+      "get": {
+        "operationId": "verifyRetrieve",
+        "summary": "What a verification code proves (public)",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "verify"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Verified"
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "description": "{code, detail}"
+          },
+          "429": {
+            "description": "{code, detail}"
+          }
+        }
+      }
+    },
+    "/api/v1/verify/{token}/download/": {
+      "get": {
+        "operationId": "verifyDownload",
+        "summary": "The approved, stamped copy (public, never cached)",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "verify"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "description": "{code, detail}"
+          },
+          "429": {
+            "description": "{code, detail}"
+          }
+        }
+      }
+    },
+    "/api/v1/verify/photos/": {
+      "get": {
+        "operationId": "verifyPhotosList",
+        "tags": [
+          "verify"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Photo"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "verifyPhotosCreate",
+        "tags": [
+          "verify"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhotoCreateRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PhotoCreateRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PhotoCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Photo"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/verify/photos/{id}/": {
+      "patch": {
+        "operationId": "verifyPhotosUpdate",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "verify"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedPhotoUpdateRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedPhotoUpdateRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedPhotoUpdateRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Photo"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "operationId": "verifyPhotosDestroy",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "verify"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No response body"
+          }
+        }
+      }
+    },
+    "/api/v1/verify/photos/{id}/image/": {
+      "get": {
+        "operationId": "verifyPhotosImage",
+        "description": "Public for active photos; the photo managers also see hidden ones.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "verify"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "description": "{code, detail}"
+          }
+        }
+      }
+    },
+    "/api/v1/verify/photos/order/": {
+      "post": {
+        "operationId": "verifyPhotosOrder",
+        "tags": [
+          "verify"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhotoOrderRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PhotoOrderRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PhotoOrderRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Photo"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3943,6 +5882,99 @@
         ],
         "type": "string",
         "description": "* `approve` - Final approval\n* `restamp` - Restamp"
+      },
+      "AiSettings": {
+        "type": "object",
+        "description": "The settings as admins see them. The key itself is never returned.",
+        "properties": {
+          "has_key": {
+            "type": "boolean"
+          },
+          "model": {
+            "type": "string"
+          },
+          "default_model": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "default_model",
+          "has_key",
+          "model",
+          "updated_at"
+        ]
+      },
+      "AiStatus": {
+        "type": "object",
+        "properties": {
+          "configured": {
+            "type": "boolean",
+            "description": "Whether a key is set (D-124)."
+          }
+        },
+        "required": [
+          "configured"
+        ]
+      },
+      "AiTest": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "model"
+        ]
+      },
+      "Alert": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "department": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "department_label": {
+            "type": "string",
+            "readOnly": true
+          },
+          "level": {
+            "$ref": "#/components/schemas/LevelEnum"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "link": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "since": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "red": {
+            "type": "boolean",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "department",
+          "department_label",
+          "id",
+          "level",
+          "red",
+          "text"
+        ]
       },
       "Approver": {
         "type": "object",
@@ -3959,6 +5991,19 @@
         "required": [
           "display_name",
           "id"
+        ]
+      },
+      "AttachFileRequest": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The id of a finished upload (POST /uploads/, kind xlsx)."
+          }
+        },
+        "required": [
+          "file"
         ]
       },
       "AuditEvent": {
@@ -4151,6 +6196,367 @@
           "action"
         ]
       },
+      "CalculationSet": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "reference": {
+            "type": "string",
+            "readOnly": true
+          },
+          "tag": {
+            "type": "string",
+            "readOnly": true
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/KindE2bEnum"
+              }
+            ],
+            "readOnly": true,
+            "title": "Case"
+          },
+          "mode": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ModeEnum"
+              }
+            ],
+            "readOnly": true
+          },
+          "header_project": {
+            "type": "string",
+            "readOnly": true
+          },
+          "header_district": {
+            "type": "string",
+            "readOnly": true
+          },
+          "header_client": {
+            "type": "string",
+            "readOnly": true
+          },
+          "header_date": {
+            "type": "string",
+            "format": "date",
+            "readOnly": true
+          },
+          "bearing": {
+            "type": "number",
+            "format": "double",
+            "readOnly": true,
+            "nullable": true,
+            "title": "Bearing capacity (kg/cm2)"
+          },
+          "es": {
+            "type": "number",
+            "format": "double",
+            "readOnly": true,
+            "nullable": true,
+            "title": "Es (kPa)"
+          },
+          "depth": {
+            "type": "number",
+            "format": "double",
+            "readOnly": true,
+            "nullable": true,
+            "title": "Founding depth (m)"
+          },
+          "thickness": {
+            "type": "number",
+            "format": "double",
+            "readOnly": true,
+            "nullable": true,
+            "title": "Compressible layer (m)"
+          },
+          "water_depth": {
+            "type": "number",
+            "format": "double",
+            "readOnly": true,
+            "nullable": true,
+            "title": "Water level (m)"
+          },
+          "rock_cd": {
+            "type": "number",
+            "format": "double",
+            "readOnly": true,
+            "nullable": true
+          },
+          "rock_q": {
+            "type": "number",
+            "format": "double",
+            "readOnly": true
+          },
+          "rock_v": {
+            "type": "number",
+            "format": "double",
+            "readOnly": true
+          },
+          "rock_j": {
+            "type": "number",
+            "format": "double",
+            "readOnly": true
+          },
+          "rock_mr": {
+            "type": "number",
+            "format": "double",
+            "readOnly": true
+          },
+          "rock_qun": {
+            "type": "number",
+            "format": "double",
+            "readOnly": true
+          },
+          "template": {
+            "type": "string",
+            "nullable": true,
+            "readOnly": true
+          },
+          "case": {
+            "type": "string",
+            "readOnly": true
+          },
+          "location": {
+            "type": "string",
+            "readOnly": true,
+            "description": "Workbook cell B2."
+          },
+          "header_english": {
+            "type": "boolean",
+            "readOnly": true,
+            "description": "False while the header has Arabic: no download then."
+          },
+          "footings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Footing"
+            },
+            "readOnly": true
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SetFile"
+            },
+            "readOnly": true
+          },
+          "created_by": {
+            "type": "integer",
+            "readOnly": true,
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "bearing",
+          "case",
+          "created_at",
+          "created_by",
+          "depth",
+          "es",
+          "files",
+          "footings",
+          "header_client",
+          "header_date",
+          "header_district",
+          "header_english",
+          "header_project",
+          "id",
+          "kind",
+          "location",
+          "mode",
+          "reference",
+          "rock_cd",
+          "rock_j",
+          "rock_mr",
+          "rock_q",
+          "rock_qun",
+          "rock_v",
+          "tag",
+          "template",
+          "thickness",
+          "updated_at",
+          "water_depth"
+        ]
+      },
+      "CalculationSetRow": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "reference": {
+            "type": "string",
+            "readOnly": true
+          },
+          "tag": {
+            "type": "string",
+            "readOnly": true
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/KindE2bEnum"
+              }
+            ],
+            "readOnly": true,
+            "title": "Case"
+          },
+          "mode": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ModeEnum"
+              }
+            ],
+            "readOnly": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "created_at",
+          "id",
+          "kind",
+          "mode",
+          "reference",
+          "tag",
+          "updated_at"
+        ]
+      },
+      "ComputeRequest": {
+        "type": "object",
+        "description": "The inputs every footing of a set shares.",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/KindE2bEnum"
+          },
+          "bearing": {
+            "type": "number",
+            "format": "double",
+            "maximum": 100,
+            "minimum": 0.01,
+            "nullable": true,
+            "description": "Bearing capacity, kg/cm2 (q0 = x 100 kPa)."
+          },
+          "es": {
+            "type": "number",
+            "format": "double",
+            "maximum": 10000000,
+            "minimum": 1,
+            "nullable": true
+          },
+          "depth": {
+            "type": "number",
+            "format": "double",
+            "maximum": 100,
+            "minimum": 0.01,
+            "nullable": true,
+            "description": "Founding depth D, m."
+          },
+          "thickness": {
+            "type": "number",
+            "format": "double",
+            "maximum": 500,
+            "minimum": 0.01,
+            "nullable": true,
+            "description": "Compressible layer H, m. Empty: the templates' 5 m."
+          },
+          "water_depth": {
+            "type": "number",
+            "format": "double",
+            "maximum": 500,
+            "minimum": 0,
+            "nullable": true,
+            "description": "Water level from the ground surface, m. Empty: no water."
+          },
+          "rock_cd": {
+            "type": "number",
+            "format": "double",
+            "maximum": 100,
+            "minimum": 0.01,
+            "nullable": true,
+            "description": "Cd; empty takes the guidance table by L/B."
+          },
+          "rock_q": {
+            "type": "number",
+            "format": "double",
+            "maximum": 1000,
+            "minimum": 0.0001
+          },
+          "rock_v": {
+            "type": "number",
+            "format": "double",
+            "maximum": 0.99,
+            "minimum": 0
+          },
+          "rock_j": {
+            "type": "number",
+            "format": "double",
+            "maximum": 10,
+            "minimum": 0.0001
+          },
+          "rock_mr": {
+            "type": "number",
+            "format": "double",
+            "maximum": 100000,
+            "minimum": 1
+          },
+          "rock_qun": {
+            "type": "number",
+            "format": "double",
+            "maximum": 10000,
+            "minimum": 0.0001
+          },
+          "footings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SizeRequest"
+            },
+            "maxItems": 50,
+            "minItems": 1
+          }
+        },
+        "required": [
+          "footings",
+          "kind"
+        ]
+      },
+      "ComputeResult": {
+        "type": "object",
+        "properties": {
+          "footings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Result"
+            }
+          }
+        },
+        "required": [
+          "footings"
+        ]
+      },
       "CurrentUser": {
         "type": "object",
         "description": "The signed-in user, as the frontend sees them.",
@@ -4301,17 +6707,13 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "integer",
-            "readOnly": true
+            "type": "integer"
           },
           "code": {
-            "type": "string",
-            "readOnly": true
+            "type": "string"
           },
           "name": {
-            "type": "string",
-            "readOnly": true,
-            "title": "الاسم"
+            "type": "string"
           }
         },
         "required": [
@@ -4578,6 +6980,60 @@
           "versions"
         ]
       },
+      "Footing": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "width": {
+            "type": "number",
+            "format": "double",
+            "readOnly": true,
+            "title": "B (m)"
+          },
+          "length": {
+            "type": "number",
+            "format": "double",
+            "readOnly": true,
+            "title": "L (m)"
+          },
+          "settlement": {
+            "type": "number",
+            "format": "double",
+            "readOnly": true,
+            "nullable": true
+          },
+          "error_code": {
+            "type": "string",
+            "readOnly": true
+          },
+          "result": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Result"
+              }
+            ],
+            "readOnly": true
+          },
+          "file_name": {
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "description": "The workbook's name; null when there is no workbook."
+          }
+        },
+        "required": [
+          "error_code",
+          "file_name",
+          "id",
+          "length",
+          "result",
+          "settlement",
+          "width"
+        ]
+      },
       "Health": {
         "type": "object",
         "properties": {
@@ -4640,13 +7096,205 @@
         "type": "string",
         "description": "* `deed` - Deed\n* `investment` - Investment contract\n* `plan_site` - Plan and site\n* `coordinates` - Coordinates only"
       },
+      "InboxCreateRequest": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000
+          },
+          "sender_name": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "sender_phone": {
+            "type": "string",
+            "maxLength": 32
+          },
+          "is_trial": {
+            "type": "boolean",
+            "default": false
+          },
+          "client_uuid": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Optional: the same id sent again returns the first item (or send the Idempotency-Key header)."
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "InboxCustomerRequest": {
+        "type": "object",
+        "description": "The master customer fields (P2-T02).",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "kind": {
+            "$ref": "#/components/schemas/CustomerKindEnum"
+          },
+          "id_number": {
+            "type": "string",
+            "writeOnly": true,
+            "description": "The ID or CR number. Empty clears it."
+          },
+          "mobile": {
+            "type": "string",
+            "maxLength": 32
+          },
+          "mobile2": {
+            "type": "string",
+            "maxLength": 32
+          },
+          "email": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "email",
+                "maxLength": 254
+              },
+              {
+                "type": "string",
+                "maxLength": 0
+              }
+            ]
+          },
+          "usual_office": {
+            "type": "integer",
+            "nullable": true
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "InboxItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "text": {
+            "type": "string",
+            "title": "Message"
+          },
+          "sender_name": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "sender_phone": {
+            "type": "string",
+            "maxLength": 32
+          },
+          "status": {
+            "$ref": "#/components/schemas/InboxItemStatusEnum"
+          },
+          "suggestion": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Suggestion"
+              }
+            ],
+            "nullable": true
+          },
+          "suggested_by_ai": {
+            "type": "boolean"
+          },
+          "customer": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CustomerRef"
+              }
+            ],
+            "readOnly": true,
+            "nullable": true
+          },
+          "is_trial": {
+            "type": "boolean",
+            "title": "Trial record"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "created_by": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Person"
+              }
+            ],
+            "readOnly": true,
+            "nullable": true
+          },
+          "handled_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "handled_by": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Person"
+              }
+            ],
+            "readOnly": true,
+            "nullable": true
+          }
+        },
+        "required": [
+          "created_by",
+          "customer",
+          "handled_by",
+          "id",
+          "suggestion",
+          "text"
+        ]
+      },
+      "InboxItemStatusEnum": {
+        "enum": [
+          "new",
+          "handled",
+          "dismissed"
+        ],
+        "type": "string",
+        "description": "* `new` - new\n* `handled` - handled\n* `dismissed` - dismissed"
+      },
+      "KindE2bEnum": {
+        "enum": [
+          "spread",
+          "rigid",
+          "mat",
+          "rock"
+        ],
+        "type": "string",
+        "description": "* `spread` - spread\n* `rigid` - rigid\n* `mat` - mat\n* `rock` - rock"
+      },
       "KindEnum": {
         "enum": [
           "pdf",
-          "image"
+          "image",
+          "xlsx"
         ],
         "type": "string",
-        "description": "* `pdf` - PDF\n* `image` - Image"
+        "description": "* `pdf` - PDF\n* `image` - Image\n* `xlsx` - Excel workbook"
+      },
+      "LevelEnum": {
+        "enum": [
+          "bad",
+          "warn",
+          "info"
+        ],
+        "type": "string",
+        "description": "* `bad` - bad\n* `warn` - warning\n* `info` - information"
       },
       "LoginRequest": {
         "type": "object",
@@ -4667,6 +7315,14 @@
           "login",
           "password"
         ]
+      },
+      "ModeEnum": {
+        "enum": [
+          "auto",
+          "manual"
+        ],
+        "type": "string",
+        "description": "* `auto` - Automatic\n* `manual` - Manual (upload Excel)"
       },
       "NextNumber": {
         "type": "object",
@@ -4735,6 +7391,11 @@
           "kind",
           "params",
           "read"
+        ]
+      },
+      "NullEnum": {
+        "enum": [
+          null
         ]
       },
       "Office": {
@@ -4903,6 +7564,37 @@
           }
         }
       },
+      "PaginatedCalculationSetRowList": {
+        "type": "object",
+        "required": [
+          "count",
+          "results"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "example": 123
+          },
+          "next": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=4"
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=2"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CalculationSetRow"
+            }
+          }
+        }
+      },
       "PaginatedCustomerList": {
         "type": "object",
         "required": [
@@ -4930,6 +7622,37 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Customer"
+            }
+          }
+        }
+      },
+      "PaginatedInboxItemList": {
+        "type": "object",
+        "required": [
+          "count",
+          "results"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "example": 123
+          },
+          "next": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=4"
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=2"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InboxItem"
             }
           }
         }
@@ -5058,6 +7781,37 @@
           }
         }
       },
+      "PaginatedTaskList": {
+        "type": "object",
+        "required": [
+          "count",
+          "results"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "example": 123
+          },
+          "next": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=4"
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=2"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Task"
+            }
+          }
+        }
+      },
       "PaginatedUserAdminList": {
         "type": "object",
         "required": [
@@ -5109,6 +7863,24 @@
           "new_password"
         ]
       },
+      "PatchedAiSettingsWriteRequest": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[a-z0-9][a-z0-9._:@/-]{1,99}$"
+          },
+          "api_key": {
+            "type": "string",
+            "writeOnly": true,
+            "minLength": 10,
+            "description": "A new key replaces the stored one. Never returned.",
+            "maxLength": 500
+          }
+        }
+      },
       "PatchedCustomerWriteRequest": {
         "type": "object",
         "properties": {
@@ -5152,6 +7924,22 @@
           },
           "notes": {
             "type": "string"
+          }
+        }
+      },
+      "PatchedInboxUpdateRequest": {
+        "type": "object",
+        "properties": {
+          "sender_name": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "sender_phone": {
+            "type": "string",
+            "maxLength": 32
+          },
+          "suggestion": {
+            "$ref": "#/components/schemas/SuggestionRequest"
           }
         }
       },
@@ -5200,6 +7988,18 @@
           "approver": {
             "type": "integer",
             "nullable": true
+          }
+        }
+      },
+      "PatchedPhotoUpdateRequest": {
+        "type": "object",
+        "properties": {
+          "alt": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "is_active": {
+            "type": "boolean"
           }
         }
       },
@@ -5286,6 +8086,10 @@
           "district": {
             "type": "string",
             "maxLength": 100
+          },
+          "land_number": {
+            "type": "string",
+            "maxLength": 50
           }
         }
       },
@@ -5359,6 +8163,151 @@
               "type": "string",
               "minLength": 1
             }
+          }
+        }
+      },
+      "PatchedSetWriteRequest": {
+        "type": "object",
+        "description": "The inputs every footing of a set shares.",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/KindE2bEnum"
+          },
+          "bearing": {
+            "type": "number",
+            "format": "double",
+            "maximum": 100,
+            "minimum": 0.01,
+            "nullable": true,
+            "description": "Bearing capacity, kg/cm2 (q0 = x 100 kPa)."
+          },
+          "es": {
+            "type": "number",
+            "format": "double",
+            "maximum": 10000000,
+            "minimum": 1,
+            "nullable": true
+          },
+          "depth": {
+            "type": "number",
+            "format": "double",
+            "maximum": 100,
+            "minimum": 0.01,
+            "nullable": true,
+            "description": "Founding depth D, m."
+          },
+          "thickness": {
+            "type": "number",
+            "format": "double",
+            "maximum": 500,
+            "minimum": 0.01,
+            "nullable": true,
+            "description": "Compressible layer H, m. Empty: the templates' 5 m."
+          },
+          "water_depth": {
+            "type": "number",
+            "format": "double",
+            "maximum": 500,
+            "minimum": 0,
+            "nullable": true,
+            "description": "Water level from the ground surface, m. Empty: no water."
+          },
+          "rock_cd": {
+            "type": "number",
+            "format": "double",
+            "maximum": 100,
+            "minimum": 0.01,
+            "nullable": true,
+            "description": "Cd; empty takes the guidance table by L/B."
+          },
+          "rock_q": {
+            "type": "number",
+            "format": "double",
+            "maximum": 1000,
+            "minimum": 0.0001
+          },
+          "rock_v": {
+            "type": "number",
+            "format": "double",
+            "maximum": 0.99,
+            "minimum": 0
+          },
+          "rock_j": {
+            "type": "number",
+            "format": "double",
+            "maximum": 10,
+            "minimum": 0.0001
+          },
+          "rock_mr": {
+            "type": "number",
+            "format": "double",
+            "maximum": 100000,
+            "minimum": 1
+          },
+          "rock_qun": {
+            "type": "number",
+            "format": "double",
+            "maximum": 10000,
+            "minimum": 0.0001
+          },
+          "reference": {
+            "type": "string",
+            "minLength": 1,
+            "description": "e.g. MG-1234.",
+            "maxLength": 20,
+            "pattern": "^[A-Za-z]{1,6}-[0-9]{1,7}$"
+          },
+          "tag": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "mode": {
+            "$ref": "#/components/schemas/ModeEnum"
+          },
+          "header_project": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "header_district": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "header_client": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "header_date": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "PatchedSettingsWriteRequest": {
+        "type": "object",
+        "properties": {
+          "values": {
+            "type": "object",
+            "additionalProperties": {},
+            "description": "key -> new value."
+          }
+        }
+      },
+      "PatchedSizeRequest": {
+        "type": "object",
+        "description": "B x L in metres; the smaller one is taken as B.",
+        "properties": {
+          "width": {
+            "type": "number",
+            "format": "double",
+            "maximum": 1000,
+            "minimum": 0.01
+          },
+          "length": {
+            "type": "number",
+            "format": "double",
+            "maximum": 1000,
+            "minimum": 0.01
           }
         }
       },
@@ -5438,6 +8387,88 @@
         "required": [
           "display_name",
           "id"
+        ]
+      },
+      "Photo": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "alt": {
+            "type": "string",
+            "readOnly": true,
+            "title": "Description"
+          },
+          "position": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "is_active": {
+            "type": "boolean",
+            "readOnly": true,
+            "title": "Shown"
+          },
+          "name": {
+            "type": "string",
+            "readOnly": true
+          },
+          "size": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "url": {
+            "type": "string",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "alt",
+          "id",
+          "is_active",
+          "name",
+          "position",
+          "size",
+          "url"
+        ]
+      },
+      "PhotoCreateRequest": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The id of a finished upload (POST /uploads/, kind image)."
+          },
+          "alt": {
+            "type": "string",
+            "default": "",
+            "maxLength": 200
+          },
+          "is_active": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "file"
+        ]
+      },
+      "PhotoOrderRequest": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "maxItems": 500
+          }
+        },
+        "required": [
+          "ids"
         ]
       },
       "Plot": {
@@ -5748,6 +8779,10 @@
             "type": "string",
             "readOnly": true
           },
+          "land_number": {
+            "type": "string",
+            "readOnly": true
+          },
           "is_archived": {
             "type": "boolean",
             "readOnly": true,
@@ -5765,6 +8800,7 @@
           "district",
           "id",
           "is_archived",
+          "land_number",
           "name",
           "office",
           "plot"
@@ -5793,11 +8829,34 @@
           "district": {
             "type": "string",
             "maxLength": 100
+          },
+          "land_number": {
+            "type": "string",
+            "maxLength": 50
           }
         },
         "required": [
           "customer",
           "name"
+        ]
+      },
+      "PublicPhoto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "alt": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "alt",
+          "id",
+          "url"
         ]
       },
       "ReadAllRequest": {
@@ -6281,6 +9340,116 @@
           "name"
         ]
       },
+      "Result": {
+        "type": "object",
+        "description": "One footing's result. Soil and rock fill different fields.",
+        "properties": {
+          "width": {
+            "type": "number",
+            "format": "double"
+          },
+          "length": {
+            "type": "number",
+            "format": "double"
+          },
+          "settlement": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "description": "mm: the template's final cell."
+          },
+          "error": {
+            "type": "string",
+            "description": "Why there is no result, e.g. inputs_missing."
+          },
+          "template": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TemplateEnum"
+              },
+              {
+                "$ref": "#/components/schemas/NullEnum"
+              }
+            ]
+          },
+          "case": {
+            "type": "string"
+          },
+          "final_cell": {
+            "type": "string"
+          },
+          "delta_h": {
+            "type": "number",
+            "format": "double",
+            "description": "B37, mm."
+          },
+          "water_factor": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "description": "Cw (Bowles)."
+          },
+          "depth_factor": {
+            "type": "number",
+            "format": "double",
+            "description": "Fox Iƒ."
+          },
+          "i1": {
+            "type": "number",
+            "format": "double"
+          },
+          "i2": {
+            "type": "number",
+            "format": "double"
+          },
+          "q0": {
+            "type": "number",
+            "format": "double",
+            "description": "kPa."
+          },
+          "thickness": {
+            "type": "number",
+            "format": "double"
+          },
+          "thickness_default": {
+            "type": "boolean"
+          },
+          "water_below": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "description": "Dw, m below founding (I38)."
+          },
+          "water_ignored": {
+            "type": "boolean",
+            "description": "Mat: the template has no water correction."
+          },
+          "em": {
+            "type": "number",
+            "format": "double",
+            "description": "Rock: Em, MPa."
+          },
+          "ratio": {
+            "type": "number",
+            "format": "double",
+            "description": "Rock: L/B."
+          },
+          "cd": {
+            "type": "number",
+            "format": "double"
+          },
+          "cd_from_table": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "error",
+          "length",
+          "settlement",
+          "width"
+        ]
+      },
       "Role": {
         "type": "object",
         "description": "A role as read. Needs `user_count` annotated on the instance.",
@@ -6398,6 +9567,232 @@
           "permissions"
         ]
       },
+      "SetCreateRequest": {
+        "type": "object",
+        "description": "The inputs every footing of a set shares.",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/KindE2bEnum"
+          },
+          "bearing": {
+            "type": "number",
+            "format": "double",
+            "maximum": 100,
+            "minimum": 0.01,
+            "nullable": true,
+            "description": "Bearing capacity, kg/cm2 (q0 = x 100 kPa)."
+          },
+          "es": {
+            "type": "number",
+            "format": "double",
+            "maximum": 10000000,
+            "minimum": 1,
+            "nullable": true
+          },
+          "depth": {
+            "type": "number",
+            "format": "double",
+            "maximum": 100,
+            "minimum": 0.01,
+            "nullable": true,
+            "description": "Founding depth D, m."
+          },
+          "thickness": {
+            "type": "number",
+            "format": "double",
+            "maximum": 500,
+            "minimum": 0.01,
+            "nullable": true,
+            "description": "Compressible layer H, m. Empty: the templates' 5 m."
+          },
+          "water_depth": {
+            "type": "number",
+            "format": "double",
+            "maximum": 500,
+            "minimum": 0,
+            "nullable": true,
+            "description": "Water level from the ground surface, m. Empty: no water."
+          },
+          "rock_cd": {
+            "type": "number",
+            "format": "double",
+            "maximum": 100,
+            "minimum": 0.01,
+            "nullable": true,
+            "description": "Cd; empty takes the guidance table by L/B."
+          },
+          "rock_q": {
+            "type": "number",
+            "format": "double",
+            "maximum": 1000,
+            "minimum": 0.0001
+          },
+          "rock_v": {
+            "type": "number",
+            "format": "double",
+            "maximum": 0.99,
+            "minimum": 0
+          },
+          "rock_j": {
+            "type": "number",
+            "format": "double",
+            "maximum": 10,
+            "minimum": 0.0001
+          },
+          "rock_mr": {
+            "type": "number",
+            "format": "double",
+            "maximum": 100000,
+            "minimum": 1
+          },
+          "rock_qun": {
+            "type": "number",
+            "format": "double",
+            "maximum": 10000,
+            "minimum": 0.0001
+          },
+          "reference": {
+            "type": "string",
+            "minLength": 1,
+            "description": "e.g. MG-1234.",
+            "maxLength": 20,
+            "pattern": "^[A-Za-z]{1,6}-[0-9]{1,7}$"
+          },
+          "tag": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "mode": {
+            "$ref": "#/components/schemas/ModeEnum"
+          },
+          "header_project": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "header_district": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "header_client": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "header_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "footings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SizeRequest"
+            },
+            "maxItems": 50
+          }
+        },
+        "required": [
+          "kind",
+          "reference"
+        ]
+      },
+      "SetFile": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "name": {
+            "type": "string",
+            "readOnly": true
+          },
+          "size": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "uploaded_by": {
+            "type": "integer",
+            "readOnly": true,
+            "nullable": true
+          },
+          "uploaded_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "size",
+          "uploaded_at",
+          "uploaded_by"
+        ]
+      },
+      "SettingSpec": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "group": {
+            "type": "string"
+          },
+          "default": {},
+          "value": {},
+          "minimum": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "maximum": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "choices",
+          "default",
+          "group",
+          "key",
+          "kind",
+          "maximum",
+          "minimum",
+          "value"
+        ]
+      },
+      "SizeRequest": {
+        "type": "object",
+        "description": "B x L in metres; the smaller one is taken as B.",
+        "properties": {
+          "width": {
+            "type": "number",
+            "format": "double",
+            "maximum": 1000,
+            "minimum": 0.01
+          },
+          "length": {
+            "type": "number",
+            "format": "double",
+            "maximum": 1000,
+            "minimum": 0.01
+          }
+        },
+        "required": [
+          "length",
+          "width"
+        ]
+      },
       "StateEnum": {
         "enum": [
           "pending",
@@ -6449,6 +9844,284 @@
           "size"
         ]
       },
+      "Suggestion": {
+        "type": "object",
+        "properties": {
+          "customer_name": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "mobile": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "city": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "district": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "plan": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "plot": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "service": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "city",
+          "customer_name",
+          "district",
+          "mobile",
+          "notes",
+          "plan",
+          "plot",
+          "service"
+        ]
+      },
+      "SuggestionRequest": {
+        "type": "object",
+        "properties": {
+          "customer_name": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "mobile": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "city": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "district": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "plan": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "plot": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "service": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "city",
+          "customer_name",
+          "district",
+          "mobile",
+          "notes",
+          "plan",
+          "plot",
+          "service"
+        ]
+      },
+      "Task": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "kind": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "assignee": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Person"
+              }
+            ],
+            "readOnly": true,
+            "nullable": true
+          },
+          "audience": {
+            "type": "string",
+            "title": "Audience permission",
+            "maxLength": 100
+          },
+          "from_label": {
+            "type": "string",
+            "readOnly": true
+          },
+          "due": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "overdue": {
+            "type": "boolean",
+            "readOnly": true
+          },
+          "link_type": {
+            "type": "string",
+            "readOnly": true
+          },
+          "link_id": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "stage": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "done_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "closed_automatically": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "assignee",
+          "from_label",
+          "id",
+          "kind",
+          "link_type",
+          "overdue",
+          "text"
+        ]
+      },
+      "TaskAssignRequest": {
+        "type": "object",
+        "properties": {
+          "assignee": {
+            "type": "integer"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "due": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          }
+        },
+        "required": [
+          "assignee",
+          "text"
+        ]
+      },
+      "Template": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "name": {
+            "type": "string",
+            "title": "الاسم",
+            "maxLength": 150
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "file_name": {
+            "type": "string",
+            "readOnly": true
+          },
+          "size": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "kind": {
+            "type": "string",
+            "readOnly": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "created_by": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Person"
+              }
+            ],
+            "readOnly": true,
+            "nullable": true
+          }
+        },
+        "required": [
+          "created_by",
+          "file_name",
+          "id",
+          "kind",
+          "name",
+          "size"
+        ]
+      },
+      "TemplateCreateRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "file": {
+            "type": "string",
+            "format": "uuid",
+            "description": "A finished upload (POST /uploads/, kind xlsx or pdf)."
+          }
+        },
+        "required": [
+          "file",
+          "name"
+        ]
+      },
+      "TemplateEnum": {
+        "enum": [
+          "spread",
+          "water",
+          "rigid",
+          "rigidwater",
+          "mat"
+        ],
+        "type": "string",
+        "description": "* `spread` - spread\n* `water` - water\n* `rigid` - rigid\n* `rigidwater` - rigidwater\n* `mat` - mat"
+      },
       "TemporaryPassword": {
         "type": "object",
         "properties": {
@@ -6458,6 +10131,100 @@
         },
         "required": [
           "temporary_password"
+        ]
+      },
+      "Today": {
+        "type": "object",
+        "properties": {
+          "alerts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Alert"
+            }
+          },
+          "my_tasks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Task"
+            }
+          },
+          "team_tasks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Task"
+            },
+            "nullable": true,
+            "description": "Null for people who are not managers."
+          },
+          "cards": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TodayCard"
+            }
+          }
+        },
+        "required": [
+          "alerts",
+          "cards",
+          "my_tasks",
+          "team_tasks"
+        ]
+      },
+      "TodayCard": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": {}
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "TrialCounts": {
+        "type": "object",
+        "properties": {
+          "counts": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            }
+          }
+        },
+        "required": [
+          "counts"
+        ]
+      },
+      "TrialDeleteRequest": {
+        "type": "object",
+        "properties": {
+          "confirm": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The word حذف.",
+            "maxLength": 20
+          }
+        },
+        "required": [
+          "confirm"
+        ]
+      },
+      "TrialDeleted": {
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            }
+          }
+        },
+        "required": [
+          "deleted"
         ]
       },
       "TypeRef": {
@@ -6773,6 +10540,47 @@
         },
         "required": [
           "roles"
+        ]
+      },
+      "Verified": {
+        "type": "object",
+        "description": "Only what the printed stamp already says (spec §4.3): no mobiles, no IDs.",
+        "properties": {
+          "number": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "project": {
+            "type": "string"
+          },
+          "customer": {
+            "type": "string"
+          },
+          "approved_on": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "download_url": {
+            "type": "string"
+          },
+          "photos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicPhoto"
+            }
+          }
+        },
+        "required": [
+          "approved_on",
+          "customer",
+          "download_url",
+          "number",
+          "photos",
+          "project",
+          "type"
         ]
       },
       "Version": {

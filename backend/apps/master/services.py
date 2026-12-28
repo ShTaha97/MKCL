@@ -82,6 +82,7 @@ _FIELDS: dict[type[models.Model], tuple[str, ...]] = {
         "office",
         "plot",
         "district",
+        "land_number",
         "legacy_barcode_id",
         "legacy_lab_id",
     ),

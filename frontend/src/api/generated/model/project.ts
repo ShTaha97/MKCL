@@ -18,6 +18,7 @@ export interface Project {
   readonly office: OfficeRef | null;
   readonly plot: PlotRef | null;
   readonly district: string;
+  readonly land_number: string;
   readonly is_archived: boolean;
   readonly created_at: string;
 }

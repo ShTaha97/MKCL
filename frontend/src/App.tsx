@@ -11,9 +11,11 @@ import { UsersPage } from '@/features/admin/UsersPage';
 import { ChooseSectionPage } from '@/features/auth/ChooseSectionPage';
 import { LoginPage } from '@/features/auth/LoginPage';
 import { barcodeRoutes } from '@/features/barcode/routes';
+import { labRoutes } from '@/features/lab/routes';
 import { masterRoutes } from '@/features/master/routes';
 import { PasswordPage } from '@/features/auth/PasswordPage';
 import { NotificationsPage } from '@/features/notifications/NotificationsPage';
+import { verifyRoutes } from '@/features/verify/routes';
 import { HomePage } from '@/pages/HomePage';
 
 // The design showcase exists only in development; the production build drops the import.
@@ -37,6 +39,8 @@ const routes: RouteObject[] = [
       { path: '/password', element: <PasswordPage /> },
       { path: '/notifications', element: <NotificationsPage /> },
       ...barcodeRoutes,
+      ...verifyRoutes,
+      ...labRoutes,
       ...masterRoutes,
       {
         path: '/admin/users',

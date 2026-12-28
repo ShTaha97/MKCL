@@ -21,4 +21,6 @@ export interface PatchedProjectWriteRequest {
   plot?: number | null;
   /** @maxLength 100 */
   district?: string;
+  /** @maxLength 50 */
+  land_number?: string;
 }

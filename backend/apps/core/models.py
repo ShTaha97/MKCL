@@ -62,6 +62,8 @@ class Counter(models.Model):
 class FileKind(models.TextChoices):
     PDF = "pdf", "PDF"
     IMAGE = "image", "Image"
+    # Excel workbooks: calculation and custom templates (P5-T05).
+    SHEET = "xlsx", "Excel workbook"
 
 
 class StoredFile(models.Model):

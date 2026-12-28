@@ -83,6 +83,28 @@ export const ERROR_CODES = [
   'file_not_usable',
   'reason_required',
   'invalid_code',
+  // Public verification (P4).
+  'verify_not_found',
+  'verify_throttled',
+  'order_mismatch',
+  // Lab common machinery and the Claude service (P5).
+  'ai_not_configured',
+  'ai_rate_limited',
+  'ai_key_invalid',
+  'ai_model_unknown',
+  'ai_timeout',
+  'ai_unavailable',
+  'ai_no_answer',
+  'ai_bad_file',
+  'task_not_yours',
+  'already_closed',
+  'inbox_not_open',
+  'not_lab_member',
+  'not_dismissed',
+  'unknown_setting',
+  'out_of_range',
+  'confirm_word',
+  'invalid_client_uuid',
 ] as const;
 
 type ErrorCode = (typeof ERROR_CODES)[number];

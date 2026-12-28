@@ -88,6 +88,7 @@ export function project(overrides: Record<string, unknown> = {}) {
     office: { id: OFFICE.id, name: OFFICE.name },
     plot: { id: 3, city: 'المدينة المنورة', key: '1234#56' },
     district: 'العزيزية',
+    land_number: '',
     is_archived: false,
     created_at: '2026-12-21T09:00:00+03:00',
     ...overrides,

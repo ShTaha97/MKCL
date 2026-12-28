@@ -43,6 +43,11 @@ CATALOGUE: tuple[PermissionSpec, ...] = (
     ),
     P("admin.audit.view", "View the audit log", "عرض سجل التدقيق"),
     P("admin.settings.manage", "Manage system settings", "إدارة إعدادات النظام"),
+    P(
+        "admin.trial.delete",
+        "Delete all trial records",
+        "حذف جميع السجلات التجريبية",
+    ),
     # --- Master data, shared by both sections (D-090) ---------------------------
     P("master.customer.create", "Add customers", "إضافة العملاء"),
     P(
@@ -108,6 +113,11 @@ CATALOGUE: tuple[PermissionSpec, ...] = (
         "إعادة ختم التقارير المعتمدة",
     ),
     P("barcode.type.manage", "Manage report types", "إدارة أنواع التقارير"),
+    P(
+        "barcode.verify_photos.manage",
+        "Manage the photos of the public verification page",
+        "إدارة صور صفحة التحقق العامة",
+    ),
     # --- Internal lab (spec §3.3, §5-§10) ---------------------------------------
     P("lab.access", "Use the internal lab", "الدخول إلى المختبر الداخلي"),
     P("lab.tasks.assign", "Assign tasks to others", "توجيه المهام"),
@@ -117,6 +127,16 @@ CATALOGUE: tuple[PermissionSpec, ...] = (
         "عرض تنبيهات ومهام جميع الأقسام",
     ),
     P("lab.money.view", "See prices and payments", "عرض الأسعار والمدفوعات"),
+    P(
+        "lab.inbox.manage",
+        "Intake inbox: pasted WhatsApp requests",
+        "صندوق الطلبات: رسائل الواتساب الملصقة",
+    ),
+    P(
+        "lab.settings.manage",
+        "Lab settings: stamp, templates and receipts",
+        "إعدادات المختبر: الختم والقوالب والاستلامات",
+    ),
     P(
         "lab.final_approve",
         "Give final approval to lab reports",

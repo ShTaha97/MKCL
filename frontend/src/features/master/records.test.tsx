@@ -213,6 +213,7 @@ describe('projects', () => {
     expect(api.called('POST /api/v1/master/projects/')[0]?.body).toEqual({
       name: 'مستودع',
       district: '',
+      land_number: '',
       customer: 7,
       plot: 3,
     });
@@ -254,6 +255,35 @@ describe('projects', () => {
     expect(await screen.findByText('تم الحفظ.')).toBeInTheDocument();
     expect(api.called('PATCH /api/v1/master/projects/11/')[0]?.body).toEqual({
       district: 'العزيزية الشمالي',
+    });
+  });
+
+  it('keeps the old land number: shown in the list and page, and editable (D-132)', async () => {
+    api.on('GET /api/v1/master/projects/', () =>
+      json(200, {
+        count: 1,
+        next: null,
+        previous: null,
+        results: [project({ land_number: '512' })],
+      }),
+    );
+    api.on('GET /api/v1/master/projects/11/', () => json(200, project({ land_number: '512' })));
+    api.on('PATCH /api/v1/master/projects/11/', () => json(200, project({ land_number: '514' })));
+    goto('/master/projects');
+    renderApp(<App />);
+    expect(await within(await screen.findByRole('table')).findByText('512')).toBeInTheDocument();
+    const u = userEvent.setup();
+    await u.click(screen.getByRole('link', { name: 'فيلا سكنية تجريبية' }));
+    expect(await screen.findByText('رقم الأرض')).toBeInTheDocument();
+    await u.click(screen.getByRole('button', { name: 'تعديل' }));
+    const dialog = await screen.findByRole('dialog');
+    const land = within(dialog).getByLabelText(/رقم الأرض/);
+    await u.clear(land);
+    await u.type(land, '514');
+    await u.click(within(dialog).getByRole('button', { name: 'حفظ التغييرات' }));
+    expect(await screen.findByText('تم الحفظ.')).toBeInTheDocument();
+    expect(api.called('PATCH /api/v1/master/projects/11/')[0]?.body).toEqual({
+      land_number: '514',
     });
   });
 

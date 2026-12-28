@@ -140,6 +140,31 @@ It prints nothing when there is nothing to do. Two runs never overlap. If the ho
 
 You can run it by hand now and then (Execute python script: `manage.py run_jobs`). Ask the host to enable cron before those features are needed.
 
+## 12. Move the old system's data in (once, at switch-over)
+
+The importer reads a **copy** of the old data folder (the one with `users.json`, `audit.log` and `bc/`). It never changes that folder. Customer data stays on the server: never download it to a PC or put it in Git.
+
+1. Copy the old folder, for example to `/home/USER/old-data` (File Manager → Copy). Keep `bc/files/`, `bc/bin/` and `import/files/`: they hold the PDFs.
+2. With Terminal (recommended; the first run of about 7,000 reports takes a while):
+
+   ```sh
+   cd /home/USER/mkcl
+   python manage.py import_legacy /home/USER/old-data --dry-run --report /home/USER/import-dry.md
+   python manage.py import_legacy /home/USER/old-data --report /home/USER/import.md
+   python manage.py check_legacy_import /home/USER/old-data --report /home/USER/import-check.json
+   ```
+
+   Read the dry-run report first: counts per kind and warnings by code, with old ids only. The check must end with "The import matches the old data." (exit code 0).
+3. **Without Terminal:** add a temporary cron line that runs every 5 minutes and stops itself after 4 minutes; each run continues where the last stopped:
+
+   ```sh
+   cd /home/USER/mkcl && /home/USER/virtualenv/mkcl/3.11/bin/python manage.py import_legacy /home/USER/old-data --max-seconds 240 --report /home/USER/import.md >> /home/USER/import.log 2>&1
+   ```
+
+   When `import.md` says "Complete: yes", remove the line and run the check the same way once.
+4. Running it again is safe: it updates what it imported, skips what has not changed, and never overwrites anything that was worked on in the new system.
+5. **The verification address.** Printed codes open `https://<old domain>/mkcl-lab/v.php?n=…`. The new app answers that address itself, so once the app serves that domain, rename the old `public_html/mkcl-lab` folder (Apache would otherwise keep serving the old PHP page). Open one printed code to confirm. The enquiry line under the page comes from `MKCL_VERIFY_CONTACT` in `.env.cpanel` (empty: no line).
+
 ## Updating to a new version
 
 1. Upload the changed `backend/` files (never overwrite `.env.cpanel`), and `frontend_dist/` if the pages changed. Delete the old `frontend_dist/assets` first.

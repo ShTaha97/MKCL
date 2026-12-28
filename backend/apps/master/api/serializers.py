@@ -160,10 +160,18 @@ class ProjectSerializer(serializers.ModelSerializer[Project]):
             "office",
             "plot",
             "district",
+            "land_number",
             "is_archived",
             "created_at",
         ]
-        read_only_fields = ["id", "name", "district", "is_archived", "created_at"]
+        read_only_fields = [
+            "id",
+            "name",
+            "district",
+            "land_number",
+            "is_archived",
+            "created_at",
+        ]
 
 
 # Records as they are written ----------------------------------------------------
@@ -244,6 +252,7 @@ class ProjectWriteSerializer(serializers.Serializer[Any]):
         queryset=Plot.objects.all(), required=False, allow_null=True
     )
     district = _text(100)
+    land_number = _text(50)
 
 
 # Query parameters ---------------------------------------------------------------

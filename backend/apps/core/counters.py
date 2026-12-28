@@ -18,6 +18,9 @@ COUNTER_STARTS: dict[str, int] = {
     "MGDL": 1200,
     "CN": 300,
     "SMP": 312,
+    # Trial records (D-126): out-of-sequence numbers, see `apps.core.trial`.
+    "TEST": 1,
+    "RC9": 9001,
 }
 
 _MAX_CODED_NUMBER = 999_999

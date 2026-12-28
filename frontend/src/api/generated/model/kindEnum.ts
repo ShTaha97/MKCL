@@ -8,6 +8,7 @@
 /**
  * * `pdf` - PDF
  * * `image` - Image
+ * * `xlsx` - Excel workbook
  */
 export type KindEnum = typeof KindEnum[keyof typeof KindEnum];
 
@@ -15,4 +16,5 @@ export type KindEnum = typeof KindEnum[keyof typeof KindEnum];
 export const KindEnum = {
   pdf: 'pdf',
   image: 'image',
+  xlsx: 'xlsx',
 } as const;

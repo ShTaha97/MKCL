@@ -330,6 +330,9 @@ class Project(Record):
         verbose_name=_("plot"),
     )
     district = models.CharField(_("district"), max_length=100, blank=True)
+    # The old barcode projects' "land" number (D-132): plain text, no plan, so
+    # it cannot make a Plot (D-086).
+    land_number = models.CharField(_("land number"), max_length=50, blank=True)
     legacy_barcode_id = models.PositiveIntegerField(
         _("old barcode id"), null=True, blank=True, unique=True
     )

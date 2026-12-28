@@ -367,6 +367,14 @@ def test_projects_for_everyone_in_a_section(clerk: User, nora: Customer) -> None
     )
     assert edited.json()["district"] == "قباء"
 
+    # D-132: the old "land" number is plain text, found by the search box.
+    landed = client.patch(
+        f"{BASE}projects/{body['id']}/", {"land_number": "512"}, format="json"
+    )
+    assert landed.json()["land_number"] == "512"
+    found = results(client.get(f"{BASE}projects/", {"q": "٥١٢"}))
+    assert [r["id"] for r in found] == [body["id"]]
+
     rows = results(client.get(f"{BASE}projects/", {"customer": str(nora.pk)}))
     assert {r["id"] for r in rows} == set(Project.objects.values_list("pk", flat=True))
     by_code = results(client.get(f"{BASE}projects/", {"q": nora.code}))

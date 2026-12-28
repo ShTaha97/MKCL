@@ -15,7 +15,11 @@ export default defineConfig({
     strictPort: true,
     // Keep the Host header: Django's CSRF check compares it with the browser's Origin.
     // (The string shorthand would rewrite it, and every POST would be rejected.)
-    proxy: { '/api': { target: 'http://127.0.0.1:8000', changeOrigin: false } },
+    proxy: {
+      '/api': { target: 'http://127.0.0.1:8000', changeOrigin: false },
+      // The public verification page lives at the address printed in QR codes (D-121).
+      '/mkcl-lab': { target: 'http://127.0.0.1:8000', changeOrigin: false },
+    },
   },
   test: {
     environment: 'jsdom',

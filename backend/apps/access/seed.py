@@ -120,7 +120,7 @@ SEEDED_ROLES: tuple[RoleSpec, ...] = (
         "Lab manager",
         "مدير المختبر",
         (LAB_ALL - {"lab.final_approve"})
-        | codes("master.plot.edit", "master.plot.approve"),
+        | codes("master.plot.edit", "master.plot.approve", "master.customer.create"),
     ),
     RoleSpec(
         "lab_executive",
@@ -133,6 +133,7 @@ SEEDED_ROLES: tuple[RoleSpec, ...] = (
             "lab.tasks.assign",
             "lab.money.view",
             "lab.soil.view",
+            "lab.settings.manage",
             "master.plot.approve",
         ),
     ),
@@ -145,6 +146,8 @@ SEEDED_ROLES: tuple[RoleSpec, ...] = (
             "lab.soil.view",
             "lab.soil.register",
             "lab.money.view",
+            "lab.inbox.manage",
+            "master.customer.create",
             "master.plot.edit",
         ),
     ),

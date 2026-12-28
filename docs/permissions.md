@@ -14,6 +14,7 @@ Superusers (admins) hold every permission. The seeded roles are defaults: nobody
 | `admin.roles.manage` | Manage roles and their permissions | إدارة الأدوار وصلاحياتها |
 | `admin.audit.view` | View the audit log | عرض سجل التدقيق |
 | `admin.settings.manage` | Manage system settings | إدارة إعدادات النظام |
+| `admin.trial.delete` | Delete all trial records | حذف جميع السجلات التجريبية |
 
 ### Master data / البيانات الأساسية
 
@@ -43,6 +44,7 @@ Superusers (admins) hold every permission. The seeded roles are defaults: nobody
 | `barcode.report.final_approve` | Give final approval (and receive its alerts) | الاعتماد النهائي (واستلام تنبيهاته) |
 | `barcode.report.restamp` | Re-stamp approved reports | إعادة ختم التقارير المعتمدة |
 | `barcode.type.manage` | Manage report types | إدارة أنواع التقارير |
+| `barcode.verify_photos.manage` | Manage the photos of the public verification page | إدارة صور صفحة التحقق العامة |
 
 ### Internal lab / المختبر الداخلي
 
@@ -52,6 +54,8 @@ Superusers (admins) hold every permission. The seeded roles are defaults: nobody
 | `lab.tasks.assign` | Assign tasks to others | توجيه المهام |
 | `lab.alerts.view_all` | See every department's alerts and tasks | عرض تنبيهات ومهام جميع الأقسام |
 | `lab.money.view` | See prices and payments | عرض الأسعار والمدفوعات |
+| `lab.inbox.manage` | Intake inbox: pasted WhatsApp requests | صندوق الطلبات: رسائل الواتساب الملصقة |
+| `lab.settings.manage` | Lab settings: stamp, templates and receipts | إعدادات المختبر: الختم والقوالب والاستلامات |
 | `lab.final_approve` | Give final approval to lab reports | الاعتماد النهائي لتقارير المختبر |
 | `lab.soil.view` | See soil projects | عرض مشاريع التربة |
 | `lab.soil.register` | Register soil projects (MG numbers) | تسجيل مشاريع التربة (أرقام MG) |
@@ -81,7 +85,7 @@ Superusers (admins) hold every permission. The seeded roles are defaults: nobody
 
 | Role | الدور | Old-system mapping | Permissions |
 | --- | --- | --- | --- |
-| Administrator | مدير النظام | - | `admin.audit.view`, `admin.roles.manage`, `admin.settings.manage`, `admin.users.manage` |
+| Administrator | مدير النظام | - | `admin.audit.view`, `admin.roles.manage`, `admin.settings.manage`, `admin.trial.delete`, `admin.users.manage` |
 | Barcode: approver | الباركود: المعتمد | bcr:0 | `barcode.access`, `barcode.report.create`, `barcode.report.manage`, `barcode.report.view_all`, `master.customer.create`, `master.customer.view_ids` |
 | Barcode: department manager | الباركود: مدير قسم | bcr:2 | `barcode.access`, `barcode.report.create`, `barcode.report.manage`, `barcode.report.view_all`, `master.customer.create`, `master.customer.view_ids` |
 | Barcode: accountant | الباركود: محاسب | bcr:3 | `barcode.access`, `barcode.report.create`, `barcode.report.view_all`, `master.customer.create`, `master.customer.view_ids` |
@@ -90,9 +94,9 @@ Superusers (admins) hold every permission. The seeded roles are defaults: nobody
 | Barcode: full rights | الباركود: صلاحيات كاملة | bcfull | `barcode.report.delete`, `barcode.report.edit_people`, `barcode.report.replace_file`, `barcode.report.view_versions`, `barcode.type.manage`, `master.customer.edit`, `master.office.manage`, `master.project.delete` |
 | Barcode: final approver | الباركود: الاعتماد النهائي | final | `barcode.access`, `barcode.report.delete`, `barcode.report.edit_people`, `barcode.report.final_approve`, `barcode.report.replace_file`, `barcode.report.restamp`, `barcode.report.view_all`, `barcode.report.view_versions`, `barcode.type.manage`, `master.customer.edit`, `master.office.manage`, `master.project.delete` |
 | Lab access | الدخول إلى المختبر | lab | `lab.access` |
-| Lab manager | مدير المختبر | - | `lab.access`, `lab.alerts.view_all`, `lab.calibration.manage`, `lab.compaction.manage`, `lab.concrete.code`, `lab.concrete.crush`, `lab.concrete.manage`, `lab.concrete.pour`, `lab.concrete.receive`, `lab.concrete.store`, `lab.field.manage`, `lab.finance.manage`, `lab.geo_tools.use`, `lab.money.view`, `lab.receipts.manage`, `lab.receipts.perform`, `lab.receipts.view`, `lab.samples.manage`, `lab.soil.calculate`, `lab.soil.describe`, `lab.soil.dispatch`, `lab.soil.drill`, `lab.soil.register`, `lab.soil.review`, `lab.soil.view`, `lab.soil.write`, `lab.tasks.assign`, `master.plot.approve`, `master.plot.edit` |
-| Lab: executive (final approval) | المختبر: الاعتماد النهائي | - | `lab.access`, `lab.alerts.view_all`, `lab.final_approve`, `lab.money.view`, `lab.soil.view`, `lab.tasks.assign`, `master.plot.approve` |
-| Soil: project registration | التربة: تسجيل المشاريع | - | `lab.access`, `lab.money.view`, `lab.soil.register`, `lab.soil.view`, `master.plot.edit` |
+| Lab manager | مدير المختبر | - | `lab.access`, `lab.alerts.view_all`, `lab.calibration.manage`, `lab.compaction.manage`, `lab.concrete.code`, `lab.concrete.crush`, `lab.concrete.manage`, `lab.concrete.pour`, `lab.concrete.receive`, `lab.concrete.store`, `lab.field.manage`, `lab.finance.manage`, `lab.geo_tools.use`, `lab.inbox.manage`, `lab.money.view`, `lab.receipts.manage`, `lab.receipts.perform`, `lab.receipts.view`, `lab.samples.manage`, `lab.settings.manage`, `lab.soil.calculate`, `lab.soil.describe`, `lab.soil.dispatch`, `lab.soil.drill`, `lab.soil.register`, `lab.soil.review`, `lab.soil.view`, `lab.soil.write`, `lab.tasks.assign`, `master.customer.create`, `master.plot.approve`, `master.plot.edit` |
+| Lab: executive (final approval) | المختبر: الاعتماد النهائي | - | `lab.access`, `lab.alerts.view_all`, `lab.final_approve`, `lab.money.view`, `lab.settings.manage`, `lab.soil.view`, `lab.tasks.assign`, `master.plot.approve` |
+| Soil: project registration | التربة: تسجيل المشاريع | - | `lab.access`, `lab.inbox.manage`, `lab.money.view`, `lab.soil.register`, `lab.soil.view`, `master.customer.create`, `master.plot.edit` |
 | Soil: scheduling | التربة: الجدولة والتوزيع | - | `lab.access`, `lab.money.view`, `lab.soil.dispatch`, `lab.soil.view` |
 | Soil: description | التربة: التوصيف والتوصيات | - | `lab.access`, `lab.soil.describe`, `lab.soil.view` |
 | Soil: review | التربة: المراجعة والحسابات | - | `lab.access`, `lab.money.view`, `lab.soil.calculate`, `lab.soil.describe`, `lab.soil.review`, `lab.soil.view`, `master.plot.approve` |

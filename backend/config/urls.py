@@ -1,5 +1,7 @@
 from django.conf import settings
-from django.urls import URLPattern, URLResolver, include, path
+from django.urls import URLPattern, URLResolver, include, path, re_path
+
+from apps.verify.pages import legacy_page
 
 urlpatterns: list[URLPattern | URLResolver] = [
     path("api/v1/", include("apps.core.urls")),
@@ -11,6 +13,12 @@ urlpatterns: list[URLPattern | URLResolver] = [
     path("api/v1/notifications/", include("apps.notifications.api.urls")),
     path("api/v1/master/", include("apps.master.api.urls")),
     path("api/v1/barcode/", include("apps.barcode.api.urls")),
+    path("api/v1/verify/", include("apps.verify.api.urls")),
+    path("api/v1/settlement/", include("apps.settlement.api.urls")),
+    path("api/v1/ai/", include("apps.ai.api.urls")),
+    path("api/v1/lab/", include("apps.lab.api.urls")),
+    # The address printed in every QR code (D-013, D-121), on every profile.
+    re_path(r"^mkcl-lab/v\.php$", legacy_page, name="verify-legacy"),
 ]
 
 if settings.MKCL_SERVE_SPA:

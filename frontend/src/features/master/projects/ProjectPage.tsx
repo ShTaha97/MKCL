@@ -86,6 +86,7 @@ function ProjectSheet({ project }: { project: Project }) {
               ),
             },
             { label: label('district'), value: project.district },
+            { label: label('landNumber'), value: project.land_number, ltr: true },
             {
               label: t('master.createdAt'),
               value: formatDateTime(new Date(project.created_at)),

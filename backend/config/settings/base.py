@@ -37,6 +37,11 @@ INSTALLED_APPS = [
     "apps.notifications",
     "apps.master",
     "apps.barcode",
+    "apps.verify",
+    "apps.legacy",
+    "apps.settlement",
+    "apps.ai",
+    "apps.lab",
 ]
 
 MIDDLEWARE = [
@@ -168,6 +173,11 @@ MKCL_VERIFY_URL = env.str(
     "MKCL_VERIFY_URL",
     default="https://lab.majazalkhalig.com.sa/mkcl-lab/v.php?n=",
 )
+
+# Public verification (D-013): wrong codes one address may try per clock hour
+# before it gets 429, and the enquiry line under the page (empty: none).
+MKCL_VERIFY_MAX_MISSES = 120
+MKCL_VERIFY_CONTACT = env.str("MKCL_VERIFY_CONTACT", default="")
 
 # In-app notifications kept per user (D-064).
 MKCL_NOTIFICATIONS_KEEP = 100

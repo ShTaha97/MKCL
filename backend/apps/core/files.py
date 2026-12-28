@@ -23,6 +23,7 @@ from apps.core.models import FileKind, StoredFile
 NAME_MAX_LENGTH = 255
 # How far into a file its type marker may sit (spec §5.2 for PDFs).
 HEAD_BYTES = 1024
+XLSX_CONTENT_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 
 def clean_name(name: str) -> str:
@@ -55,6 +56,9 @@ def detect_content_type(head: bytes, kind: str) -> str | None:
             return "image/jpeg"
         if head[:4] == b"RIFF" and head[8:12] == b"WEBP":
             return "image/webp"
+    if kind == FileKind.SHEET:
+        # An .xlsx file is a ZIP package.
+        return XLSX_CONTENT_TYPE if head.startswith(b"PK\x03\x04") else None
     return None
 
 

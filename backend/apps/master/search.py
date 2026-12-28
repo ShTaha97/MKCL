@@ -40,6 +40,8 @@ def plots(found: QuerySet[Plot], query: str) -> QuerySet[Plot]:
 
 def projects(found: QuerySet[Project], query: str) -> QuerySet[Project]:
     match = Q(customer__code__icontains=query)
+    if land := to_latin_digits(query).strip():
+        match |= Q(land_number__icontains=land)
     if key := search_key(query):
         match |= Q(name_key__contains=key) | Q(customer__name_key__contains=key)
     return found.filter(match)

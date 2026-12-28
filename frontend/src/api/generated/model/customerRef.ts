@@ -6,7 +6,7 @@
  */
 
 export interface CustomerRef {
-  readonly id: number;
-  readonly code: string;
-  readonly name: string;
+  id: number;
+  code: string;
+  name: string;
 }

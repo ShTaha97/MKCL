@@ -2,18 +2,23 @@ import { AppShell, Burger, Drawer, Title, Tooltip, VisuallyHidden } from '@manti
 import { useDisclosure, useMediaQuery } from '@mantine/hooks';
 import {
   IconAddressBook,
+  IconAdjustments,
   IconArrowsExchange,
   IconBriefcase,
   IconBuilding,
   IconCategory,
+  IconChecklist,
   IconFilePlus,
   IconFileText,
   IconHistory,
+  IconFlask,
   IconHome,
+  IconInbox,
   IconKey,
   IconLogout,
   IconMap2,
   IconShieldLock,
+  IconSparkles,
   IconUsers,
   type Icon,
 } from '@tabler/icons-react';
@@ -26,7 +31,9 @@ import type { CurrentUser } from '@/api/generated/model';
 import { allowedSections, currentSection } from '@/features/auth/section';
 import { useCurrentUser } from '@/features/auth/session';
 import { useSignOut } from '@/features/auth/useSignOut';
+import { ADMIN_LAB_ROUTES, LAB_ROUTES } from '@/features/lab/shared';
 import { NotificationsLink } from '@/features/notifications/NotificationsLink';
+import { VERIFY_NAV_ITEM } from '@/features/verify/routes';
 import { errorMessage } from '@/i18n/errors';
 import { ColorSchemeToggle } from '@/shared/ColorSchemeToggle';
 import { LanguageToggle } from '@/shared/LanguageToggle';
@@ -66,6 +73,20 @@ const BARCODE_ITEMS = [
     icon: IconCategory,
     permission: 'barcode.type.manage',
   },
+  VERIFY_NAV_ITEM,
+] as const;
+
+// The lab section's common screens (spec §5.3 "لوحتي" and settings), each by its
+// permission. Screens of later phases are added with them: no links to missing screens.
+const LAB_ITEMS = [
+  { to: LAB_ROUTES.tasks, label: 'nav.tasks', icon: IconChecklist, permission: 'lab.access' },
+  { to: LAB_ROUTES.inbox, label: 'nav.inbox', icon: IconInbox, permission: 'lab.inbox.manage' },
+  {
+    to: LAB_ROUTES.settings,
+    label: 'nav.labSettings',
+    icon: IconAdjustments,
+    permission: 'lab.settings.manage',
+  },
 ] as const;
 
 const ADMIN_ITEMS = [
@@ -77,6 +98,18 @@ const ADMIN_ITEMS = [
     permission: 'admin.roles.manage',
   },
   { to: '/admin/audit', label: 'nav.audit', icon: IconHistory, permission: 'admin.audit.view' },
+  {
+    to: ADMIN_LAB_ROUTES.ai,
+    label: 'nav.ai',
+    icon: IconSparkles,
+    permission: 'admin.settings.manage',
+  },
+  {
+    to: ADMIN_LAB_ROUTES.trial,
+    label: 'nav.trial',
+    icon: IconFlask,
+    permission: 'admin.trial.delete',
+  },
 ] as const;
 
 /** Names an icon-only item on hover, focus and touch. */
@@ -193,6 +226,10 @@ function Rail({ compact = false, onNavigate }: RailProps) {
     section === 'barcode'
       ? BARCODE_ITEMS.filter((item) => user?.permissions.includes(item.permission))
       : [];
+  const labItems =
+    section === 'lab'
+      ? LAB_ITEMS.filter((item) => user?.permissions.includes(item.permission))
+      : [];
   const shared = { compact, onNavigate };
 
   return (
@@ -210,6 +247,19 @@ function Rail({ compact = false, onNavigate }: RailProps) {
         {barcodeItems.length > 0 && (
           <div className={classes.group} role="group" aria-label={t('nav.barcodeGroup')}>
             {barcodeItems.map((item) => (
+              <RailLink
+                key={item.to}
+                to={item.to}
+                label={t(item.label)}
+                icon={item.icon}
+                {...shared}
+              />
+            ))}
+          </div>
+        )}
+        {labItems.length > 0 && (
+          <div className={classes.group} role="group" aria-label={t('nav.labGroup')}>
+            {labItems.map((item) => (
               <RailLink
                 key={item.to}
                 to={item.to}

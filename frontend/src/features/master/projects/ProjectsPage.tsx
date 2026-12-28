@@ -40,6 +40,16 @@ export function ProjectsPage() {
         ),
     },
     { key: 'district', label: label('district'), render: (row) => row.district },
+    {
+      key: 'land_number',
+      label: label('landNumber'),
+      render: (row) =>
+        row.land_number && (
+          <bdi dir="ltr" className="num">
+            {row.land_number}
+          </bdi>
+        ),
+    },
   ];
 
   return (

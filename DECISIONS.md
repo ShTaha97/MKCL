@@ -931,3 +931,82 @@ Do not reopen an answered decision unless the owner asks.
   3. The dashboard shows my tasks plus cards for statuses 1, 3, 4, 7 and 5, each linking to the filtered list.
   4. In add report, the suggested number applies until the user types; a customer's only project is auto-picked.
   5. Delete is hidden for the current version and for the QR-served version.
+
+## D-123: Typed, role-based tasks
+- **Date:** 2026-12-28
+- **Options:** Typed tasks, role-based / Keep text-based tasks
+- **Answer:** **Typed tasks.** Each task links to its record or stage and closes itself when that work is done. "Awaiting final approval" tasks go to holders of the lab final-approval permission, not a named person. The Arabic task wording is kept.
+
+## D-124: AI default model stays claude-sonnet-5-5
+- **Date:** 2026-12-28
+- **Options:** Claude Sonnet 5.6 / Keep claude-sonnet-5-5
+- **Answer:** **Keep `claude-sonnet-5-5` as the default.** The admin can change the model in settings. Without a key, AI actions are hidden and everything else works.
+
+## D-125: Offline drafts with auto-resend on field screens
+- **Date:** 2026-12-28
+- **Options:** Drafts + auto-resend / Full offline app / Online only
+- **Answer:** **Drafts and the 4 mandatory photos are saved on the device as typed.** A queue resends them idempotently when the connection returns, and a saved/sending/offline indicator shows the state. The app still needs a connection to open (no service worker for now; noted in PROGRESS.md).
+
+## D-126: Trial flag and "delete trial records"; no reset box
+- **Date:** 2026-12-28
+- **Answer:** **Keep a per-record trial flag, with its own numbers (`TEST-…`, `RC-9…`), and admin "delete all trial records" (type «حذف»).** The «تصفير» reset-all box is **dropped**; database backups cover that need.
+
+## D-127: Soil stages are assigned by permission
+- **Date:** 2026-12-28
+- **Answer:** **One permission per stage** (e.g. register, schedule, review log, assign writer, review report, final approval). Seeded lab roles hold them (D-047). Tasks go to the holders; no named people in code.
+
+## D-128: Settlement = input form + exact server calc + filled original workbook
+- **Date:** 2026-12-28
+- **Answer:**
+  - **Inputs:** a form per footing size.
+  - **Calculation:** the server reproduces the SETTLEMENT sheet formulas exactly (Steinbrenner, Fox via FORECAST, water/rigid/mat cases, Wyllie rock), with golden tests at 18.70 mm and 1.39 mm.
+  - **Download:** the original workbook filled with the inputs and results.
+  - **Kept:** manual upload of finished workbooks.
+  - **Left out (in PROGRESS.md):** the in-browser spreadsheet engine and custom templates.
+
+## D-129: Plot location + UTM only; boundary flow later
+- **Date:** 2026-12-28
+- **Answer:** **Kept:** location from a link or coordinates (KSA bounds, approximate marker), UTM 37N, deed reading, and plot link and approval. **Recorded in PROGRESS.md for later:** the deed rectangle, KML/KMZ and sketch boundary flow, which was off by default in the old system.
+
+## D-130: Dispatch board uses lanes with move buttons
+- **Date:** 2026-12-28
+- **Answer:** **One column per rig**, with move/swap/delete-with-reason buttons, a waiting list, appointments, rig disable, a change log, and the approval gate (no approval while a plot is unapproved). Touch-friendly; no drag-and-drop.
+
+## D-131: Phase 4 approved (verifier, photos, generator, importer, check)
+- **Date:** 2026-12-28
+- **Answer:** **Approved and committed.** Defaults accepted:
+  1. Old `admin` accounts and role `abdullah` become superusers.
+  2. `barcode.verify_photos.manage` goes to no seeded role.
+  3. An existing account with the same username or e-mail is linked, not changed.
+  4. A duplicate ID number stays on the first customer only.
+  5. Projects with a deleted customer share one archived «عميل غير معروف (من النظام القديم)».
+  6. Old notifications are not imported.
+  7. The verify page shows the company name as text, with `MKCL_VERIFY_CONTACT` as an optional phone line.
+  
+  The old page is rendered by Django at `/mkcl-lab/v.php`, with a strict CSP and no JS. At switch-over, the old `public_html/mkcl-lab` folder must be renamed (see `docs/deploy-cpanel.md` §12).
+
+## D-132: Project keeps the old land number
+- **Date:** 2026-12-28
+- **Question:** Keep old barcode projects' `land` number?
+- **Answer:** **Yes.** Project gets a plain, editable, searchable `land_number` text field, filled by the importer.
+
+## D-133: Settlement calculations (P7-T02) approved
+- **Date:** 2026-12-28
+- **Answer:** **Approved; committed together with P4 and P5** (it needs P5's `FileKind.SHEET` and `core/0006`). Choices:
+  1. **Rock:** results are computed, but the Excel file stays a manual upload, as in the old system. The rock template is not extracted.
+  2. **Rock Cd:** pre-filled with 1.12; if cleared, it is read from the guidance table by L/B, interpolating between rows.
+  3. **Defaults accepted:** no new permission codes (`lab.soil.view` to read and download, `lab.soil.calculate` to compute and change). A mat ignores the water level and is flagged `water_ignored`. Deleting a set or footing is permanent and audited, and removing a file leaves its stored bytes. Poisson's ratio is fixed at 0.3 and corners at 4. H1 defaults to today in Riyadh, and B1 to "Residential Building".
+  
+  The calculation follows the sheet cells, not the equation picture in the template. The workbook is generated per request, not stored. Dev-only deps `formulas` and `numpy<2.5` were added: numpy 2.5's stubs break mypy at Python 3.11.
+
+## D-134: Phase 5 approved (lab common machinery)
+- **Date:** 2026-12-28
+- **Answer:** **Approved; committed together with P4 and P7-T02.** Defaults accepted:
+  1. An alert turns red after 24 h, worked out when it is read; there is no periodic job.
+  2. There is no automatic fallback AI model; the admin chooses the model, which must support low effort and structured output.
+  3. Department members come from permission prefixes; asphalt has none yet.
+  4. Deleting a template asks no confirmation and keeps its stored file.
+  5. Converting an inbox message into a soil request comes in P6; for now it only creates the customer.
+  6. Roles already in a database don't get the new codes from the seed; an admin adds them.
+  
+  `file_not_usable` gets a general wording that fits every file type: «تعذّرت قراءة الملف. ارفع ملفًا سليمًا من جديد.»

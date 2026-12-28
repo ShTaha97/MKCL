@@ -222,10 +222,11 @@ Codes keep the legacy numbers (1 قيد التنفيذ, 3 تم رفع التقر
 
 ## 8. Public verification (D-013)
 
-- `IssuedDocument(token CHAR(20) hex = 80 bits, kind, target, issued_at, is_trial)`. The token is created once and never changes.
-- `GET /v/<token>` (the React public route) calls `GET /api/public/verify/<token>`. The legacy `/v.php?n=<token>` redirects to it with 301.
-- The response contains no personal data. `&dl=1` streams the currently approved stamped PDF with `Cache-Control: no-store`.
-- A Redis counter allows 120 bad codes per IP per clock hour, then returns 429 with the spec's Arabic message.
+- Built in P4-T01 (`apps.verify`). Today the token lives on the barcode `Report` (20 hex = 80 bits, created once, never changed); `verify.services.find(token)` is the one lookup, and lab documents join it later.
+- The printed address `/mkcl-lab/v.php?n=<token>` (`MKCL_VERIFY_URL`, D-121) is answered by Django on every profile, before the SPA fallback: a small server-rendered Arabic page (no JavaScript, CSP with only its own hashed style block and same-origin images). `&dl=1` streams the last approved stamped copy with `Cache-Control: no-store`.
+- JSON for other clients: `GET /api/v1/verify/<token>/` and `<token>/download/`. No mobiles, ID numbers or customer codes.
+- Wrong codes are counted in the cache (Redis, or the database cache on cPanel): 120 per IP per clock hour (Riyadh), then 429 `verify_throttled` with the spec's Arabic text.
+- Photos for the page's CSS slideshow: `VerifyPhoto`, managed under `/api/v1/verify/photos/` with `barcode.verify_photos.manage` (D-115).
 
 ## 9. Background jobs (D-010)
 

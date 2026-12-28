@@ -278,7 +278,9 @@ describe('report page', () => {
     fireEvent.change(input as HTMLInputElement, {
       target: { files: [new File(['%PDF-1.7'], 'a.pdf', { type: 'application/pdf' })] },
     });
-    expect(await screen.findByText('ارفع ملف PDF من جديد.')).toBeInTheDocument();
+    expect(
+      await screen.findByText('تعذّرت قراءة الملف. ارفع ملفًا سليمًا من جديد.'),
+    ).toBeInTheDocument();
   });
 });
 
