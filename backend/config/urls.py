@@ -10,7 +10,13 @@ urlpatterns: list[URLPattern | URLResolver] = [
     path("api/v1/uploads/", include("apps.core.api.upload_urls")),
     path("api/v1/notifications/", include("apps.notifications.api.urls")),
     path("api/v1/master/", include("apps.master.api.urls")),
+    path("api/v1/barcode/", include("apps.barcode.api.urls")),
 ]
+
+if settings.MKCL_SERVE_SPA:
+    from config.spa import urlpatterns as spa_urlpatterns
+
+    urlpatterns += spa_urlpatterns
 
 if settings.DEBUG:
     from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView

@@ -24,6 +24,7 @@ Requires Docker Desktop, Node 24 and `corepack enable` (provides the pinned pnpm
 | `pnpm api` | Regenerates the API schema and client; `pnpm api --check` only reports drift |
 | `pnpm stack:up` / `pnpm stack:down` | Starts / stops the Docker services (data is kept) |
 | `pnpm stack:logs` | Follows the logs, e.g. `pnpm stack:logs backend` |
+| `pnpm requirements` | Rewrites `backend/requirements.txt` from `uv.lock`, for the cPanel host ([docs/deploy-cpanel.md](docs/deploy-cpanel.md)) |
 | `pnpm diagnose` | Read-only environment report: tools, Docker, stack health, browsers, free disk space |
 | `pnpm admin:create` | Creates the first administrator (the stack must be up) and asks for the password twice: `pnpm admin:create --username <name> --display-name "<name>"` |
 

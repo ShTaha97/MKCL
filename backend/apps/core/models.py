@@ -1,5 +1,5 @@
 """The audit log (D-052, D-054), the encrypted secrets store (D-053), number
-counters and private files (D-021, D-058)."""
+counters, private files (D-021, D-058) and the cron job queue (D-111)."""
 
 import uuid
 from typing import Any
@@ -120,3 +120,43 @@ class UploadSession(models.Model):
 
     def __str__(self) -> str:
         return f"{self.name} ({self.received}/{self.part_count})"
+
+
+class JobStatus(models.TextChoices):
+    PENDING = "pending", "Pending"
+    RUNNING = "running", "Running"
+    DONE = "done", "Done"
+    FAILED = "failed", "Failed"
+
+
+class QueuedJob(models.Model):
+    """A task waiting for the cron runner. Use `apps.core.jobs.enqueue`."""
+
+    task = models.CharField(max_length=200)
+    # The arguments, encoded as Celery encodes them.
+    payload = models.TextField()
+    status = models.CharField(
+        max_length=10, choices=JobStatus.choices, default=JobStatus.PENDING
+    )
+    attempts = models.PositiveSmallIntegerField(default=0)
+    error = models.TextField(blank=True)
+    created_at = models.DateTimeField(default=timezone.now)
+    started_at = models.DateTimeField(null=True, blank=True)
+    finished_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["status", "id"], name="job_queue_idx")]
+
+    def __str__(self) -> str:
+        return f"{self.task} ({self.status})"
+
+
+class PeriodicJobRun(models.Model):
+    """When the cron runner last ran a `CELERY_BEAT_SCHEDULE` entry."""
+
+    name = models.CharField(max_length=100, unique=True)
+    last_run_at = models.DateTimeField()
+    last_error = models.TextField(blank=True)
+
+    def __str__(self) -> str:
+        return self.name

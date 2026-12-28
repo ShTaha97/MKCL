@@ -36,6 +36,7 @@ INSTALLED_APPS = [
     "apps.access",
     "apps.notifications",
     "apps.master",
+    "apps.barcode",
 ]
 
 MIDDLEWARE = [
@@ -103,12 +104,27 @@ CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
 CELERY_TASK_ACKS_LATE = True
 CELERY_WORKER_PREFETCH_MULTIPLIER = 1
 CELERY_TIMEZONE = "Asia/Riyadh"
-CELERY_BEAT_SCHEDULE = {
+CELERY_BEAT_SCHEDULE: dict[str, dict[str, Any]] = {
     "cleanup-expired-uploads": {
         "task": "apps.core.tasks.cleanup_expired_uploads",
         "schedule": 15 * 60.0,
     },
 }
+
+# Background jobs (D-111): "celery" (Docker/VPS) or "cron" (cPanel, see
+# apps/core/jobs.py). CELERY_BEAT_SCHEDULE is the periodic job list for both.
+MKCL_JOBS_BACKEND = env.str("MKCL_JOBS_BACKEND", default="celery")
+# cron only: no new queued job is started after this long in one run.
+MKCL_JOBS_MAX_SECONDS = 50
+
+# Services that /api/v1/health/ checks.
+MKCL_HEALTH_CHECKS: tuple[str, ...] = ("database", "redis", "storage")
+# True where Django itself serves the built frontend (config/spa.py).
+MKCL_SERVE_SPA = False
+# The built frontend (the contents of frontend/dist), for those hosts.
+MKCL_FRONTEND_DIR = Path(
+    env.str("MKCL_FRONTEND_DIR", default=str(BASE_DIR / "frontend_dist"))
+).resolve()
 
 # Files: private objects in an S3-compatible store (D-021, D-025).
 S3_BUCKET = env.str("S3_BUCKET", default="mkcl-files")
@@ -146,6 +162,12 @@ MKCL_MAX_BODY_BYTES = 16 * 1024 * 1024
 # What Django holds in memory for a non-file body: above one upload part, below
 # the limit above.
 DATA_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
+
+# What a report's QR code opens: the token is added at the end (spec §4.3).
+MKCL_VERIFY_URL = env.str(
+    "MKCL_VERIFY_URL",
+    default="https://lab.majazalkhalig.com.sa/mkcl-lab/v.php?n=",
+)
 
 # In-app notifications kept per user (D-064).
 MKCL_NOTIFICATIONS_KEEP = 100
@@ -240,6 +262,7 @@ SPECTACULAR_SETTINGS = {
         # Two different fields are called `kind`.
         "KindEnum": "apps.core.models.FileKind",
         "CustomerKindEnum": "apps.master.api.serializers.CUSTOMER_KINDS",
+        "ReportStatusEnum": "apps.barcode.api.serializers.REPORT_STATUSES",
     },
 }
 

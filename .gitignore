@@ -10,6 +10,7 @@
 .env
 .env.*
 !.env.example
+!.env.cpanel.example
 *.pem
 *.key
 
@@ -27,6 +28,7 @@ htmlcov/
 # Django media / uploads
 /backend/media/
 /backend/staticfiles/
+/backend/frontend_dist/
 /media/
 /uploads/
 

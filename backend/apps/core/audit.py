@@ -61,6 +61,21 @@ ACTIONS: frozenset[str] = frozenset(
         "master.project.deleted",
         "master.plot.approved",
         "master.plot.owner_changed",
+        "barcode.type.created",
+        "barcode.type.updated",
+        "barcode.type.deleted",
+        "barcode.report.created",
+        "barcode.report.updated",
+        "barcode.report.people_changed",
+        "barcode.report.uploaded",
+        "barcode.report.sent",
+        "barcode.report.rejected",
+        "barcode.report.approved",
+        "barcode.report.restamped",
+        "barcode.report.deleted",
+        "barcode.report.version_deleted",
+        "barcode.report.note_added",
+        "barcode.bulk.started",
     }
 )
 

@@ -8,6 +8,6 @@ import type { HealthStateEnum } from './healthStateEnum';
 
 export interface HealthChecks {
   database: HealthStateEnum;
-  redis: HealthStateEnum;
+  redis?: HealthStateEnum;
   storage: HealthStateEnum;
 }

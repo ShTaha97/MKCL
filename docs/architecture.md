@@ -296,6 +296,25 @@ frontend/src/
 - **Test:** the same compose services, with a separate DB per run.
 - **Prod:** undecided (D-004). The images are built to be 12-factor, so any host is possible later.
 
+## Hosting profiles (D-108..D-113)
+
+`DJANGO_SETTINGS_MODULE` chooses the profile. The code is the same in both; the guide for cPanel is `deploy-cpanel.md`.
+
+| | cPanel (active): `config.settings.cpanel` | Docker / VPS: `dev`, `prod` |
+| --- | --- | --- |
+| Entry | Passenger (`passenger_wsgi.py`) | containers |
+| Jobs (§9) | `MKCL_JOBS_BACKEND=cron`: `manage.py run_jobs` every minute | `celery`: worker + beat |
+| Files (§7) | `FileSystemStorage` in `MKCL_MEDIA_ROOT`, outside the web root | S3 |
+| Cache, login throttles | `apps.core.cache.DatabaseCache` | Redis |
+| SPA and static files | WhiteNoise, with an `index.html` fallback (`config/spa.py`) | Vite in dev |
+| Health checks | database, storage | database, redis, storage |
+
+Rules for new code:
+- Queue background work with `apps.core.jobs.enqueue(task, …)`, never `.delay()`. Tasks are `@shared_task`, take JSON-serialisable arguments and are idempotent. Periodic jobs go in `CELERY_BEAT_SCHEDULE`, for both profiles.
+- Reach files only through `default_storage` (usually `apps.core.files`); assume neither S3 nor a local path.
+- Do not use Redis directly.
+- Code must run on Python 3.11 (no PEP 695 `type X =` or `def f[T]`).
+
 ## Master data (Phase 2, D-082..D-098)
 - App `apps.master`: Customer, EngineeringOffice, Plot (+ PlotOwner chain), Project. Rules live in `apps/master/services.py`; every change is audited (`master.*`).
 - Customer code: 5 letters (no I/O) + 4 digits, random, fixed. ID/CR numbers are Fernet-encrypted with `MKCL_SECRETS_KEY` (`id_ciphertext`) plus a keyed hash (`id_hash`, `salted_hmac` over `SECRET_KEY`) for duplicate blocking; only the masked form is shown without `master.customer.view_ids` and in the audit log. `rotate_secrets` re-encrypts them too.

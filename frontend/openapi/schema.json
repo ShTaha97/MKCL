@@ -522,6 +522,1382 @@
         }
       }
     },
+    "/api/v1/barcode/dashboard/": {
+      "get": {
+        "operationId": "barcodeDashboard",
+        "description": "Personal data: never cached.",
+        "tags": [
+          "barcode"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dashboard"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/barcode/jobs/": {
+      "get": {
+        "operationId": "barcodeJobsList",
+        "description": "The user's own bulk jobs, newest first.",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "رقم الصفحة ضمن النتائج المقسمة.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "tags": [
+          "barcode"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedBulkJobList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "barcodeJobsCreate",
+        "description": "The user's own bulk jobs, newest first.",
+        "tags": [
+          "barcode"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkStartRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkStartRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkStartRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkJob"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/barcode/jobs/{id}/": {
+      "get": {
+        "operationId": "barcodeJobsRetrieve",
+        "description": "Personal data: never cached.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "barcode"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkJob"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/barcode/members/": {
+      "get": {
+        "operationId": "barcodeMembers",
+        "description": "The section's people, for the responsible and approver pickers.",
+        "tags": [
+          "barcode"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Person"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/barcode/reports/": {
+      "get": {
+        "operationId": "barcodeReportsList",
+        "description": "50 per page, newest first (spec §4.2).",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "created_from",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "in": "query",
+            "name": "created_to",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "in": "query",
+            "name": "my_tasks",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "office",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "رقم الصفحة ضمن النتائج المقسمة.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "person",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "The responsible employee or approver."
+          },
+          {
+            "in": "query",
+            "name": "project",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          {
+            "in": "query",
+            "name": "restamp_candidates",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "enum": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              "type": "integer"
+            },
+            "description": "* `0` - جديد\n* `1` - قيد التنفيذ\n* `2` - منجز\n* `3` - تم رفع التقرير\n* `4` - تم رفض التقرير\n* `5` - منتهي\n* `6` - تم حذفه\n* `7` - بانتظار الموافقة النهائية"
+          },
+          {
+            "in": "query",
+            "name": "type",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "tags": [
+          "barcode"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedReportRowList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "barcodeReportsCreate",
+        "description": "50 per page, newest first (spec §4.2).",
+        "tags": [
+          "barcode"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportCreateRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportCreateRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/barcode/reports/{id}/": {
+      "get": {
+        "operationId": "barcodeReportsRetrieve",
+        "description": "`PATCH`: number, type, office, project. `DELETE`: to status 6, kept.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "barcode"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "barcodeReportsPartialUpdate",
+        "description": "`PATCH`: number, type, office, project. `DELETE`: to status 6, kept.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "barcode"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedReportEditRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedReportEditRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedReportEditRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "operationId": "barcodeReportsDestroy",
+        "description": "`PATCH`: number, type, office, project. `DELETE`: to status 6, kept.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "barcode"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No response body"
+          }
+        }
+      }
+    },
+    "/api/v1/barcode/reports/{id}/download/": {
+      "get": {
+        "operationId": "barcodeReportsDownload",
+        "description": "Streams a report PDF through Django, never cached (D-059).\n\nAsking for the original of an approved version without `may_open_original`\ngives its stamped copy (spec §4.2).",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "copy",
+            "schema": {
+              "enum": [
+                "original",
+                "stamped"
+              ],
+              "type": "string",
+              "default": "original",
+              "minLength": 1
+            },
+            "description": "original: the uploaded file (the stamped copy for people who may not open originals of approved reports). stamped: the approved copy.\n\n* `original` - original\n* `stamped` - stamped"
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "inline",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "in": "query",
+            "name": "version",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "A previous version (barcode.report.view_versions)."
+          }
+        ],
+        "tags": [
+          "barcode"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "description": "file_not_found or version_not_found"
+          }
+        }
+      }
+    },
+    "/api/v1/barcode/reports/{id}/final-approve/": {
+      "post": {
+        "operationId": "barcodeReportsFinalApprove",
+        "description": "`POST` one workflow action; answers with the report and its new flags.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "barcode"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/barcode/reports/{id}/history/": {
+      "get": {
+        "operationId": "barcodeReportsHistory",
+        "description": "History lines and notes, oldest first.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "barcode"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Entry"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/barcode/reports/{id}/notes/": {
+      "post": {
+        "operationId": "barcodeReportsNotesCreate",
+        "description": "Personal data: never cached.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "barcode"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoteRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/NoteRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/NoteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Entry"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/barcode/reports/{id}/people/": {
+      "patch": {
+        "operationId": "barcodeReportsPeople",
+        "description": "Personal data: never cached.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "barcode"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedPeopleRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedPeopleRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedPeopleRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/barcode/reports/{id}/reject/": {
+      "post": {
+        "operationId": "barcodeReportsReject",
+        "description": "`POST` one workflow action; answers with the report and its new flags.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "barcode"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/barcode/reports/{id}/restamp/": {
+      "post": {
+        "operationId": "barcodeReportsRestamp",
+        "description": "`POST` one workflow action; answers with the report and its new flags.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "barcode"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/barcode/reports/{id}/reupload/": {
+      "post": {
+        "operationId": "barcodeReportsReupload",
+        "description": "`POST` one workflow action; answers with the report and its new flags.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "barcode"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FileRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/FileRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/FileRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/barcode/reports/{id}/send/": {
+      "post": {
+        "operationId": "barcodeReportsSend",
+        "description": "`POST` one workflow action; answers with the report and its new flags.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "barcode"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/barcode/reports/{id}/upload/": {
+      "post": {
+        "operationId": "barcodeReportsUpload",
+        "description": "`POST` one workflow action; answers with the report and its new flags.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "barcode"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FileRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/FileRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/FileRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/barcode/reports/{id}/versions/": {
+      "get": {
+        "operationId": "barcodeReportsVersions",
+        "description": "Previous versions (spec §4.4: full users). Deleted ones are left out.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "barcode"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Version"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/barcode/reports/{id}/versions/{number}/": {
+      "delete": {
+        "operationId": "barcodeReportsVersionsDestroy",
+        "description": "Personal data: never cached.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "number",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "barcode"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No response body"
+          }
+        }
+      }
+    },
+    "/api/v1/barcode/reports/export/": {
+      "get": {
+        "operationId": "barcodeReportsExport",
+        "description": "Personal data: never cached.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "created_from",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "in": "query",
+            "name": "created_to",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "in": "query",
+            "name": "my_tasks",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "office",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "in": "query",
+            "name": "person",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "The responsible employee or approver."
+          },
+          {
+            "in": "query",
+            "name": "project",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          {
+            "in": "query",
+            "name": "restamp_candidates",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "enum": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              "type": "integer"
+            },
+            "description": "* `0` - جديد\n* `1` - قيد التنفيذ\n* `2` - منجز\n* `3` - تم رفع التقرير\n* `4` - تم رفض التقرير\n* `5` - منتهي\n* `6` - تم حذفه\n* `7` - بانتظار الموافقة النهائية"
+          },
+          {
+            "in": "query",
+            "name": "type",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "tags": [
+          "barcode"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/barcode/reports/next-number/": {
+      "get": {
+        "operationId": "barcodeReportsNextNumber",
+        "description": "Personal data: never cached.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "type",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "barcode"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NextNumber"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/barcode/types/": {
+      "get": {
+        "operationId": "barcodeTypesList",
+        "description": "All types, archived ones last; a short list, so not paged.",
+        "tags": [
+          "barcode"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReportType"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "barcodeTypesCreate",
+        "description": "All types, archived ones last; a short list, so not paged.",
+        "tags": [
+          "barcode"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportTypeWriteRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportTypeWriteRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportTypeWriteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportType"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/barcode/types/{id}/": {
+      "get": {
+        "operationId": "barcodeTypesRetrieve",
+        "description": "Personal data: never cached.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "barcode"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportType"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "barcodeTypesPartialUpdate",
+        "description": "Personal data: never cached.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "barcode"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedReportTypeWriteRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedReportTypeWriteRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedReportTypeWriteRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportType"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "operationId": "barcodeTypesDestroy",
+        "description": "Personal data: never cached.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "barcode"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No response body"
+          }
+        }
+      }
+    },
     "/api/v1/health/": {
       "get": {
         "operationId": "health_retrieve",
@@ -2560,6 +3936,14 @@
   },
   "components": {
     "schemas": {
+      "ActionEnum": {
+        "enum": [
+          "approve",
+          "restamp"
+        ],
+        "type": "string",
+        "description": "* `approve` - Final approval\n* `restamp` - Restamp"
+      },
       "Approver": {
         "type": "object",
         "properties": {
@@ -2644,6 +4028,127 @@
       "BlankEnum": {
         "enum": [
           ""
+        ]
+      },
+      "BulkError": {
+        "type": "object",
+        "properties": {
+          "report": {
+            "type": "integer"
+          },
+          "code": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "report"
+        ]
+      },
+      "BulkJob": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "action": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActionEnum"
+              }
+            ],
+            "readOnly": true
+          },
+          "state": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StateEnum"
+              }
+            ],
+            "readOnly": true
+          },
+          "total": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "done": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "failed": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "failures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BulkError"
+            },
+            "readOnly": true
+          },
+          "created_by": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Person"
+              }
+            ],
+            "readOnly": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true,
+            "nullable": true
+          },
+          "finished_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true,
+            "nullable": true
+          }
+        },
+        "required": [
+          "action",
+          "created_at",
+          "created_by",
+          "done",
+          "failed",
+          "failures",
+          "finished_at",
+          "id",
+          "started_at",
+          "state",
+          "total"
+        ]
+      },
+      "BulkStartRequest": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/ActionEnum"
+          },
+          "reports": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "maxItems": 10000
+          },
+          "all_candidates": {
+            "type": "boolean",
+            "default": false,
+            "description": "Restamp only: every report whose stamp is out of date."
+          }
+        },
+        "required": [
+          "action"
         ]
       },
       "CurrentUser": {
@@ -2864,6 +4369,41 @@
           "name"
         ]
       },
+      "Dashboard": {
+        "type": "object",
+        "properties": {
+          "reports": {
+            "type": "integer",
+            "description": "Not deleted, statuses 0-7."
+          },
+          "by_status": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            }
+          },
+          "my_tasks": {
+            "type": "integer"
+          },
+          "customers": {
+            "type": "integer"
+          },
+          "projects": {
+            "type": "integer"
+          },
+          "users": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "by_status",
+          "customers",
+          "my_tasks",
+          "projects",
+          "reports",
+          "users"
+        ]
+      },
       "DuplicateCustomer": {
         "type": "object",
         "properties": {
@@ -2898,6 +4438,79 @@
           "name"
         ]
       },
+      "Entry": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntryKindEnum"
+              }
+            ],
+            "readOnly": true
+          },
+          "action": {
+            "type": "string",
+            "readOnly": true
+          },
+          "text": {
+            "type": "string",
+            "readOnly": true
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "author": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Person"
+              }
+            ],
+            "readOnly": true,
+            "nullable": true
+          },
+          "author_label": {
+            "type": "string",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "action",
+          "at",
+          "author",
+          "author_label",
+          "id",
+          "kind",
+          "text"
+        ]
+      },
+      "EntryKindEnum": {
+        "enum": [
+          "history",
+          "note"
+        ],
+        "type": "string",
+        "description": "* `history` - تاريخ\n* `note` - Note"
+      },
+      "FileRequest": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The id of a finished upload (POST /uploads/, kind pdf)."
+          }
+        },
+        "required": [
+          "file"
+        ]
+      },
       "FindByIdRequest": {
         "type": "object",
         "properties": {
@@ -2908,6 +4521,61 @@
         },
         "required": [
           "id_number"
+        ]
+      },
+      "Flags": {
+        "type": "object",
+        "properties": {
+          "edit": {
+            "type": "boolean"
+          },
+          "editppl": {
+            "type": "boolean"
+          },
+          "upload": {
+            "type": "boolean"
+          },
+          "send": {
+            "type": "boolean"
+          },
+          "reject": {
+            "type": "boolean"
+          },
+          "final": {
+            "type": "boolean"
+          },
+          "reup": {
+            "type": "boolean"
+          },
+          "restamp": {
+            "type": "boolean"
+          },
+          "delete": {
+            "type": "boolean"
+          },
+          "vdel": {
+            "type": "boolean"
+          },
+          "versions": {
+            "type": "boolean"
+          },
+          "note": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "delete",
+          "edit",
+          "editppl",
+          "final",
+          "note",
+          "reject",
+          "restamp",
+          "reup",
+          "send",
+          "upload",
+          "vdel",
+          "versions"
         ]
       },
       "Health": {
@@ -2940,7 +4608,6 @@
         },
         "required": [
           "database",
-          "redis",
           "storage"
         ]
       },
@@ -2999,6 +4666,35 @@
         "required": [
           "login",
           "password"
+        ]
+      },
+      "NextNumber": {
+        "type": "object",
+        "properties": {
+          "next": {
+            "type": "string",
+            "description": "Empty when there is nothing to follow."
+          },
+          "last": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "last",
+          "next"
+        ]
+      },
+      "NoteRequest": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "text"
         ]
       },
       "Notification": {
@@ -3176,6 +4872,37 @@
           }
         }
       },
+      "PaginatedBulkJobList": {
+        "type": "object",
+        "required": [
+          "count",
+          "results"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "example": 123
+          },
+          "next": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=4"
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=2"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BulkJob"
+            }
+          }
+        }
+      },
       "PaginatedCustomerList": {
         "type": "object",
         "required": [
@@ -3296,6 +5023,37 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Project"
+            }
+          }
+        }
+      },
+      "PaginatedReportRowList": {
+        "type": "object",
+        "required": [
+          "count",
+          "results"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "example": 123
+          },
+          "next": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=4"
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=2"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportRow"
             }
           }
         }
@@ -3432,6 +5190,19 @@
           }
         }
       },
+      "PatchedPeopleRequest": {
+        "type": "object",
+        "properties": {
+          "responsible": {
+            "type": "integer",
+            "nullable": true
+          },
+          "approver": {
+            "type": "integer",
+            "nullable": true
+          }
+        }
+      },
       "PatchedPlotWriteRequest": {
         "type": "object",
         "properties": {
@@ -3515,6 +5286,51 @@
           "district": {
             "type": "string",
             "maxLength": 100
+          }
+        }
+      },
+      "PatchedReportEditRequest": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "type": {
+            "type": "integer"
+          },
+          "project": {
+            "type": "integer"
+          },
+          "office": {
+            "type": "integer",
+            "nullable": true
+          }
+        }
+      },
+      "PatchedReportTypeWriteRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The number prefix.",
+            "maxLength": 20
+          },
+          "responsible_users": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "is_archived": {
+            "type": "boolean"
           }
         }
       },
@@ -3605,6 +5421,23 @@
           "label_ar",
           "label_en",
           "module"
+        ]
+      },
+      "Person": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "display_name": {
+            "type": "string",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "display_name",
+          "id"
         ]
       },
       "Plot": {
@@ -3977,6 +5810,477 @@
           }
         }
       },
+      "RejectRequest": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "Report": {
+        "type": "object",
+        "description": "One report with what the user may do with it (`flags`).",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "number": {
+            "type": "string",
+            "readOnly": true
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TypeRef"
+              }
+            ],
+            "readOnly": true
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReportStatusEnum"
+              }
+            ],
+            "readOnly": true
+          },
+          "project": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReportProjectRef"
+              }
+            ],
+            "readOnly": true,
+            "nullable": true
+          },
+          "office": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReportOfficeRef"
+              }
+            ],
+            "readOnly": true,
+            "nullable": true
+          },
+          "responsible": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Person"
+              }
+            ],
+            "readOnly": true,
+            "nullable": true
+          },
+          "approver": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Person"
+              }
+            ],
+            "readOnly": true,
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "confirmed_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true,
+            "nullable": true,
+            "title": "Approved at"
+          },
+          "has_file": {
+            "type": "boolean",
+            "readOnly": true
+          },
+          "created_by": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Person"
+              }
+            ],
+            "readOnly": true,
+            "nullable": true
+          },
+          "confirmed": {
+            "type": "boolean",
+            "readOnly": true,
+            "title": "Approved"
+          },
+          "confirmed_by": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Person"
+              }
+            ],
+            "readOnly": true,
+            "nullable": true
+          },
+          "current_version": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VersionRef"
+              }
+            ],
+            "readOnly": true,
+            "nullable": true
+          },
+          "served_version": {
+            "type": "integer",
+            "nullable": true,
+            "readOnly": true,
+            "description": "The version whose stamped copy the barcode opens."
+          },
+          "stamp_version": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "restamped": {
+            "type": "boolean",
+            "readOnly": true,
+            "title": "Stamped here"
+          },
+          "old": {
+            "type": "boolean",
+            "readOnly": true,
+            "title": "Imported"
+          },
+          "flags": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Flags"
+              }
+            ],
+            "readOnly": true
+          },
+          "may_open_original": {
+            "type": "boolean",
+            "readOnly": true,
+            "description": "False: asking for the original returns the stamped copy."
+          }
+        },
+        "required": [
+          "approver",
+          "confirmed",
+          "confirmed_at",
+          "confirmed_by",
+          "created_at",
+          "created_by",
+          "current_version",
+          "flags",
+          "has_file",
+          "id",
+          "may_open_original",
+          "number",
+          "office",
+          "old",
+          "project",
+          "responsible",
+          "restamped",
+          "served_version",
+          "stamp_version",
+          "status",
+          "type"
+        ]
+      },
+      "ReportCreateRequest": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "type": {
+            "type": "integer"
+          },
+          "project": {
+            "type": "integer"
+          },
+          "office": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Left out: the project's office. Null: none."
+          },
+          "responsible": {
+            "type": "integer",
+            "nullable": true
+          },
+          "approver": {
+            "type": "integer",
+            "nullable": true
+          }
+        },
+        "required": [
+          "number",
+          "project",
+          "type"
+        ]
+      },
+      "ReportCustomerRef": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "code": {
+            "type": "string",
+            "readOnly": true
+          },
+          "name": {
+            "type": "string",
+            "readOnly": true,
+            "title": "الاسم"
+          },
+          "mobile": {
+            "type": "string",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "code",
+          "id",
+          "mobile",
+          "name"
+        ]
+      },
+      "ReportOfficeRef": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "name": {
+            "type": "string",
+            "readOnly": true,
+            "title": "الاسم"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "ReportProjectRef": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "name": {
+            "type": "string",
+            "readOnly": true,
+            "title": "الاسم"
+          },
+          "district": {
+            "type": "string",
+            "readOnly": true
+          },
+          "customer": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReportCustomerRef"
+              }
+            ],
+            "readOnly": true
+          }
+        },
+        "required": [
+          "customer",
+          "district",
+          "id",
+          "name"
+        ]
+      },
+      "ReportRow": {
+        "type": "object",
+        "description": "A list row. Lists must use `queries.with_relations`.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "number": {
+            "type": "string",
+            "readOnly": true
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TypeRef"
+              }
+            ],
+            "readOnly": true
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReportStatusEnum"
+              }
+            ],
+            "readOnly": true
+          },
+          "project": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReportProjectRef"
+              }
+            ],
+            "readOnly": true,
+            "nullable": true
+          },
+          "office": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReportOfficeRef"
+              }
+            ],
+            "readOnly": true,
+            "nullable": true
+          },
+          "responsible": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Person"
+              }
+            ],
+            "readOnly": true,
+            "nullable": true
+          },
+          "approver": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Person"
+              }
+            ],
+            "readOnly": true,
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "confirmed_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true,
+            "nullable": true,
+            "title": "Approved at"
+          },
+          "has_file": {
+            "type": "boolean",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "approver",
+          "confirmed_at",
+          "created_at",
+          "has_file",
+          "id",
+          "number",
+          "office",
+          "project",
+          "responsible",
+          "status",
+          "type"
+        ]
+      },
+      "ReportStatusEnum": {
+        "enum": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "type": "integer",
+        "description": "* `0` - جديد\n* `1` - قيد التنفيذ\n* `2` - منجز\n* `3` - تم رفع التقرير\n* `4` - تم رفض التقرير\n* `5` - منتهي\n* `6` - تم حذفه\n* `7` - بانتظار الموافقة النهائية"
+      },
+      "ReportType": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "name": {
+            "type": "string",
+            "readOnly": true,
+            "title": "الاسم"
+          },
+          "code": {
+            "type": "string",
+            "readOnly": true,
+            "title": "Number prefix"
+          },
+          "responsible_users": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Person"
+            },
+            "readOnly": true
+          },
+          "is_archived": {
+            "type": "boolean",
+            "readOnly": true,
+            "title": "Archived"
+          }
+        },
+        "required": [
+          "code",
+          "id",
+          "is_archived",
+          "name",
+          "responsible_users"
+        ]
+      },
+      "ReportTypeWriteRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The number prefix.",
+            "maxLength": 20
+          },
+          "responsible_users": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "is_archived": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ]
+      },
       "Role": {
         "type": "object",
         "description": "A role as read. Needs `user_count` annotated on the instance.",
@@ -4094,6 +6398,15 @@
           "permissions"
         ]
       },
+      "StateEnum": {
+        "enum": [
+          "pending",
+          "running",
+          "done"
+        ],
+        "type": "string",
+        "description": "* `pending` - Pending\n* `running` - Running\n* `done` - Done"
+      },
       "StoredFile": {
         "type": "object",
         "properties": {
@@ -4145,6 +6458,30 @@
         },
         "required": [
           "temporary_password"
+        ]
+      },
+      "TypeRef": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "name": {
+            "type": "string",
+            "readOnly": true,
+            "title": "الاسم"
+          },
+          "code": {
+            "type": "string",
+            "readOnly": true,
+            "title": "Number prefix"
+          }
+        },
+        "required": [
+          "code",
+          "id",
+          "name"
         ]
       },
       "UnreadCount": {
@@ -4436,6 +6773,109 @@
         },
         "required": [
           "roles"
+        ]
+      },
+      "Version": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "integer",
+            "readOnly": true,
+            "title": "إصدار"
+          },
+          "original_name": {
+            "type": "string",
+            "readOnly": true,
+            "title": "File name"
+          },
+          "uploaded_by": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Person"
+              }
+            ],
+            "readOnly": true,
+            "nullable": true
+          },
+          "uploaded_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "confirmed_by": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Person"
+              }
+            ],
+            "readOnly": true,
+            "nullable": true
+          },
+          "confirmed_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true,
+            "nullable": true
+          },
+          "has_original": {
+            "type": "boolean",
+            "readOnly": true
+          },
+          "has_stamped": {
+            "type": "boolean",
+            "readOnly": true
+          },
+          "is_current": {
+            "type": "boolean",
+            "readOnly": true
+          },
+          "is_live": {
+            "type": "boolean",
+            "readOnly": true,
+            "description": "Its stamped copy is what the barcode opens now."
+          }
+        },
+        "required": [
+          "confirmed_at",
+          "confirmed_by",
+          "has_original",
+          "has_stamped",
+          "is_current",
+          "is_live",
+          "number",
+          "original_name",
+          "uploaded_at",
+          "uploaded_by"
+        ]
+      },
+      "VersionRef": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "integer",
+            "readOnly": true,
+            "title": "إصدار"
+          },
+          "original_name": {
+            "type": "string",
+            "readOnly": true,
+            "title": "File name"
+          },
+          "uploaded_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "has_stamped": {
+            "type": "boolean",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "has_stamped",
+          "number",
+          "original_name",
+          "uploaded_at"
         ]
       }
     },

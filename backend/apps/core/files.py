@@ -1,4 +1,5 @@
-"""Private files in the object store (D-021, D-058, D-059).
+"""Private files in the default storage: S3, or a folder on cPanel (D-021, D-058,
+D-059, D-112).
 
 There is no generic download endpoint: a module wraps `stream_file` in its own
 view, after checking that the user may read that file.

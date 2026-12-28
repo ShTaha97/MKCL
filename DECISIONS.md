@@ -909,3 +909,16 @@ Do not reopen an answered decision unless the owner asks.
   4. Picking a customer as plot owner fills an empty deed name.
   5. Plot approval can't be withdrawn; only an edit ends it.
   6. Pickers show the first 50 matches.
+
+## D-120: cPanel hosting profile (H-01) and the barcode backend (P3-T01..T06) approved
+- **Date:** 2026-12-28
+- **Answer:** **Both approved and committed.**
+  - **Hosting:** `DJANGO_SETTINGS_MODULE=config.settings.cpanel`. Cron runs `run_jobs`. Files live in `MKCL_MEDIA_ROOT`, outside public_html. No Redis: database cache with an expiry-safe incr. Assets via WhiteNoise. `manage.py deploy`. The guide is `docs/deploy-cpanel.md`.
+  - **Code** stays Python 3.11-compatible.
+
+## D-121: PostgreSQL 14+ is assumed on the cPanel host
+- **Date:** 2026-12-28
+- **Question:** Django 5.2 needs PostgreSQL 14+. What should we plan for?
+- **Options:** Assume 14+ (owner checks) / Downgrade to Django 4.2
+- **Answer:** **Assume 14+; the owner checks the host's version.** If it is older, fall back to Django 4.2 then.
+- **Note for P4-T01:** printed QR codes point to `/mkcl-lab/v.php?n=<token>` (`MKCL_VERIFY_URL`). The verifier must answer on that exact path on both profiles (D-013).
