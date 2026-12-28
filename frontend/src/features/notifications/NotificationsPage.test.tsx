@@ -75,4 +75,36 @@ describe('NotificationsPage', () => {
     renderApp(<App />);
     expect(await screen.findByText(/2026-12-27/)).toBeInTheDocument();
   });
+
+  it('shows barcode notifications in words, linked to their report (P3-T07)', async () => {
+    api.on('GET /api/v1/notifications/', () =>
+      json(200, [
+        {
+          id: 12,
+          kind: 'barcode.report.needs_review',
+          params: { number: 'MGFD-17956' },
+          target_type: 'barcode.report',
+          target_id: '21',
+          created_at: '2026-12-27T09:30:00+03:00',
+          read: false,
+        },
+        {
+          id: 11,
+          kind: 'barcode.bulk.finished',
+          params: { action: 'approve', done: 4, failed: 1 },
+          target_type: 'barcode.bulkjob',
+          target_id: '9',
+          created_at: '2026-12-27T09:00:00+03:00',
+          read: true,
+        },
+        { ...note(10, ''), kind: 'lab.unknown' },
+      ]),
+    );
+    renderApp(<App />);
+    expect(
+      await screen.findByRole('link', { name: 'تقرير بحاجة لمراجعتك: MGFD-17956' }),
+    ).toHaveAttribute('href', '/barcode/reports/21');
+    expect(screen.getByText('انتهت المهمة الجماعية: 4 تم، 1 تعذّر')).toBeInTheDocument();
+    expect(screen.getByText('لديك إشعار جديد.')).toBeInTheDocument();
+  });
 });

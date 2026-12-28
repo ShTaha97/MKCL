@@ -5,6 +5,9 @@ import {
   IconArrowsExchange,
   IconBriefcase,
   IconBuilding,
+  IconCategory,
+  IconFilePlus,
+  IconFileText,
   IconHistory,
   IconHome,
   IconKey,
@@ -41,6 +44,28 @@ const MASTER_ITEMS = [
   { to: '/master/projects', label: 'nav.projects', icon: IconBriefcase },
   { to: '/master/plots', label: 'nav.plots', icon: IconMap2 },
   { to: '/master/offices', label: 'nav.offices', icon: IconBuilding },
+] as const;
+
+// The barcode section's own screens (P3-T07), each by its permission.
+const BARCODE_ITEMS = [
+  {
+    to: '/barcode/reports',
+    label: 'nav.reports',
+    icon: IconFileText,
+    permission: 'barcode.access',
+  },
+  {
+    to: '/barcode/reports/new',
+    label: 'nav.addReport',
+    icon: IconFilePlus,
+    permission: 'barcode.report.create',
+  },
+  {
+    to: '/barcode/types',
+    label: 'nav.types',
+    icon: IconCategory,
+    permission: 'barcode.type.manage',
+  },
 ] as const;
 
 const ADMIN_ITEMS = [
@@ -164,6 +189,10 @@ function Rail({ compact = false, onNavigate }: RailProps) {
   const { data: user } = useCurrentUser();
   const section = user ? currentSection(user) : null;
   const adminItems = ADMIN_ITEMS.filter((item) => user?.permissions.includes(item.permission));
+  const barcodeItems =
+    section === 'barcode'
+      ? BARCODE_ITEMS.filter((item) => user?.permissions.includes(item.permission))
+      : [];
   const shared = { compact, onNavigate };
 
   return (
@@ -176,8 +205,21 @@ function Rail({ compact = false, onNavigate }: RailProps) {
           ) : (
             <p className={classes.section}>{t(`sections.${section}.name`)}</p>
           ))}
-        {/* The chosen section's own screens will be listed here. */}
+        {/* Home is the chosen section's dashboard; its own screens follow. */}
         <RailLink to="/" label={t('nav.home')} icon={IconHome} {...shared} />
+        {barcodeItems.length > 0 && (
+          <div className={classes.group} role="group" aria-label={t('nav.barcodeGroup')}>
+            {barcodeItems.map((item) => (
+              <RailLink
+                key={item.to}
+                to={item.to}
+                label={t(item.label)}
+                icon={item.icon}
+                {...shared}
+              />
+            ))}
+          </div>
+        )}
         {section && (
           <div className={classes.group} role="group" aria-label={t('nav.masterGroup')}>
             {MASTER_ITEMS.map((item) => (

@@ -58,6 +58,31 @@ export const ERROR_CODES = [
   'max_digits',
   'max_decimal_places',
   'max_whole_digits',
+  // Barcode & reports (P3).
+  'edit_denied',
+  'people_denied',
+  'upload_denied',
+  'reupload_denied',
+  'send_denied',
+  'reject_denied',
+  'final_denied',
+  'restamp_denied',
+  'delete_denied',
+  'version_delete_denied',
+  'versions_denied',
+  'version_not_found',
+  'file_not_found',
+  'version_live',
+  'pdf_encrypted',
+  'pdf_unreadable',
+  'stamp_caption_invalid',
+  'stamp_failed',
+  'invalid_number',
+  'number_taken',
+  'not_member',
+  'file_not_usable',
+  'reason_required',
+  'invalid_code',
 ] as const;
 
 type ErrorCode = (typeof ERROR_CODES)[number];
@@ -80,6 +105,11 @@ function codeText(code: unknown, retryAfter?: number): string {
   if (!isKnown(code)) return i18n.t('errors.unknown');
   const minutes = Math.max(1, Math.ceil((retryAfter ?? 0) / 60));
   return i18n.t(`errors.${code}`, { minutes });
+}
+
+/** The text for an error code given on its own, e.g. a bulk job's failures. */
+export function codeMessage(code: string): string {
+  return codeText(code);
 }
 
 export function errorMessage(error: unknown): string {

@@ -1,0 +1,157 @@
+/* The barcode screens: the same sheets and hairlines as the admin screens. */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr));
+  gap: 12px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 88px;
+  padding: 12px 16px;
+  color: inherit;
+  text-decoration: none;
+  background: var(--mkcl-sheet);
+  border: 1px solid var(--mkcl-border);
+  border-inline-start: 4px solid var(--card-accent, var(--mkcl-border));
+  border-radius: var(--mantine-radius-md);
+}
+
+a.card:hover {
+  background: color-mix(in srgb, var(--mkcl-sheet), var(--mkcl-ink) 4%);
+}
+
+a.card:focus-visible {
+  outline: 2px solid var(--mantine-color-anchor);
+  outline-offset: 2px;
+}
+
+.cardLabel {
+  color: var(--mkcl-muted);
+  font-size: var(--mantine-font-size-sm);
+}
+
+.cardValue {
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.tasks {
+  --card-accent: var(--mkcl-sand);
+  background: color-mix(in srgb, var(--mkcl-sheet), var(--mkcl-sand) 9%);
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+  align-items: end;
+  gap: 12px;
+}
+
+/* The search box always has a whole row on a phone. */
+@media (max-width: 699.98px) {
+  .wide {
+    grid-column: 1 / -1;
+  }
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 8px 12px;
+  border-inline-start: 4px solid var(--mkcl-sand);
+  background: color-mix(in srgb, var(--mkcl-sheet), var(--mkcl-sand) 9%);
+}
+
+.select {
+  width: 44px;
+}
+
+/* Report numbers and dates never break inside. */
+.nowrap {
+  white-space: nowrap;
+}
+
+.timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr);
+  column-gap: 12px;
+  padding-block: 8px;
+  overflow-wrap: anywhere;
+}
+
+.entry + .entry {
+  border-block-start: 1px solid var(--mkcl-border);
+}
+
+.entry[data-note] {
+  padding-inline: 8px;
+  border-inline-start: 4px solid var(--mkcl-sand);
+  background: color-mix(in srgb, var(--mkcl-sheet), var(--mkcl-sand) 9%);
+}
+
+.when {
+  color: var(--mkcl-muted);
+  font-size: var(--mantine-font-size-sm);
+}
+
+.viewer {
+  display: block;
+  width: 100%;
+  height: min(80dvh, 900px);
+  border: 1px solid var(--mkcl-border);
+  border-radius: 4px;
+  background: var(--mkcl-page);
+}
+
+.versions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.version {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding-block: 8px;
+}
+
+.version + .version {
+  border-block-start: 1px solid var(--mkcl-border);
+}
+
+.versionName {
+  flex: 1 1 220px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 699.98px) {
+  /* A card without a checkbox shows no empty "select" line. */
+  .select:empty {
+    display: none;
+  }
+
+  .entry {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

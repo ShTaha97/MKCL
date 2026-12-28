@@ -17,6 +17,8 @@ interface RecordActionsProps {
   /** After a delete: leave the record's page. */
   onDeleted: () => void;
   onDone: (message: string) => void;
+  /** What to mark out of date afterwards; master data by default. */
+  refresh?: (options?: { active?: boolean }) => Promise<void>;
 }
 
 const TITLES: Record<Action, string> = {
@@ -31,9 +33,16 @@ const TEXTS: Record<Action, string> = {
   delete: 'master.deleteText',
 };
 
-export function RecordActions({ archived, run, onDeleted, onDone }: RecordActionsProps) {
+export function RecordActions({
+  archived,
+  run,
+  onDeleted,
+  onDone,
+  refresh: givenRefresh,
+}: RecordActionsProps) {
   const { t } = useTranslation();
-  const refresh = useRefreshMaster();
+  const refreshMaster = useRefreshMaster();
+  const refresh = givenRefresh ?? refreshMaster;
   const [open, setOpen] = useState<Action | null>(null);
 
   const action = useMutation({

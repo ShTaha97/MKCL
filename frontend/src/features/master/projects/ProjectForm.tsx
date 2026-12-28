@@ -25,6 +25,8 @@ interface ProjectFormProps {
   customer?: PickedRecord;
   onClose: () => void;
   onSaved?: () => void;
+  /** After adding: given, the caller takes the new record instead of opening its page. */
+  onCreated?: (created: Project) => void;
 }
 
 export function ProjectForm({
@@ -32,6 +34,7 @@ export function ProjectForm({
   customer: givenCustomer,
   onClose,
   onSaved,
+  onCreated,
 }: ProjectFormProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -58,7 +61,8 @@ export function ProjectForm({
       onSuccess: async (created) => {
         await refresh();
         onClose();
-        void navigate(recordPath('projects', created.id));
+        if (onCreated) onCreated(created);
+        else void navigate(recordPath('projects', created.id));
       },
     },
   });

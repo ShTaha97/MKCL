@@ -922,3 +922,12 @@ Do not reopen an answered decision unless the owner asks.
 - **Options:** Assume 14+ (owner checks) / Downgrade to Django 4.2
 - **Answer:** **Assume 14+; the owner checks the host's version.** If it is older, fall back to Django 4.2 then.
 - **Note for P4-T01:** printed QR codes point to `/mkcl-lab/v.php?n=<token>` (`MKCL_VERIFY_URL`). The verifier must answer on that exact path on both profiles (D-013).
+
+## D-122: P3-T07 barcode screens approved, with their defaults
+- **Date:** 2026-12-28
+- **Answer:** **Approved and committed.** Defaults accepted:
+  1. The PDF is shown inside the page from a `blob:` URL; the production CSP must allow `frame-src blob:` (Phase 13).
+  2. Bulk approval ticks status-7 rows on the current page. Its status is polled every 3 s only while the user's own job runs (an allowed exception to D-070).
+  3. The dashboard shows my tasks plus cards for statuses 1, 3, 4, 7 and 5, each linking to the filtered list.
+  4. In add report, the suggested number applies until the user types; a customer's only project is auto-picked.
+  5. Delete is hidden for the current version and for the QR-served version.

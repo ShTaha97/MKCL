@@ -10,16 +10,22 @@ import {
   masterCustomersList,
   masterOfficesList,
   masterPlotsList,
+  masterProjectsList,
 } from '@/api/generated/master/master';
 
 export interface PickedRecord {
   id: number;
   label: string;
+  /** A project's office, which a new report starts from (D-117). */
+  office?: { id: number; name: string } | null;
 }
 
-export type PickerKind = 'customers' | 'offices' | 'plots';
+export type PickerKind = 'customers' | 'offices' | 'plots' | 'projects';
 
-const SEARCH: Record<PickerKind, (q: string) => Promise<PickedRecord[]>> = {
+/** Narrows the choices, e.g. a customer's projects. */
+export type PickerFilter = { customer?: number };
+
+const SEARCH: Record<PickerKind, (q: string, filter: PickerFilter) => Promise<PickedRecord[]>> = {
   customers: async (q) =>
     (await masterCustomersList(q ? { q } : {})).results.map((row) => ({
       id: row.id,
@@ -35,6 +41,12 @@ const SEARCH: Record<PickerKind, (q: string) => Promise<PickedRecord[]>> = {
       id: row.id,
       label: `${row.key} · ${row.city}`,
     })),
+  projects: async (q, filter) =>
+    (await masterProjectsList({ ...filter, ...(q && { q }) })).results.map((row) => ({
+      id: row.id,
+      label: row.name,
+      office: row.office,
+    })),
 };
 
 interface RecordPickerProps {
@@ -45,6 +57,7 @@ interface RecordPickerProps {
   error?: string | undefined;
   description?: string | undefined;
   required?: boolean;
+  filter?: PickerFilter;
 }
 
 export function RecordPicker({
@@ -55,15 +68,22 @@ export function RecordPicker({
   error,
   description,
   required = false,
+  filter = {},
 }: RecordPickerProps) {
   const { t } = useTranslation();
   const [search, setSearch] = useState(value?.label ?? '');
+  // A value set from outside (a record just added, a project picked for you) shows its label.
+  const [shown, setShown] = useState(value?.id);
+  if (shown !== value?.id) {
+    setShown(value?.id);
+    setSearch(value?.label ?? '');
+  }
   // The box shows the chosen record's label: that is not a search.
   const typed = search === value?.label ? '' : search.trim();
   const [q] = useDebouncedValue(typed, 250);
   const found = useQuery({
-    queryKey: ['master-picker', kind, q],
-    queryFn: () => SEARCH[kind](q),
+    queryKey: ['master-picker', kind, q, filter],
+    queryFn: () => SEARCH[kind](q, filter),
     placeholderData: keepPreviousData,
   });
 

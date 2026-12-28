@@ -47,3 +47,15 @@
   font-size: var(--mantine-font-size-sm);
   font-weight: 400;
 }
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--mantine-color-anchor);
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--mantine-color-anchor);
+  outline-offset: 2px;
+}

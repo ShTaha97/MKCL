@@ -88,9 +88,11 @@ interface CustomerFormProps {
   customer?: Customer;
   onClose: () => void;
   onSaved?: () => void;
+  /** After adding: given, the caller takes the new record instead of opening its page. */
+  onCreated?: (created: Customer) => void;
 }
 
-export function CustomerForm({ customer, onClose, onSaved }: CustomerFormProps) {
+export function CustomerForm({ customer, onClose, onSaved, onCreated }: CustomerFormProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const refresh = useRefreshMaster();
@@ -107,7 +109,8 @@ export function CustomerForm({ customer, onClose, onSaved }: CustomerFormProps) 
       onSuccess: async (created) => {
         await refresh();
         onClose();
-        void navigate(recordPath('customers', created.id));
+        if (onCreated) onCreated(created);
+        else void navigate(recordPath('customers', created.id));
       },
     },
   });

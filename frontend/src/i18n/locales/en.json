@@ -28,7 +28,11 @@
     "customers": "Customers",
     "offices": "Engineering offices",
     "plots": "Plots",
-    "projects": "Projects"
+    "projects": "Projects",
+    "reports": "Reports",
+    "addReport": "Add report",
+    "types": "Report types",
+    "barcodeGroup": "Barcode reports"
   },
   "report": {
     "status": {
@@ -92,7 +96,25 @@
     "titleUnread": "Notifications ({{total}})",
     "empty": "No notifications.",
     "unread": "Unread",
-    "generic": "You have a new notification."
+    "generic": "You have a new notification.",
+    "kinds": {
+      "barcode": {
+        "report": {
+          "new_for_you": "A new report in your name: {{number}}",
+          "responsible_assigned": "You are now responsible for report {{number}}",
+          "approver_assigned": "You are now the approver of report {{number}}",
+          "needs_review": "A report needs your review: {{number}}",
+          "awaiting_final": "A report awaits final approval: {{number}}",
+          "rejected": "Your report was rejected: {{number}}",
+          "approved_yours": "Your report received final approval: {{number}}",
+          "approved": "Report received final approval: {{number}}",
+          "note_added": "New note on report {{number}}"
+        },
+        "bulk": {
+          "finished": "Bulk job finished: {{done}} done, {{failed}} failed"
+        }
+      }
+    }
   },
   "admin": {
     "notAllowed": "You don’t have permission to open this screen.",
@@ -222,7 +244,31 @@
     "max_digits": "Too many digits.",
     "max_decimal_places": "Too many decimal places.",
     "max_whole_digits": "The value is too high.",
-    "archived": "This record is archived. Restore it first to link it."
+    "archived": "This record is archived. Restore it first to link it.",
+    "edit_denied": "You cannot edit this report.",
+    "people_denied": "You cannot change the responsible employee or approver.",
+    "upload_denied": "You cannot upload a file for this report now.",
+    "reupload_denied": "You cannot upload a new version of this report now.",
+    "send_denied": "You cannot send this report.",
+    "reject_denied": "You cannot reject this report.",
+    "final_denied": "You cannot give this report final approval.",
+    "restamp_denied": "This report cannot be restamped.",
+    "delete_denied": "You cannot delete this report.",
+    "version_delete_denied": "You cannot delete versions of this report.",
+    "versions_denied": "Previous versions are for management only.",
+    "version_not_found": "This version does not exist.",
+    "file_not_found": "The file does not exist.",
+    "version_live": "This version cannot be deleted: it is the current file or the copy the barcode opens.",
+    "pdf_encrypted": "The report is password-protected.",
+    "pdf_unreadable": "The PDF file is damaged or cannot be read.",
+    "stamp_caption_invalid": "The report number has characters the stamp cannot print.",
+    "stamp_failed": "The file could not be stamped.",
+    "invalid_number": "Write the report number in English letters and digits, for example MGFD-17956.",
+    "number_taken": "This report number is already in use.",
+    "not_member": "Choose someone who uses the barcode section.",
+    "file_not_usable": "Upload the PDF file again.",
+    "reason_required": "Write the reason.",
+    "invalid_code": "Use English letters and digits, for example MGFD."
   },
   "audit": {
     "type": "Type",
@@ -452,5 +498,143 @@
       "ownerDone": "Owner recorded."
     },
     "linkedProjects": "Linked projects"
+  },
+  "barcode": {
+    "nobody": "Not set",
+    "dashboard": {
+      "title": "Dashboard",
+      "byStatus": "Reports by status",
+      "totals": "Totals",
+      "myTasks": "My tasks",
+      "reports": "All reports",
+      "customers": "Customers",
+      "projects": "Projects",
+      "users": "Section members"
+    },
+    "list": {
+      "searchHint": "Report number, customer or mobile",
+      "status": "Status",
+      "all": "All",
+      "type": "Type",
+      "project": "Project",
+      "office": "Engineering office",
+      "person": "Employee or approver",
+      "from": "From",
+      "to": "To",
+      "myTasks": "My tasks only",
+      "select": "Select",
+      "selectOne": "Select report {{number}}",
+      "selectAll": "Select all awaiting reports on this page",
+      "number": "Report number",
+      "customer": "Customer",
+      "responsible": "Responsible employee",
+      "created": "Created",
+      "export": "Export to Excel",
+      "empty": "No reports yet.",
+      "count": "Reports: {{count}}"
+    },
+    "bulk": {
+      "approve": "Final approval for selected ({{count}})",
+      "title": "Bulk final approval",
+      "confirm": "Selected reports: {{count}}. Each one gets final approval and its verification stamp, one after another.",
+      "running": "Bulk job running: {{done}} of {{total}}",
+      "done": "Bulk job finished: {{done}} done, {{failed}} failed",
+      "failure": "Report with id {{report}}: {{text}}",
+      "refresh": "Refresh status"
+    },
+    "actions": {
+      "upload": "Upload report",
+      "replace": "Replace file",
+      "reup": "Upload new version",
+      "send": "Send for final approval",
+      "final": "Final approval",
+      "reject": "Reject report",
+      "restamp": "Restamp",
+      "delete": "Delete report",
+      "reason": "Reason for rejection",
+      "progress": "Uploading: {{sent}} of {{total}}",
+      "uploaded": "File uploaded.",
+      "done": {
+        "send": "Report sent for final approval.",
+        "reject": "Report rejected.",
+        "final": "Report approved and stamped.",
+        "restamp": "Report restamped."
+      },
+      "confirm": {
+        "send": "Report {{number}} goes to the final approvers.",
+        "reject": "Report {{number}} goes back to the responsible employee with the reason.",
+        "final": "Report {{number}} gets the verification stamp on every page and becomes finished.",
+        "restamp": "Report {{number}} is stamped again with the current stamp design; its approval date stays.",
+        "delete": "Report {{number}} moves to the deleted reports; its files are kept."
+      }
+    },
+    "add": {
+      "title": "Add report",
+      "type": "Report type",
+      "number": "Report number",
+      "noSuggestion": "No earlier reports of this type: type the number yourself.",
+      "customer": "Customer",
+      "newCustomer": "New customer",
+      "project": "Project",
+      "newProject": "New project",
+      "office": "Engineering office",
+      "officeHint": "Taken from the project; you can change it.",
+      "responsible": "Responsible employee",
+      "approver": "Approver",
+      "submit": "Add report"
+    },
+    "report": {
+      "back": "All reports",
+      "editTitle": "Edit report",
+      "peopleTitle": "Responsible employee and approver",
+      "people": "Change responsible and approver",
+      "officeFollows": "Unchanged, it follows the new project's office.",
+      "restamped": "Restamped",
+      "imported": "From the old system",
+      "createdBy": "Created by",
+      "createdAt": "Created",
+      "confirmedBy": "Approved by",
+      "confirmedAt": "Approved",
+      "file": "Current file",
+      "fileTitle": "File",
+      "noFile": "No file uploaded yet.",
+      "downloadOriginal": "Download original",
+      "downloadStamped": "Download stamped copy",
+      "view": "View file",
+      "hide": "Hide view",
+      "original": "Original",
+      "stamped": "Stamped copy",
+      "viewFailed": "The file cannot be shown here. Download it instead."
+    },
+    "versions": {
+      "title": "Previous versions",
+      "empty": "No versions.",
+      "number": "Version {{number}}",
+      "current": "Current",
+      "live": "Opened by the barcode",
+      "approvedAt": "approved",
+      "delete": "Delete version",
+      "deleteText": "Version {{number}} moves to the deleted files; it is not erased.",
+      "deleted": "Version deleted."
+    },
+    "history": {
+      "title": "History and notes",
+      "empty": "No history yet.",
+      "note": "Note",
+      "addNote": "New note",
+      "save": "Add note"
+    },
+    "types": {
+      "intro": "Report types and their number prefixes.",
+      "add": "New type",
+      "create": "Add type",
+      "editTitle": "Edit type",
+      "name": "Type name",
+      "code": "Number prefix",
+      "codeHint": "English letters and digits, for example MGFD.",
+      "responsible": "Responsible users",
+      "actions": "Actions",
+      "empty": "No report types yet."
+    }
   }
 }
