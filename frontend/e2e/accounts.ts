@@ -7,7 +7,7 @@ export interface Account {
   password: string;
 }
 
-export type AccountName = 'admin' | 'barcode';
+export type AccountName = 'admin' | 'barcode' | 'engineer' | 'final';
 
 export const ACCOUNTS_FILE = fileURLToPath(new URL('./.auth/accounts.json', import.meta.url));
 

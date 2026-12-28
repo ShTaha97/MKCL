@@ -82,11 +82,12 @@ def trial_number(key: str) -> str:
 
 
 def counts() -> dict[str, int]:
-    """Trial rows per registered model."""
-    return {
+    """Trial rows per registered model that has any (the screen lists these)."""
+    found = {
         name: entry.model._default_manager.filter(is_trial=True).count()
         for name, entry in sorted(_REGISTRY.items())
     }
+    return {name: count for name, count in found.items() if count}
 
 
 @transaction.atomic

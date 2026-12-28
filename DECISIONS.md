@@ -1010,3 +1010,44 @@ Do not reopen an answered decision unless the owner asks.
   6. Roles already in a database don't get the new codes from the seed; an admin adds them.
   
   `file_not_usable` gets a general wording that fits every file type: «تعذّرت قراءة الملف. ارفع ملفًا سليمًا من جديد.»
+
+## D-135: Name is "MKCL", not "MKCL One" (queued after the two-day version)
+- **Date:** 2026-12-28
+- **Answer:** **Rename everything people read:** screen titles, browser tab, login page, notifications, PDFs, Excel exports, the verify page and all documents. Internal code names (folders, the `mkcl` Docker project, database names) stay.
+
+## D-136: A mandatory workflow guide for future people and AI agents (queued after the two-day version)
+- **Date:** 2026-12-28
+- **Answer:** Write **WORKFLOW.md** (the full guide), plus short **CLAUDE.md** and **AGENTS.md** pointers that AI tools load automatically; HANDOFF.md links it. **Rule:** an AI agent that is allowed to act without a human **may skip the surveys**. Nobody may ever deviate from the project's logic, structure, architecture, code practices, design patterns, documentation and testing, for anything they do. When a human is present, the survey workflow applies as before.
+
+## D-137: Phase 6 backend approved (soil lifecycle A)
+- **Date:** 2026-12-28
+- **Answer:** **Approved.** It is committed once the phase-end e2e work is in. Defaults accepted:
+  1. Dispatch accepts paid, deferred or exception; partly paid waits.
+  2. Any layer text with «طين»/clay (clayey sand included) opens a clay-sample task.
+  3. A rig with no driller sends its tasks to everyone with `lab.soil.drill`.
+  4. The driller route opens on the rig they drive, otherwise the first rig.
+  5. No stops onto a disabled rig, and no approval while a disabled rig holds stops.
+  6. Edits after approval send the driller a «تعديل على مسار غدًا» task.
+  7. Registration creates a master project «دراسة تربة MG-x», except for trial records.
+  8. Deleting trial records leaves the plot and customer.
+  9. Live roles need `lab.soil.deliver` added by an admin.
+  10. Stages 5–9 can be moved by hand until the P7 content gates exist.
+  11. Big projects wait at stage 2 (no quotation or contract yet).
+  
+  MG continues as `MG-<n>` from 6831 (old `lab.js` max+1); trial records are TEST-NNN (D-126). UTM 37N uses Krüger 3rd order and matches the old example (561930 / 2706090).
+
+## D-138: Phase 6 screens approved; small gaps a–e fixed next, f later
+- **Date:** 2026-12-28
+- **Answer:** **Approved and committed** with the Phase 6 backend and the phase-end e2e (P2-T04, P3-T08, P4). Choices accepted:
+  1. Dispatch uses buttons, not drag-and-drop.
+  2. The driller route is cached on the device per day and rig.
+  3. The English gate texts are new translations; the Arabic is verbatim from the old system.
+  
+  **Fix now (follow-up task P6-F1):**
+  - (a) Expose `log_status`/`log_id` on the soil project, so "resolve hold" shows only when the log is on hold.
+  - (b) Let the scheduling role pick a rig's driller (a drillers list under `lab.soil.dispatch`).
+  - (c) Let a driller list rigs, so a relief driller can switch.
+  - (d) Start a new borehole with one empty layer from 0 m.
+  - (e) Show a stop's engineer.
+  
+  **Later (PROGRESS.md):** (f) logs created when the day is approved, so the first offline "arrived" can open the log.

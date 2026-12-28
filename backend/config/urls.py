@@ -17,6 +17,7 @@ urlpatterns: list[URLPattern | URLResolver] = [
     path("api/v1/settlement/", include("apps.settlement.api.urls")),
     path("api/v1/ai/", include("apps.ai.api.urls")),
     path("api/v1/lab/", include("apps.lab.api.urls")),
+    path("api/v1/soil/", include("apps.soil.api.urls")),
     # The address printed in every QR code (D-013, D-121), on every profile.
     re_path(r"^mkcl-lab/v\.php$", legacy_page, name="verify-legacy"),
 ]

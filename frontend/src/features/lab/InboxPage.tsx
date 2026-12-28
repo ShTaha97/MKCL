@@ -1,6 +1,6 @@
 // Intake inbox (P5-T02, D-011): WhatsApp messages pasted by hand. Claude can suggest the
 // request (only when a key is set, D-124); a person checks it, then creates the customer.
-// Opening a soil request from a message comes with P6.
+// «اعتماد وفتح الملف» turns the message into a soil request (P6).
 import {
   Alert,
   Badge,
@@ -33,6 +33,7 @@ import type { InboxItem, InboxItemStatusEnum, Suggestion } from '@/api/generated
 import adminClasses from '@/features/admin/admin.module.css';
 import { QueryPending } from '@/features/admin/QueryPending';
 import { FormDialog } from '@/features/master/FormDialog';
+import { ProjectForm } from '@/features/soil/ProjectForm';
 import { recordPath, useCan } from '@/features/master/shared';
 import { IDEMPOTENCY_HEADER } from '@/features/offline/resendQueue';
 import { errorMessage, fieldErrors } from '@/i18n/errors';
@@ -227,6 +228,7 @@ function ItemPanel({ item, onMessage }: { item: InboxItem; onMessage: (text: str
   const { data: ai } = useAiStatus({ query: { staleTime: 60_000 } });
   const [suggestion, setSuggestion] = useState<Suggestion>(item.suggestion ?? emptySuggestion());
   const [creating, setCreating] = useState(false);
+  const [converting, setConverting] = useState(false);
   // A new suggestion from the server (AI, or saved) replaces what is in the form.
   const [shown, setShown] = useState(item.suggestion);
   if (shown !== item.suggestion) {
@@ -322,8 +324,13 @@ function ItemPanel({ item, onMessage }: { item: InboxItem; onMessage: (text: str
             >
               {label('save')}
             </Button>
+            {can('lab.soil.register') && (
+              <Button mih={44} onClick={() => setConverting(true)}>
+                {label('convert')}
+              </Button>
+            )}
             {can('master.customer.create') && (
-              <Button mih={44} onClick={() => setCreating(true)}>
+              <Button mih={44} variant="light" onClick={() => setCreating(true)}>
                 {label('createCustomer')}
               </Button>
             )}
@@ -376,6 +383,9 @@ function ItemPanel({ item, onMessage }: { item: InboxItem; onMessage: (text: str
             {label('reopen')}
           </Button>
         </div>
+      )}
+      {converting && (
+        <ProjectForm inbox={{ ...item, suggestion }} onClose={() => setConverting(false)} />
       )}
       {creating && (
         <CustomerDialog

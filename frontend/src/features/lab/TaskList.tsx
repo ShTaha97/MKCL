@@ -2,10 +2,12 @@
 import { Badge, Button, Text } from '@mantine/core';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 
 import { useLabTasksDone } from '@/api/generated/lab/lab';
 import type { Task } from '@/api/generated/model';
 import { errorMessage } from '@/i18n/errors';
+import { projectPath } from '@/features/soil/shared';
 import { formatDate, formatDateTime } from '@/i18n/format';
 
 import classes from './lab.module.css';
@@ -64,6 +66,11 @@ function TaskRow({ task, showAssignee }: { task: Task; showAssignee: boolean }) 
           )
         )}
       </div>
+      {task.link_type === 'soilproject' && task.link_id && (
+        <Link to={projectPath(Number(task.link_id))} className={classes.open}>
+          {t('lab.tasks.open')}
+        </Link>
+      )}
       {task.overdue && (
         <Badge color="clay" variant="light" tt="none">
           {t('lab.tasks.overdue')}

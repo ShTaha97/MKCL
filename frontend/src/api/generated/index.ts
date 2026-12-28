@@ -8,6 +8,7 @@ export * from './lab/lab';
 export * from './master/master';
 export * from './notifications/notifications';
 export * from './settlement/settlement';
+export * from './soil/soil';
 export * from './uploads/uploads';
 export * from './users/users';
 export * from './verify/verify';

@@ -13,6 +13,7 @@ import { LoginPage } from '@/features/auth/LoginPage';
 import { barcodeRoutes } from '@/features/barcode/routes';
 import { labRoutes } from '@/features/lab/routes';
 import { masterRoutes } from '@/features/master/routes';
+import { soilRoutes } from '@/features/soil/routes';
 import { PasswordPage } from '@/features/auth/PasswordPage';
 import { NotificationsPage } from '@/features/notifications/NotificationsPage';
 import { verifyRoutes } from '@/features/verify/routes';
@@ -42,6 +43,7 @@ const routes: RouteObject[] = [
       ...verifyRoutes,
       ...labRoutes,
       ...masterRoutes,
+      ...soilRoutes,
       {
         path: '/admin/users',
         element: (

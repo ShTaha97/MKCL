@@ -1,6 +1,9 @@
 """Creates or resets the accounts the end-to-end tests sign in with (D-078).
 
 Development only. Prints their fresh passwords as JSON, and nothing else.
+
+`--token NUMBER` instead prints the verification token of one end-to-end report:
+the API never gives a token out (D-013), and the tests cannot read the QR code.
 """
 
 import json
@@ -8,35 +11,56 @@ import secrets
 from typing import Any
 
 from django.conf import settings
-from django.core.management.base import BaseCommand, CommandError
+from django.core.management.base import BaseCommand, CommandError, CommandParser
 from django.db import transaction
 
 from apps.access.models import Role, RoleAssignment
 from apps.accounts import services
 from apps.accounts.models import User
+from apps.barcode.models import Report
+
+# Account name in the tests -> the seeded role it holds (the admin is a superuser).
+ROLE_ACCOUNTS = {
+    "barcode": "barcode_manager",
+    "engineer": "barcode_engineer",
+    "final": "barcode_final_approver",
+}
 
 
 class Command(BaseCommand):
     help = "Create or reset the end-to-end test accounts (development only)."
 
+    def add_arguments(self, parser: CommandParser) -> None:
+        parser.add_argument("--token", metavar="NUMBER", help="An e2e report's token.")
+
     def handle(self, *args: Any, **options: Any) -> None:
         if not settings.DEBUG:
             raise CommandError("e2e_seed only runs in development (DEBUG).")
+        if options["token"]:
+            self._print_token(options["token"])
+            return
 
+        accounts = {}
         with transaction.atomic():
-            admin, admin_password = _reset("e2e_admin", superuser=True)
-            barcode, barcode_password = _reset("e2e_barcode", superuser=False)
-            RoleAssignment.objects.filter(user__in=[admin, barcode]).delete()
-            RoleAssignment.objects.create(
-                user=barcode, role=Role.objects.get(key="barcode_manager")
-            )
+            for name in ("admin", *ROLE_ACCOUNTS):
+                user, password = _reset(f"e2e_{name}", superuser=name == "admin")
+                RoleAssignment.objects.filter(user=user).delete()
+                if name in ROLE_ACCOUNTS:
+                    role = Role.objects.get(key=ROLE_ACCOUNTS[name])
+                    RoleAssignment.objects.create(user=user, role=role)
+                accounts[name] = {"username": user.username, "password": password}
 
-        accounts = {
-            "admin": {"username": admin.username, "password": admin_password},
-            "barcode": {"username": barcode.username, "password": barcode_password},
-        }
         # Indented, because the file it ends up in is held to the project formatting.
         self.stdout.write(json.dumps(accounts, indent=2))
+
+    def _print_token(self, number: str) -> None:
+        # Only reports an e2e account added: never a real one's token.
+        report = Report.objects.filter(
+            number=number, created_by__username__startswith="e2e_"
+        ).first()
+        if report is None:
+            raise CommandError("No end-to-end report has this number.")
+        self.stdout.write(json.dumps({"token": report.token}))
 
 
 def _reset(username: str, *, superuser: bool) -> tuple[User, str]:

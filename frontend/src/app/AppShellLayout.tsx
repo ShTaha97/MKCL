@@ -32,6 +32,7 @@ import { allowedSections, currentSection } from '@/features/auth/section';
 import { useCurrentUser } from '@/features/auth/session';
 import { useSignOut } from '@/features/auth/useSignOut';
 import { ADMIN_LAB_ROUTES, LAB_ROUTES } from '@/features/lab/shared';
+import { SOIL_ITEMS } from '@/features/soil/routes';
 import { NotificationsLink } from '@/features/notifications/NotificationsLink';
 import { VERIFY_NAV_ITEM } from '@/features/verify/routes';
 import { errorMessage } from '@/i18n/errors';
@@ -230,6 +231,10 @@ function Rail({ compact = false, onNavigate }: RailProps) {
     section === 'lab'
       ? LAB_ITEMS.filter((item) => user?.permissions.includes(item.permission))
       : [];
+  const soilItems =
+    section === 'lab'
+      ? SOIL_ITEMS.filter((item) => user?.permissions.includes(item.permission))
+      : [];
   const shared = { compact, onNavigate };
 
   return (
@@ -260,6 +265,19 @@ function Rail({ compact = false, onNavigate }: RailProps) {
         {labItems.length > 0 && (
           <div className={classes.group} role="group" aria-label={t('nav.labGroup')}>
             {labItems.map((item) => (
+              <RailLink
+                key={item.to}
+                to={item.to}
+                label={t(item.label)}
+                icon={item.icon}
+                {...shared}
+              />
+            ))}
+          </div>
+        )}
+        {soilItems.length > 0 && (
+          <div className={classes.group} role="group" aria-label={t('nav.soilGroup')}>
+            {soilItems.map((item) => (
               <RailLink
                 key={item.to}
                 to={item.to}

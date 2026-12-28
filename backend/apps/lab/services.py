@@ -47,8 +47,14 @@ MANAGER_CODE = "lab.alerts.view_all"
 # An alert older than this shows red (spec §5.3), computed when read.
 RED_AFTER = datetime.timedelta(hours=24)
 
-# Task kinds (D-123). Later phases add theirs; text stays as the old wording.
-TASK_KINDS: frozenset[str] = frozenset({"manual", "lab.final_approval"})
+# Task kinds (D-123). Later phases add theirs with `register_task_kinds`; the
+# text stays as the old wording.
+TASK_KINDS: set[str] = {"manual", "lab.final_approval"}
+
+
+def register_task_kinds(*kinds: str) -> None:
+    """Lets a module open tasks of these kinds (from its AppConfig.ready())."""
+    TASK_KINDS.update(kinds)
 
 
 class NotYours(APIException):
@@ -439,7 +445,7 @@ def create_customer_from(
 ) -> Customer:
     """Creates the customer through the master service and marks the item handled.
 
-    Turning the item into a soil request is P6's work.
+    A soil request is made by `apps.soil` (soil/inbox/<id>/convert/).
     """
     item = _locked_open(item)
     customer = master.create_customer(actor, data, request=request)
@@ -481,6 +487,26 @@ def _close(
 @transaction.atomic
 def mark_handled(actor: User, item: InboxItem, *, request: HttpLike = None) -> None:
     _close(actor, _locked_open(item), InboxStatus.HANDLED, request)
+
+
+def lock_open_item(item: InboxItem) -> InboxItem:
+    """The item, locked, if it is still new (`inbox_not_open` otherwise).
+
+    For modules that turn a message into their own record (P6 soil requests);
+    call inside the transaction that creates it, then `close_converted`.
+    """
+    return _locked_open(item)
+
+
+def close_converted(
+    actor: User,
+    item: InboxItem,
+    *,
+    customer: Customer | None = None,
+    request: HttpLike = None,
+) -> None:
+    """Marks a locked item handled once a module has made its record from it."""
+    _close(actor, item, InboxStatus.HANDLED, request, customer=customer)
 
 
 @transaction.atomic

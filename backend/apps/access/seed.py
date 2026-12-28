@@ -145,6 +145,7 @@ SEEDED_ROLES: tuple[RoleSpec, ...] = (
             "lab.access",
             "lab.soil.view",
             "lab.soil.register",
+            "lab.soil.deliver",
             "lab.money.view",
             "lab.inbox.manage",
             "master.customer.create",

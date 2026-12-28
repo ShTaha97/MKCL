@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     "apps.settlement",
     "apps.ai",
     "apps.lab",
+    "apps.soil",
 ]
 
 MIDDLEWARE = [
@@ -273,6 +274,14 @@ SPECTACULAR_SETTINGS = {
         "KindEnum": "apps.core.models.FileKind",
         "CustomerKindEnum": "apps.master.api.serializers.CUSTOMER_KINDS",
         "ReportStatusEnum": "apps.barcode.api.serializers.REPORT_STATUSES",
+        # Soil choices whose field names (state, level, status) other apps use too.
+        # Keep the names the generated client had before the soil enums arrived.
+        "LevelEnum": "apps.lab.models.AlertLevel",
+        "StateEnum": "apps.barcode.models.BulkState",
+        "SoilStopStateEnum": "apps.soil.models.StopState",
+        "SoilLogLevelEnum": "apps.soil.models.LogLevel",
+        "SoilLogStatusEnum": "apps.soil.models.LogStatus",
+        "SoilStageEnum": "apps.soil.models.Stage",
     },
 }
 

@@ -30,6 +30,11 @@ const TITLES: Partial<Record<string, string>> = {
   '/lab/settings': 'nav.labSettings',
   '/admin/ai': 'nav.ai',
   '/admin/trial': 'nav.trial',
+  '/soil/projects': 'nav.soilProjects',
+  '/soil/dispatch': 'nav.soilDispatch',
+  '/soil/rigs': 'nav.soilRigs',
+  '/soil/field': 'nav.soilRoute',
+  '/soil/field/logs': 'soil.log.title',
 };
 
 export function GuardedLayout() {

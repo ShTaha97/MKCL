@@ -170,6 +170,11 @@ CATALOGUE: tuple[PermissionSpec, ...] = (
     ),
     P("lab.soil.calculate", "Run settlement calculations", "حسابات الهبوط"),
     P("lab.soil.write", "Write and upload soil reports", "كتابة تقارير التربة ورفعها"),
+    P(
+        "lab.soil.deliver",
+        "Archive and deliver soil reports",
+        "أرشفة تقارير التربة وتسليمها",
+    ),
     P("lab.receipts.view", "See level receipts", "عرض استلامات المنسوب"),
     P(
         "lab.receipts.manage",
