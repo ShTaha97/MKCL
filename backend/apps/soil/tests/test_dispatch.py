@@ -15,7 +15,7 @@ from apps.master.models import Customer
 from apps.soil import dispatch
 from apps.soil.models import DispatchChange, Lane, Rig, SoilProject, Stage, Stop
 
-from .conftest import URL, api, project, register, tomorrow
+from .conftest import URL, api, person, project, register, tomorrow
 
 pytestmark = pytest.mark.django_db
 
@@ -291,3 +291,78 @@ def test_move_to_another_day(
     assert DispatchChange.objects.filter(text__contains=" يوم ").exists()
     bad_day = api(scheduler).get(f"{URL}dispatch/2026-13-45/")
     assert bad_day.status_code == 404
+
+
+# P6-F1 (D-138) ------------------------------------------------------------------
+
+
+def test_drillers_list_for_the_scheduler(
+    scheduler: User, registrar: User, driller: User
+) -> None:
+    relief = person("relief", "field_technician")
+    gone = person("gone", "driller")
+    gone.is_active = False
+    gone.save()
+    response = api(scheduler).get(f"{URL}drillers/")
+    assert response.status_code == 200
+    people = response.json()
+    ids = [row["id"] for row in people]
+    assert set(ids) == {driller.pk, relief.pk}
+    assert {"id": driller.pk, "name": "driller تجريبي"} in people
+    # Only the scheduling role reads it.
+    assert api(registrar).get(f"{URL}drillers/").status_code == 403
+    assert api(driller).get(f"{URL}drillers/").status_code == 403
+    # The scheduler sets a rig's driller from it.
+    rig = api(scheduler).post(
+        f"{URL}rigs/", {"name": "حفارة 9", "driller": relief.pk}, format="json"
+    )
+    assert rig.json()["driller_name"] == "relief تجريبي"
+
+
+def test_a_driller_reads_the_active_rigs(
+    scheduler: User, driller: User, registrar: User, rigs: list[Rig]
+) -> None:
+    dispatch.save_rig(scheduler, {"is_active": False}, rigs[1])
+    response = api(driller).get(f"{URL}rigs/")
+    assert response.status_code == 200
+    assert [row["name"] for row in response.json()] == ["حفارة 1"]
+    # Viewers still see every rig; nobody else may read them, and a driller
+    # may not change them.
+    assert len(api(scheduler).get(f"{URL}rigs/").json()) == 2
+    assert api(registrar).get(f"{URL}rigs/").status_code == 200
+    outsider = User.objects.create_user("nobody")
+    assert api(outsider).get(f"{URL}rigs/").status_code == 403
+    assert api(driller).post(f"{URL}rigs/", {"name": "x"}).status_code == 403
+    assert (
+        api(driller)
+        .patch(f"{URL}rigs/{rigs[0].pk}/", {"is_active": False}, format="json")
+        .status_code
+        == 403
+    )
+
+
+def test_board_and_route_show_the_stops_engineer(
+    registrar: User,
+    scheduler: User,
+    reviewer: User,
+    driller: User,
+    customer: Customer,
+    rigs: list[Rig],
+) -> None:
+    body = register(registrar, customer)
+    approve_plot(scheduler, body["id"])
+    stop = Stop.objects.get(soil_project_id=body["id"])
+    api(scheduler).patch(
+        f"{URL}dispatch/stops/{stop.pk}/",
+        {"engineer": reviewer.pk, "engineer_check": "الردم"},
+        format="json",
+    )
+    card = lanes(scheduler)[0]["stops"][0]
+    assert card["engineer"] == reviewer.pk
+    assert card["engineer_name"] == "ibrahim تجريبي"
+    assert card["engineer_check"] == "الردم"
+    api(scheduler).post(f"{URL}dispatch/{tomorrow().isoformat()}/approve/")
+    route = api(driller).get(f"{URL}field/route/?date={tomorrow().isoformat()}")
+    on_route = route.json()["stops"][0]
+    assert on_route["engineer_name"] == "ibrahim تجريبي"
+    assert on_route["engineer_check"] == "الردم"

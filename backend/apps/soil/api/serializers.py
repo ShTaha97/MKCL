@@ -3,6 +3,7 @@
 from typing import Any
 
 from django.db.models import Q, QuerySet
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from apps.accounts.models import User
@@ -19,6 +20,7 @@ from ..models import (
     DispatchDay,
     Lane,
     Layer,
+    LogStatus,
     PartyType,
     PayStatus,
     PhotoSlot,
@@ -43,9 +45,12 @@ def _name(user: User | None) -> str:
     return user.display_name or user.username
 
 
-class SoilPersonSerializer(serializers.Serializer[User]):
-    id = serializers.IntegerField()
+class SoilPersonSerializer(serializers.ModelSerializer[User]):
     name = serializers.SerializerMethodField()
+
+    class Meta:
+        model = User
+        fields = ["id", "name"]
 
     def get_name(self, user: User) -> str:
         return _name(user)
@@ -320,6 +325,8 @@ class SoilProjectDetailSerializer(SoilProjectSerializer):
     moves = serializers.SerializerMethodField()
     stamps = serializers.SerializerMethodField()
     has_log = serializers.SerializerMethodField()
+    log_id = serializers.SerializerMethodField()
+    log_status = serializers.SerializerMethodField()
 
     class Meta(SoilProjectSerializer.Meta):
         fields = [
@@ -333,6 +340,8 @@ class SoilProjectDetailSerializer(SoilProjectSerializer):
             "moves",
             "stamps",
             "has_log",
+            "log_id",
+            "log_status",
         ]
 
     def get_moves(self, project: SoilProject) -> list[dict[str, Any]]:
@@ -352,8 +361,27 @@ class SoilProjectDetailSerializer(SoilProjectSerializer):
         ]
         return list(SoilStampSerializer(rows, many=True).data)
 
+    def _log(self, project: SoilProject) -> BoreholeLog | None:
+        """The driller's log, if one was opened (D-138 a)."""
+        try:
+            return project.borehole_log
+        except BoreholeLog.DoesNotExist:
+            return None
+
     def get_has_log(self, project: SoilProject) -> bool:
-        return BoreholeLog.objects.filter(soil_project=project).exists()
+        return self._log(project) is not None
+
+    def get_log_id(self, project: SoilProject) -> int | None:
+        log = self._log(project)
+        return log.pk if log else None
+
+    @extend_schema_field(
+        serializers.ChoiceField(choices=LogStatus.choices, allow_null=True)
+    )
+    def get_log_status(self, project: SoilProject) -> str | None:
+        """work, hold or review; None before the driller arrives."""
+        log = self._log(project)
+        return log.status if log else None
 
 
 class SoilConvertSerializer(SoilProjectWriteSerializer):

@@ -25,6 +25,8 @@ export function soilApi(api: FakeApi, permissions: string[] = REGISTRAR): FakeAp
     json(200, { alerts: [], my_tasks: [], team_tasks: null, cards: [] }),
   );
   api.on('GET /api/v1/ai/status/', () => json(200, { configured: true }));
+  // The route screen reads the rigs for its rig picker.
+  api.on('GET /api/v1/soil/rigs/', () => json(200, []));
   return api;
 }
 
@@ -98,6 +100,8 @@ export function soilProject(overrides: Record<string, unknown> = {}) {
     moves: [{ to: 3, action: 'file_opened', needs_note: false }],
     stamps: [],
     has_log: false,
+    log_id: null,
+    log_status: null,
     ...overrides,
   };
 }

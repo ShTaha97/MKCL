@@ -331,6 +331,8 @@ describe('soil project page', () => {
     const u = await openProject([...DISPATCHER, 'lab.soil.register'], {
       stage: 4,
       has_log: true,
+      log_id: 31,
+      log_status: 'hold',
       plot: 3,
       plot_info: plotInfo,
       moves: [],
@@ -364,6 +366,19 @@ describe('soil project page', () => {
     expect(api.called('POST /api/v1/soil/projects/5/hold/resolve/').at(-1)?.body).toEqual({
       note: 'حضر المالك',
     });
+  });
+
+  it('offers to resolve a hold only while the log is on hold', async () => {
+    await openProject([...DISPATCHER, 'lab.soil.register'], {
+      stage: 4,
+      has_log: true,
+      log_id: 31,
+      log_status: 'work',
+      moves: [],
+    });
+    expect(
+      screen.queryByRole('button', { name: 'حلت المشكلة — إرجاعه إلى التوزيع' }),
+    ).not.toBeInTheDocument();
   });
 
   it('edits the request, sending what changed', async () => {

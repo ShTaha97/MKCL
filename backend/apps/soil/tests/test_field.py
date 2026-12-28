@@ -390,3 +390,46 @@ def test_layer_gate_messages(
         "لوكيشن B1",
         "صور B1 (صورتين على الأقل)",
     ]
+
+
+# P6-F1 (D-138) ------------------------------------------------------------------
+
+
+def test_new_boreholes_start_with_an_empty_layer(
+    registrar: User, scheduler: User, driller: User, customer: Customer, rigs: list[Rig]
+) -> None:
+    stop = ready(registrar, scheduler, customer, boreholes=2)
+    log = post(driller, f"field/stops/{stop.pk}/arrived/").json()
+    layers = [hole["layers"] for hole in log["boreholes"]]
+    assert len(layers) == 2
+    for found in layers:
+        assert len(found) == 1
+        assert found[0]["depth_from"] == "0.00"
+        assert found[0]["depth_to"] is None
+        assert found[0]["soil_type"] == ""
+    # The empty layer is not a description: the gate still asks for one.
+    codes = {(m["borehole"], m["code"]) for m in log["missing"]}
+    assert ("B1", "borehole_undescribed") in codes
+    assert ("B1", "layer_type") not in codes
+    # Arriving again does not add another layer.
+    post(driller, f"field/stops/{stop.pk}/arrived/")
+    assert Layer.objects.filter(borehole__log_id=log["id"]).count() == 2
+
+
+def test_project_shows_its_log_and_status(
+    registrar: User, scheduler: User, driller: User, customer: Customer, rigs: list[Rig]
+) -> None:
+    stop = ready(registrar, scheduler, customer)
+    pk = stop.soil_project_id
+    url = f"{URL}projects/{pk}/"
+    before = api(scheduler).get(url).json()
+    assert before["log_id"] is None and before["log_status"] is None
+    assert before["has_log"] is False
+    log_id = post(driller, f"field/stops/{stop.pk}/arrived/").json()["id"]
+    working = api(scheduler).get(url).json()
+    assert working["log_id"] == log_id and working["log_status"] == "work"
+    post(driller, f"field/stops/{stop.pk}/problem/", {"reason": "occupied"})
+    held = api(scheduler).get(url).json()
+    assert held["log_id"] == log_id and held["log_status"] == "hold"
+    api(scheduler).post(f"{URL}projects/{pk}/hold/resolve/", {}, format="json")
+    assert api(scheduler).get(url).json()["log_status"] == "work"

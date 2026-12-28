@@ -36,6 +36,26 @@ export function clearSection(): void {
   sessionStorage.removeItem(SECTION_STORAGE_KEY);
 }
 
+/** The section a screen belongs to; null for the shared ones (home, master data, admin). */
+export function sectionOfPath(path: string): Section | null {
+  const top = path.split('/')[1] ?? '';
+  if (top === 'barcode') return 'barcode';
+  if (top === 'lab' || top === 'soil') return 'lab';
+  return null;
+}
+
+/** Where to go once a section is chosen: the link first asked for, when that section
+ * allows it, else the section's home. */
+export function afterChoosing(section: Section, wanted: unknown): string {
+  if (typeof wanted !== 'string' || !wanted.startsWith('/') || wanted.startsWith('//')) {
+    return '/';
+  }
+  const path = wanted.split(/[?#]/)[0] ?? '';
+  if (path === '/choose' || path === '/login') return '/';
+  const owner = sectionOfPath(path);
+  return owner === null || owner === section ? wanted : '/';
+}
+
 /** Where to go after signing in. */
 export function landingPath(user: CurrentUser): string {
   if (user.must_change_password) return '/password';

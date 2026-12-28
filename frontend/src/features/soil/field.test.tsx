@@ -118,6 +118,35 @@ describe('driller route', () => {
     );
   });
 
+  it("shows the stop's accompanying engineer", async () => {
+    soilApi(api, DRILLER);
+    route([routeStop({ engineer: 4, engineer_name: 'مهندس تجريبي', engineer_check: 'الردم' })]);
+    goto('/soil/field');
+    renderApp(<App />);
+    const card = await screen.findByRole('listitem', { name: 'TEST-001 — سالم التجريبي' });
+    expect(within(card).getByText(/المهندس المرافق/)).toHaveTextContent(
+      'المهندس المرافق: مهندس تجريبي · الردم',
+    );
+  });
+
+  it('lets a relief driller switch to another rig in service', async () => {
+    soilApi(api, DRILLER);
+    route();
+    api.on('GET /api/v1/soil/rigs/', () =>
+      json(200, [RIG, { ...RIG, id: 2, name: 'حفارة خارج الخدمة', is_active: false }]),
+    );
+    goto('/soil/field');
+    renderApp(<App />);
+    const u = userEvent.setup();
+    await screen.findByRole('listitem', { name: 'TEST-001 — سالم التجريبي' });
+    await u.click(await screen.findByRole('combobox', { name: 'الحفارة' }));
+    expect(screen.queryByRole('option', { name: 'حفارة خارج الخدمة' })).not.toBeInTheDocument();
+    await u.click(await screen.findByRole('option', { name: 'حفارة تجريبية 1' }));
+    await waitFor(() =>
+      expect(api.called('GET /api/v1/soil/field/route/').at(-1)?.query.get('rig')).toBe('1'),
+    );
+  });
+
   it('says when the day is not approved', async () => {
     soilApi(api, DRILLER);
     api.on('GET /api/v1/soil/field/route/', () =>
@@ -173,6 +202,26 @@ describe('driller log', () => {
     await screen.findByRole('heading', { name: 'صور القطعة من الأربع جهات' });
     return u;
   }
+
+  it("opens a new borehole on the server's empty first layer, from 0 m", async () => {
+    const body = soilLog();
+    const [hole] = body.boreholes;
+    const empty = {
+      depth_from: '0.00',
+      depth_to: null,
+      soil_type: '',
+      colour: '',
+      moisture: '',
+      boulders: '',
+      boulders_percent: null,
+      note: '',
+      rqd: '',
+      core_recovery: '',
+    };
+    await openLog({ ...body, boreholes: [{ ...hole, layers: [empty] }] } as typeof body);
+    const layer = screen.getByRole('group', { name: 'B1 — الطبقة 1' });
+    expect(within(layer).getByRole('textbox', { name: 'من (م)' })).toHaveValue('0.00');
+  });
 
   it('lists what is missing per borehole, and saves layers and SPT through the queue', async () => {
     api.on('PATCH /api/v1/soil/field/logs/31/', () => json(200, soilLog()));

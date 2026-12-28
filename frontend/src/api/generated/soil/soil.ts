@@ -41,6 +41,7 @@ import type {
   SoilLog,
   SoilMoveStopRequest,
   SoilNoteRequest,
+  SoilPerson,
   SoilPhotoWriteRequest,
   SoilPlaceRequest,
   SoilPoint,
@@ -736,7 +737,108 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getSoilStopsSwapMutationOptions(options), queryClient);
     }
-    export const getSoilLogsRetrieveUrl = (id: number,) => {
+    export const getSoilDrillersListUrl = () => {
+
+
+
+
+  return `/api/v1/soil/drillers/`
+}
+
+/**
+ * The people who may drive a rig, for the rigs screen (D-138 b).
+ */
+export const soilDrillersList = async ( options?: Parameters<typeof apiFetch>[1]): Promise<SoilPerson[]> => {
+
+  return apiFetch<SoilPerson[]>(getSoilDrillersListUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getSoilDrillersListQueryKey = () => {
+    const queryKey = [
+    `/api/v1/soil/drillers/`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof soilDrillersList>>, ErrorType<unknown>>;
+    }
+
+
+export const getSoilDrillersListQueryOptions = <TData = Awaited<ReturnType<typeof soilDrillersList>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof soilDrillersList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSoilDrillersListQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof soilDrillersList>>> = ({ signal }) => soilDrillersList({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof soilDrillersList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilDrillersList>>, TError> }
+}
+
+export type SoilDrillersListQueryResult = NonNullable<Awaited<ReturnType<typeof soilDrillersList>>>
+export type SoilDrillersListQueryError = ErrorType<unknown>
+
+
+/** The people who may drive a rig, for the rigs screen (D-138 b). */
+export function useSoilDrillersList<TData = Awaited<ReturnType<typeof soilDrillersList>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof soilDrillersList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof soilDrillersList>>,
+          TError,
+          Awaited<ReturnType<typeof soilDrillersList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilDrillersList>>, TError> }
+/** The people who may drive a rig, for the rigs screen (D-138 b). */
+export function useSoilDrillersList<TData = Awaited<ReturnType<typeof soilDrillersList>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof soilDrillersList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof soilDrillersList>>,
+          TError,
+          Awaited<ReturnType<typeof soilDrillersList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilDrillersList>>, TError> }
+/** The people who may drive a rig, for the rigs screen (D-138 b). */
+export function useSoilDrillersList<TData = Awaited<ReturnType<typeof soilDrillersList>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof soilDrillersList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilDrillersList>>, TError> }
+/** The people who may drive a rig, for the rigs screen (D-138 b). */
+export function useSoilDrillersList<TData = Awaited<ReturnType<typeof soilDrillersList>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof soilDrillersList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilDrillersList>>, TError> } {
+
+  const queryOptions = getSoilDrillersListQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilDrillersList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSoilLogsRetrieveUrl = (id: number,) => {
 
 
 
@@ -2686,6 +2788,10 @@ export const useSoilProjectsStage = <TError = ErrorType<unknown>,
   return `/api/v1/soil/rigs/`
 }
 
+/**
+ * All rigs for soil viewers; a driller (relief included, D-138 c) reads the
+ * active ones, to switch rigs on the route.
+ */
 export const soilRigsList = async ( options?: Parameters<typeof apiFetch>[1]): Promise<SoilRig[]> => {
 
   return apiFetch<SoilRig[]>(getSoilRigsListUrl(),
@@ -2731,6 +2837,10 @@ export type SoilRigsListQueryResult = NonNullable<Awaited<ReturnType<typeof soil
 export type SoilRigsListQueryError = ErrorType<unknown>
 
 
+/**
+ * All rigs for soil viewers; a driller (relief included, D-138 c) reads the
+ * active ones, to switch rigs on the route.
+ */
 export function useSoilRigsList<TData = Awaited<ReturnType<typeof soilRigsList>>, TError = ErrorType<unknown>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof soilRigsList>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -2741,6 +2851,10 @@ export function useSoilRigsList<TData = Awaited<ReturnType<typeof soilRigsList>>
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilRigsList>>, TError> }
+/**
+ * All rigs for soil viewers; a driller (relief included, D-138 c) reads the
+ * active ones, to switch rigs on the route.
+ */
 export function useSoilRigsList<TData = Awaited<ReturnType<typeof soilRigsList>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof soilRigsList>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -2751,10 +2865,18 @@ export function useSoilRigsList<TData = Awaited<ReturnType<typeof soilRigsList>>
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilRigsList>>, TError> }
+/**
+ * All rigs for soil viewers; a driller (relief included, D-138 c) reads the
+ * active ones, to switch rigs on the route.
+ */
 export function useSoilRigsList<TData = Awaited<ReturnType<typeof soilRigsList>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof soilRigsList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilRigsList>>, TError> }
+/**
+ * All rigs for soil viewers; a driller (relief included, D-138 c) reads the
+ * active ones, to switch rigs on the route.
+ */
 export function useSoilRigsList<TData = Awaited<ReturnType<typeof soilRigsList>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof soilRigsList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
@@ -2780,6 +2902,10 @@ export const getSoilRigsCreateUrl = () => {
   return `/api/v1/soil/rigs/`
 }
 
+/**
+ * All rigs for soil viewers; a driller (relief included, D-138 c) reads the
+ * active ones, to switch rigs on the route.
+ */
 export const soilRigsCreate = async (soilRigRequest: SoilRigRequest, options?: Parameters<typeof apiFetch>[1]): Promise<SoilRig> => {
 
   return apiFetch<SoilRig>(getSoilRigsCreateUrl(),
@@ -2829,7 +2955,11 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type SoilRigsCreateMutationError = ErrorType<unknown>
     export type SoilRigsCreateMutationVariables = {data: SoilRigRequest}
 
-    export const useSoilRigsCreate = <TError = ErrorType<unknown>,
+    /**
+ * All rigs for soil viewers; a driller (relief included, D-138 c) reads the
+ * active ones, to switch rigs on the route.
+ */
+export const useSoilRigsCreate = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof soilRigsCreate>>, TError,SoilRigsCreateMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof soilRigsCreate>>,

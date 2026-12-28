@@ -202,6 +202,22 @@ describe('dispatch board', () => {
     expect(await screen.findByText(/لا توجد حفارات في الخدمة/)).toBeInTheDocument();
   });
 
+  it("shows a stop's accompanying engineer and what they check", async () => {
+    const engineer = { engineer: 4, engineer_name: 'مهندس تجريبي', engineer_check: 'الردم' };
+    const lanes = [{ id: 21, rig: RIG, is_off: false, stops: [stop(engineer), stop({ id: 12 })] }];
+    await openBoard(DISPATCHER, board({ lanes }));
+    const [card] = screen.getAllByRole('listitem', { name: 'TEST-001 — سالم التجريبي' });
+    expect(within(card as HTMLElement).getByText(/المهندس المرافق/)).toHaveTextContent(
+      'المهندس المرافق: مهندس تجريبي · الردم',
+    );
+    // A stop without an engineer says nothing about one.
+    expect(
+      within(screen.getByRole('region', { name: 'حفارة تجريبية 1' })).getAllByText(
+        /المهندس المرافق/,
+      ),
+    ).toHaveLength(1);
+  });
+
   it('shows a disabled rig that still has stops', async () => {
     const body = board();
     const lanes = body.lanes.map((lane) => (lane.id === 21 ? { ...lane, is_off: true } : lane));
@@ -212,9 +228,10 @@ describe('dispatch board', () => {
 
 describe('rigs', () => {
   it('lists, adds, edits and takes a rig out of service', async () => {
-    soilApi(api, [...DISPATCHER, 'lab.tasks.assign']);
+    // The scheduling role picks the driller without the task-assigning permission (D-138 b).
+    soilApi(api, DISPATCHER);
     api.on('GET /api/v1/soil/rigs/', () => json(200, [RIG, RIG2]));
-    api.on('GET /api/v1/lab/assignees/', () => json(200, [{ id: 3, display_name: 'حفار تجريبي' }]));
+    api.on('GET /api/v1/soil/drillers/', () => json(200, [{ id: 3, name: 'حفار تجريبي' }]));
     api.on('POST /api/v1/soil/rigs/', () => json(201, { ...RIG, id: 3, name: 'حفارة 3' }));
     api.on('PATCH /api/v1/soil/rigs/2/', () => json(200, RIG2));
     goto('/soil/rigs');
@@ -248,9 +265,10 @@ describe('rigs', () => {
     );
   });
 
-  it('cannot pick a driller without the assigning permission', async () => {
+  it('leaves the driller empty when none is picked, and shows field errors', async () => {
     soilApi(api, DISPATCHER);
     api.on('GET /api/v1/soil/rigs/', () => json(200, []));
+    api.on('GET /api/v1/soil/drillers/', () => json(200, []));
     api.on('POST /api/v1/soil/rigs/', () =>
       json(400, {
         code: 'invalid',
@@ -264,10 +282,11 @@ describe('rigs', () => {
     expect(await screen.findByText('لا توجد حفارات بعد.')).toBeInTheDocument();
     await u.click(screen.getByRole('button', { name: 'إضافة حفارة' }));
     const dialog = await screen.findByRole('dialog');
-    expect(within(dialog).getByText(/تعيين الحفار يحتاج صلاحية/)).toBeInTheDocument();
+    expect(within(dialog).getByRole('combobox', { name: /الحفار/ })).toBeInTheDocument();
     await u.type(within(dialog).getByRole('textbox', { name: 'اسم الحفارة' }), 'مكررة');
     await u.click(within(dialog).getByRole('button', { name: 'إضافة' }));
     expect(await within(dialog).findByText('هذه القيمة مستخدمة من قبل.')).toBeInTheDocument();
-    expect(api.called('POST /api/v1/soil/rigs/')[0]?.body).not.toHaveProperty('driller');
+    expect(api.called('POST /api/v1/soil/rigs/')[0]?.body).toMatchObject({ driller: null });
+    expect(api.called('GET /api/v1/soil/drillers/')).toHaveLength(1);
   });
 });

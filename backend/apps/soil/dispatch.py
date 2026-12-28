@@ -14,7 +14,7 @@ from collections.abc import Iterable, Mapping
 from typing import Any
 
 from django.db import transaction
-from django.db.models import Max, Q
+from django.db.models import Max, Q, QuerySet
 from django.utils import timezone
 
 from apps.accounts.models import User
@@ -73,6 +73,16 @@ def _project_log(project: SoilProject | None, level: str, text: str) -> None:
 
 
 # Rigs -------------------------------------------------------------------------
+
+
+def drillers() -> QuerySet[User]:
+    """Active people who hold `lab.soil.drill`, for a rig's driller (D-138 b)."""
+    users = User.objects.filter(is_active=True)
+    holders = users.filter(
+        Q(is_superuser=True)
+        | Q(roles__permissions__code=DRILL_CODE, roles__permissions__is_active=True)
+    )
+    return holders.distinct().order_by("display_name", "username")
 
 
 @transaction.atomic

@@ -48,6 +48,7 @@ urlpatterns = [
     ),
     path("rigs/", views.RigListView.as_view(), name="soil-rigs"),
     path("rigs/<int:pk>/", views.RigDetailView.as_view(), name="soil-rig"),
+    path("drillers/", views.DrillerListView.as_view(), name="soil-drillers"),
     path(
         "dispatch/<isodate:day>/", views.BoardView.as_view(), name="soil-dispatch-day"
     ),

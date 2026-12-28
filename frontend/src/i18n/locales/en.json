@@ -1150,6 +1150,7 @@
       "resolved": "The problem was solved and the project is back in dispatch."
     },
     "dispatch": {
+      "engineer": "Accompanying engineer",
       "plotUnapproved": "Boundary not approved",
       "up": "Earlier",
       "down": "Later",
@@ -1206,7 +1207,6 @@
       "orderHint": "Its column's place on the dispatch board.",
       "driller": "Driller",
       "drillerHint": "Who drives it; their route opens on it.",
-      "drillerReadOnly": "Assigning the driller needs the task-assigning permission.",
       "active": "In service",
       "activeHint": "A rig out of service is left off the coming days' boards.",
       "intro": "The lab's rigs and their drillers. A rig is never deleted; it is taken out of service.",

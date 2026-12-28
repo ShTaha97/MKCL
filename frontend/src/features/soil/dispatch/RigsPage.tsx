@@ -14,13 +14,16 @@ import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { useLabAssignees } from '@/api/generated/lab/lab';
 import type { SoilRig } from '@/api/generated/model';
-import { soilRigsCreate, soilRigsPartialUpdate, useSoilRigsList } from '@/api/generated/soil/soil';
+import {
+  soilRigsCreate,
+  soilRigsPartialUpdate,
+  useSoilDrillersList,
+  useSoilRigsList,
+} from '@/api/generated/soil/soil';
 import adminClasses from '@/features/admin/admin.module.css';
 import { QueryPending } from '@/features/admin/QueryPending';
 import { FormDialog } from '@/features/master/FormDialog';
-import { useCan } from '@/features/master/shared';
 import { errorMessage, fieldErrors } from '@/i18n/errors';
 
 import { useRefreshSoil } from '../shared';
@@ -35,11 +38,9 @@ function RigForm({
   onDone: () => void;
 }) {
   const { t } = useTranslation();
-  const can = useCan();
   const refresh = useRefreshSoil();
-  // The driller list is the lab's members, which only task assigners may read.
-  const mayPick = can('lab.tasks.assign');
-  const { data: people } = useLabAssignees({ query: { enabled: mayPick } });
+  // Everyone who may drill; the screen is the dispatcher's, who may read them (D-138 b).
+  const { data: people } = useSoilDrillersList();
   const [name, setName] = useState(rig?.name ?? '');
   const [order, setOrder] = useState<number | string>(rig?.order ?? 0);
   const [active, setActive] = useState(rig?.is_active ?? true);
@@ -50,7 +51,7 @@ function RigForm({
         name: name.trim(),
         order: typeof order === 'number' ? order : 0,
         is_active: active,
-        ...(mayPick && { driller: driller ? Number(driller) : null }),
+        driller: driller ? Number(driller) : null,
       };
       return rig ? soilRigsPartialUpdate(rig.id, data) : soilRigsCreate(data);
     },
@@ -64,7 +65,7 @@ function RigForm({
   const label = (key: string) => t(`soil.rigs.${key}`);
   const options = (people ?? []).map((person) => ({
     value: String(person.id),
-    label: person.display_name,
+    label: person.name,
   }));
   if (rig?.driller && !options.some((option) => option.value === String(rig.driller))) {
     options.push({ value: String(rig.driller), label: rig.driller_name });
@@ -97,29 +98,17 @@ function RigForm({
         error={errors.order?.join(' ')}
         onChange={setOrder}
       />
-      {mayPick ? (
-        <Select
-          label={label('driller')}
-          description={label('drillerHint')}
-          clearable
-          searchable
-          data={options}
-          value={driller}
-          error={errors.driller?.join(' ')}
-          onChange={setDriller}
-          comboboxProps={{ hideDetached: false }}
-        />
-      ) : (
-        <Text size="sm" c="dimmed">
-          {label('drillerReadOnly')}
-          {rig?.driller_name && (
-            <>
-              {' '}
-              <bdi>{rig.driller_name}</bdi>
-            </>
-          )}
-        </Text>
-      )}
+      <Select
+        label={label('driller')}
+        description={label('drillerHint')}
+        clearable
+        searchable
+        data={options}
+        value={driller}
+        error={errors.driller?.join(' ')}
+        onChange={setDriller}
+        comboboxProps={{ hideDetached: false }}
+      />
       <Checkbox
         label={label('active')}
         description={label('activeHint')}

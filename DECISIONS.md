@@ -1051,3 +1051,33 @@ Do not reopen an answered decision unless the owner asks.
   - (e) Show a stop's engineer.
   
   **Later (PROGRESS.md):** (f) logs created when the day is approved, so the first offline "arrived" can open the log.
+
+## D-139: Phase 7 (soil lifecycle B) decisions
+- **Date:** 2026-12-28
+- **Answer:**
+  1. **Borehole log sheet:** a print page in the browser for now, as in the old system. A saved Arabic + English PDF comes later (PROGRESS.md).
+  2. **Workflow:**
+     - A writer can be assigned only after at least one settlement calculation is done or its Excel file uploaded (rock: the uploaded file).
+     - The manual moves for stages 5–9 are removed (ends D-137 #10); only the real actions move a project, and send-backs with a reason stay.
+     - The working file after review is chased by a task and an alert (red after 24 h) but does not block final approval.
+  3. **Stamp:** 60 pt QR, first page, bottom-left, **18 pt** margin (fix `stamp.margin_pt` from 24), caption `[TRIAL ]MG-n YYYY-MM-DD`, set in lab settings. A change applies only to reports issued afterwards; there is no re-stamp.
+  4. **Trial reports** resolve on the public QR page with a red "trial, not an official report" notice, and the stamp says TRIAL.
+  5. **Issued reports** live on the soil project and are verified by the same public QR page with a random 80-bit code; they are not added to the Barcode list. The final approver can issue a corrected copy under the same QR, which always opens the latest approved copy.
+  6. **Checklists:** writer 9 items, reviewer the same plus "calculations"; all boxes are required, with no scroll-to-end lock.
+  7. **Summary and payment:** the description and review staff, the lab manager and final approvers may edit the summary before final approval, each with a reason and logged. Final approval freezes it. An unpaid project needs a written, recorded reason for final approval.
+  8. **Defaults, as in the old system:**
+     - Density/consistency is suggested from SPT and fracturing from RQD. The engineer can override, and the driller's type is kept.
+     - Log approval is blocked until every layer is described. A description can be copied from another borehole.
+     - "Request samples" gives the driller a dated task and holds the log until the samples arrive.
+     - The log approval form takes D, q, fill, gravel, water, 6 checks and a pasted engineer message (a text rule, no AI).
+     - Approving the log creates the calculation task and a prefilled settlement set. The English header is typed by staff.
+     - The writer is chosen with a due date. Reports are PDF with numbered versions, and returns are counted.
+     - A final rejection goes back to stage 8 with a reason.
+     - The final-approval cards show payment, writer, lateness, returns and days since the site visit.
+     - No new permissions.
+
+## D-140: P6-F1 fixes approved; two small gaps go to Phase 7
+- **Date:** 2026-12-28
+- **Answer:** **Approved and committed.** This covers fixes a–e (D-138) and the direct-link fix: a signed-in admin who opens a link reaches it after choosing a section, if that section allows it. **Added to the Phase 7 scope:**
+  1. Choose a stop's accompanying engineer on the dispatch board.
+  2. Keep a direct link through sign-in, so a signed-out user lands on it after signing in.

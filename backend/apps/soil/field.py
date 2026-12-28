@@ -141,8 +141,13 @@ def _new_log(project: SoilProject, stop: Stop, actor: User) -> BoreholeLog:
         soil_project=project, defaults={"stop": stop, "arrived_by": actor}
     )
     if created:
+        # Each borehole starts with one empty layer from 0 m (D-138 d), as the
+        # driller's "add borehole" does on the device.
         for index in range(max(1, project.boreholes)):
-            Borehole.objects.create(log=log, name=f"B{index + 1}", position=index)
+            hole = Borehole.objects.create(
+                log=log, name=f"B{index + 1}", position=index
+            )
+            Layer.objects.create(borehole=hole, position=0, depth_from=0)
     return log
 
 

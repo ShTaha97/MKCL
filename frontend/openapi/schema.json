@@ -5553,6 +5553,35 @@
         }
       }
     },
+    "/api/v1/soil/drillers/": {
+      "get": {
+        "operationId": "soilDrillersList",
+        "description": "The people who may drive a rig, for the rigs screen (D-138 b).",
+        "tags": [
+          "soil"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SoilPerson"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/v1/soil/field/logs/{id}/": {
       "get": {
         "operationId": "soilLogsRetrieve",
@@ -6758,6 +6787,7 @@
     "/api/v1/soil/rigs/": {
       "get": {
         "operationId": "soilRigsList",
+        "description": "All rigs for soil viewers; a driller (relief included, D-138 c) reads the\nactive ones, to switch rigs on the route.",
         "tags": [
           "soil"
         ],
@@ -6784,6 +6814,7 @@
       },
       "post": {
         "operationId": "soilRigsCreate",
+        "description": "All rigs for soil viewers; a driller (relief included, D-138 c) reads the\nactive ones, to switch rigs on the route.",
         "tags": [
           "soil"
         ],
@@ -12545,6 +12576,23 @@
           }
         }
       },
+      "SoilPerson": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "name": {
+            "type": "string",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
       "SoilPhoto": {
         "type": "object",
         "properties": {
@@ -13120,6 +13168,23 @@
           "has_log": {
             "type": "boolean",
             "readOnly": true
+          },
+          "log_id": {
+            "type": "integer",
+            "nullable": true,
+            "readOnly": true
+          },
+          "log_status": {
+            "nullable": true,
+            "readOnly": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SoilLogStatusEnum"
+              },
+              {
+                "$ref": "#/components/schemas/NullEnum"
+              }
+            ]
           }
         },
         "required": [
@@ -13133,7 +13198,9 @@
           "events",
           "has_log",
           "id",
+          "log_id",
           "log_lines",
+          "log_status",
           "mg",
           "moves",
           "plot_info",

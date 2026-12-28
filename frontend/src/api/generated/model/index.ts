@@ -181,6 +181,7 @@ export * from './soilLogStatusEnum';
 export * from './soilMoveStopRequest';
 export * from './soilNewCustomerRequest';
 export * from './soilNoteRequest';
+export * from './soilPerson';
 export * from './soilPhoto';
 export * from './soilPhotoWriteRequest';
 export * from './soilPlaceRequest';

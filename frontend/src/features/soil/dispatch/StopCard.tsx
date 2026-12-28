@@ -91,6 +91,17 @@ export function StopCard({
           {[stop.district, stop.note].filter(Boolean).join(' · ')}
         </Text>
       )}
+      {stop.engineer_name && (
+        <Text size="sm">
+          {label('engineer')}: <bdi>{stop.engineer_name}</bdi>
+          {stop.engineer_check && (
+            <>
+              {' · '}
+              <bdi>{stop.engineer_check}</bdi>
+            </>
+          )}
+        </Text>
+      )}
       {stop.problem && (
         <Text size="sm" c="clay">
           <bdi>{stop.problem}</bdi>

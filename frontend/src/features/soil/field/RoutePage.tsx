@@ -11,7 +11,6 @@ import type { ReasonEnum, SoilRoute, SoilRouteStop } from '@/api/generated/model
 import { useSoilFieldRoute, useSoilRigsList } from '@/api/generated/soil/soil';
 import { QueryPending } from '@/features/admin/QueryPending';
 import { FormDialog } from '@/features/master/FormDialog';
-import { useCan } from '@/features/master/shared';
 import { loadDraft, saveDraft } from '@/features/offline/draftStore';
 import { enqueue } from '@/features/offline/resendQueue';
 import { SyncStatusBadge } from '@/features/offline/SyncStatusBadge';
@@ -141,6 +140,17 @@ function StopCard({
           <bdi>{stop.note}</bdi>
         </Text>
       )}
+      {stop.engineer_name && (
+        <Text>
+          {t('soil.dispatch.engineer')}: <bdi>{stop.engineer_name}</bdi>
+          {stop.engineer_check && (
+            <>
+              {' · '}
+              <bdi>{stop.engineer_check}</bdi>
+            </>
+          )}
+        </Text>
+      )}
       {stop.problem && (
         <Text c="clay">
           <bdi>{stop.problem}</bdi>
@@ -213,13 +223,13 @@ function StopCard({
 
 export function RoutePage() {
   const { t } = useTranslation();
-  const can = useCan();
   const items = useFieldQueue();
   const [day, setDay] = useState(today);
   const [rig, setRig] = useState<string | null>(null);
   const [kept, setKept] = useState<SoilRoute | null>(null);
-  const mayPickRig = can('lab.soil.view');
-  const { data: rigs } = useSoilRigsList({ query: { enabled: mayPickRig } });
+  // Any driller may switch rigs, e.g. a relief driller (D-138 c); in-service rigs only.
+  const { data: allRigs } = useSoilRigsList();
+  const rigs = (allRigs ?? []).filter((item) => item.is_active !== false);
   const { data, error, refetch, isFetching } = useSoilFieldRoute(
     { date: day, ...(rig && { rig: Number(rig) }) },
     { query: { staleTime: 0, retry: false } },
@@ -257,7 +267,7 @@ export function RoutePage() {
             if (value) setDay(value);
           }}
         />
-        {mayPickRig && rigs && rigs.length > 0 && (
+        {rigs.length > 0 && (
           <Select
             label={label('rig')}
             placeholder={label('myRig')}

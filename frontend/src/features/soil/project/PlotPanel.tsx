@@ -43,8 +43,8 @@ export function PlotPanel({ project, onChanged }: PlotPanelProps) {
   const failed = link.error ?? approve.error;
   const mayLink = can('lab.soil.register') && can('master.plot.edit');
   const mayApprove = can('master.plot.approve');
-  // The driller's hold shows in the log lines; the server refuses when there is none.
-  const mayResolve = can('lab.soil.dispatch') && project.stage === 4 && project.has_log;
+  // Only while the driller's log is on hold (D-138 a).
+  const mayResolve = can('lab.soil.dispatch') && project.log_status === 'hold';
 
   return (
     <section className={adminClasses.section} aria-labelledby="soil-plot">

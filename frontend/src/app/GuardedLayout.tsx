@@ -40,7 +40,8 @@ const TITLES: Partial<Record<string, string>> = {
 export function GuardedLayout() {
   const { t } = useTranslation();
   const { data: user, isPending, error, refetch } = useCurrentUser();
-  const path = useLocation().pathname.replace(/(?<=.)\/+$/, '');
+  const location = useLocation();
+  const path = location.pathname.replace(/(?<=.)\/+$/, '');
   const section = user ? currentSection(user) : null;
 
   // Someone with a single section never chooses it, so remember it here.
@@ -71,7 +72,11 @@ export function GuardedLayout() {
     return path === '/password' ? <Outlet /> : <Navigate to="/password" replace />;
   }
   if (path === '/choose') return <Outlet />;
-  if (needsSectionChoice(user)) return <Navigate to="/choose" replace />;
+  if (needsSectionChoice(user)) {
+    // Remember the link asked for, to go there once the section is chosen.
+    const from = `${location.pathname}${location.search}${location.hash}`;
+    return <Navigate to="/choose" replace state={{ from }} />;
+  }
 
   // A detail page takes its parent's title.
   const title = TITLES[path] ?? TITLES[path.replace(/\/[^/]+$/, '')] ?? 'app.name';

@@ -43,6 +43,7 @@ _PLOT_LINK = requires("lab.soil.view", "lab.soil.register", "master.plot.edit")
 _CONVERT = requires("lab.inbox.manage", "lab.soil.register")
 _DRILL = requires("lab.soil.drill")
 _FIELD_READ = requires_any("lab.soil.drill", "lab.soil.view")
+_RIGS_READ = requires_any("lab.soil.view", "lab.soil.drill")
 _LAB = requires("lab.access")
 
 MONEY_FIELDS = s.MONEY_FIELDS
@@ -86,7 +87,10 @@ def _project(pk: int) -> SoilProject:
 
 def _detail(request: Request, pk: int, code: int = status.HTTP_200_OK) -> Response:
     project = get_object_or_404(
-        _projects().prefetch_related("stage_events__actor", "log_lines"), pk=pk
+        _projects()
+        .select_related("borehole_log")
+        .prefetch_related("stage_events__actor", "log_lines"),
+        pk=pk,
     )
     body = s.SoilProjectDetailSerializer(project, context=_context(request)).data
     return Response(body, status=code)
@@ -380,14 +384,22 @@ class InboxConvertView(_SoilView):
     ),
 )
 class RigListView(_SoilView, ListAPIView[Rig]):
+    """All rigs for soil viewers; a driller (relief included, D-138 c) reads the
+    active ones, to switch rigs on the route."""
+
     serializer_class = s.SoilRigSerializer
     pagination_class = None
-    queryset = Rig.objects.select_related("driller")
 
     def get_permissions(self) -> list[Any]:
         if self.request.method == "POST":
             return [_DISPATCH()]
-        return [*super().get_permissions()]
+        return [_RIGS_READ()]
+
+    def get_queryset(self) -> QuerySet[Rig]:
+        rigs = Rig.objects.select_related("driller")
+        if "lab.soil.view" not in codes_for(_actor(self.request)):
+            rigs = rigs.filter(is_active=True)
+        return rigs
 
     def post(self, request: Request) -> Response:
         data = _validated(s.SoilRigSerializer, request.data)
@@ -408,6 +420,19 @@ class RigDetailView(_SoilView):
         data = _validated(s.SoilRigSerializer, request.data, partial=True)
         rig = dispatch.save_rig(_actor(request), data, rig, request=request)
         return Response(s.SoilRigSerializer(rig).data)
+
+
+class DrillerListView(_SoilView):
+    """The people who may drive a rig, for the rigs screen (D-138 b)."""
+
+    permission_classes = [_DISPATCH]
+
+    @extend_schema(
+        operation_id="soilDrillersList",
+        responses={200: s.SoilPersonSerializer(many=True)},
+    )
+    def get(self, request: Request) -> Response:
+        return Response(s.SoilPersonSerializer(dispatch.drillers(), many=True).data)
 
 
 def _board(day: datetime.date) -> Response:

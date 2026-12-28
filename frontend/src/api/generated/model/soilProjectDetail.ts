@@ -4,9 +4,11 @@
  * MKCL One API
  * OpenAPI spec version: 0.1.0
  */
+import type { NullEnum } from './nullEnum';
 import type { PartyTypeEnum } from './partyTypeEnum';
 import type { PayStatusEnum } from './payStatusEnum';
 import type { PriorityEnum } from './priorityEnum';
+import type { SoilLogStatusEnum } from './soilLogStatusEnum';
 import type { SoilPlotBrief } from './soilPlotBrief';
 import type { SoilProjectDetailMovesItem } from './soilProjectDetailMovesItem';
 import type { SoilProjectDetailStampsItem } from './soilProjectDetailStampsItem';
@@ -109,4 +111,7 @@ export interface SoilProjectDetail {
   /** Who did each stage: final approvers only (spec §6). */
   readonly stamps: readonly SoilProjectDetailStampsItem[];
   readonly has_log: boolean;
+  /** @nullable */
+  readonly log_id: number | null;
+  readonly log_status: SoilLogStatusEnum | NullEnum | null;
 }
