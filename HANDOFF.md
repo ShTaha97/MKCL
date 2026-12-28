@@ -71,7 +71,7 @@ Rebuild **MKCL One**, the internal management system of Majaz Al-Khalij Co. Ltd.
 - [x] P1-T11 e2e and acceptance: `manage.py e2e_seed` (dev only, D-078), `/auth/me` 204 for visitors (D-079), Playwright signs in for real; `e2e/phase1.spec.ts` covers sign-in, chooser, add user → temporary password → forced change → suspension, and the request guards through the Vite proxy. 26 e2e tests.
 - [x] Phase 1 closed and merged to main (D-080).
 - [x] P2-T01 master-data model: app `apps.master` (Customer with fixed code and encrypted ID/CR, EngineeringOffice, Plot unique by normalised city + key with owner chain and approval, Project), services with audit, delete-or-archive, shared `master.*` permissions replacing the barcode codes (D-082..D-099).
-- [ ] **Now:** P2-T02 committed. Working mode D-107..D-109 applies: breadth at acceptable quality, cPanel hosting active with the VPS setup kept, one survey per phase, e2e at phase end. Record finished and left-out work per phase in PROGRESS.md; do **not** edit the ROADMAP to fit. Next: the cPanel hosting survey (D-110+), then P2-T03 screens and P2-T04 e2e.
+- [ ] **Now:** Fast mode (D-107..D-109; cPanel active, D-108..D-113, D-120). Committed: P2-T01..T03, H-01 cPanel profile, P3 backend T01–T06. In progress, uncommitted: P3-T07 barcode screens (`frontend/src/features/barcode`) and P4 (verifier, photos, generator, importer, check). The P4 frontend lives in `features/verify` with `strings.ts`, to be wired into `App.tsx`, the shell and the locales by Opus. Then: P2-T04 + P3-T08 e2e at phase end, then Phase 5+. PROGRESS.md is the per-phase ledger.
 
 ## Quick start for a new session
 1. `pnpm diagnose`: is the environment OK? Docker running, disk space.
