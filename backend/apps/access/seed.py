@@ -32,17 +32,17 @@ BARCODE_MANAGER = codes(
     "barcode.report.view_all",
     "barcode.report.create",
     "barcode.report.manage",
-    "barcode.customer.create",
-    "barcode.customer.view_ids",
+    "master.customer.create",
+    "master.customer.view_ids",
 )
 BARCODE_FULL = codes(
     "barcode.report.edit_people",
     "barcode.report.replace_file",
     "barcode.report.view_versions",
     "barcode.report.delete",
-    "barcode.customer.edit",
-    "barcode.project.delete",
-    "barcode.office.manage",
+    "master.customer.edit",
+    "master.project.delete",
+    "master.office.manage",
     "barcode.type.manage",
 )
 
@@ -119,7 +119,8 @@ SEEDED_ROLES: tuple[RoleSpec, ...] = (
         "lab_manager",
         "Lab manager",
         "مدير المختبر",
-        LAB_ALL - {"lab.final_approve"},
+        (LAB_ALL - {"lab.final_approve"})
+        | codes("master.plot.edit", "master.plot.approve"),
     ),
     RoleSpec(
         "lab_executive",
@@ -132,13 +133,20 @@ SEEDED_ROLES: tuple[RoleSpec, ...] = (
             "lab.tasks.assign",
             "lab.money.view",
             "lab.soil.view",
+            "master.plot.approve",
         ),
     ),
     RoleSpec(
         "soil_registration",
         "Soil: project registration",
         "التربة: تسجيل المشاريع",
-        codes("lab.access", "lab.soil.view", "lab.soil.register", "lab.money.view"),
+        codes(
+            "lab.access",
+            "lab.soil.view",
+            "lab.soil.register",
+            "lab.money.view",
+            "master.plot.edit",
+        ),
     ),
     RoleSpec(
         "soil_scheduling",
@@ -163,6 +171,7 @@ SEEDED_ROLES: tuple[RoleSpec, ...] = (
             "lab.soil.review",
             "lab.soil.calculate",
             "lab.money.view",
+            "master.plot.approve",
         ),
     ),
     RoleSpec(

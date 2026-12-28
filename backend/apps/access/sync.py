@@ -5,6 +5,8 @@ import logging
 from django.db import transaction
 from django.db.models import Q
 
+from apps.core import audit
+
 # The modules, not their contents: both are read at call time.
 from . import catalogue, seed
 from .models import Permission, Role
@@ -27,6 +29,7 @@ def sync_permissions() -> None:
         )
     codes = [spec.code for spec in catalogue.CATALOGUE]
     Permission.objects.exclude(code__in=codes).update(is_active=False)
+    _move_renamed_codes()
 
     # An existing role belongs to the admins: it is never modified here.
     existing = set(Role.objects.values_list("key", flat=True))
@@ -49,3 +52,27 @@ def sync_permissions() -> None:
             is_seeded=True,
         )
         role.permissions.set(Permission.objects.filter(code__in=role_spec.permissions))
+
+
+def _move_renamed_codes() -> None:
+    """Gives roles holding a retired code its replacement (D-090).
+
+    The one change the sync makes to existing roles. The old code is taken off, so
+    a later sync finds nothing to do and an admin's removal of the new one stays.
+    """
+    holders = Role.objects.filter(permissions__code__in=catalogue.RENAMED).values("pk")
+    for role in Role.objects.select_for_update().filter(pk__in=holders):
+        before = sorted(role.permissions.values_list("code", flat=True))
+        old = [code for code in before if code in catalogue.RENAMED]
+        new = [catalogue.RENAMED[code] for code in old]
+        role.permissions.add(*Permission.objects.filter(code__in=new))
+        role.permissions.remove(*Permission.objects.filter(code__in=old))
+        audit.record(
+            "access.role.updated",
+            target=role,
+            before={"permissions": before},
+            after={
+                "permissions": sorted(role.permissions.values_list("code", flat=True))
+            },
+            meta={"reason": "catalogue_rename"},
+        )

@@ -650,3 +650,126 @@ Do not reopen an answered decision unless the owner asks.
 - **Question:** P1-T11 done and every check passes. Close Phase 1?
 - **Options:** Commit, merge to main / Commit, keep branch / Review first
 - **Answer:** **Commit and merge.** Phase 1 (platform core) is done; main is fast-forwarded to `feat/p1-platform-core`, as for Phase 0 (D-037). Next: propose Phase 2 (unified master data).
+
+## D-081: Phase 2 starts with model questions
+- **Date:** 2026-12-28
+- **Question:** How to start Phase 2 (unified master data)?
+- **Options:** Model questions first / Opus drafts, owner approves / Pause here
+- **Answer:** **Model questions first.** Opus reads PROJECT_SUMMARY.md, the project report and the old code's structure (never customer records), then asks short surveys on the domain model before any spec. After that, the Phase 1 method: Opus specs and tests, Sonnet builds, owner approval per task.
+
+## D-082: Every customer has a code
+- **Date:** 2026-12-28
+- **Question:** Who gets the 5-letter + 4-digit customer code?
+- **Options:** Every customer, auto / Lab customers only / Drop the code
+- **Answer:** **Every customer**, imported barcode customers included, gets a random unique code at creation (5 letters A–Z without I and O, then 4 digits 1000–9999). It never changes.
+
+## D-083: One permission to see ID/CR numbers
+- **Date:** 2026-12-28
+- **Question:** Who may see a customer's national ID / CR number?
+- **Options:** One permission, both sections / Per section
+- **Answer:** **One permission everywhere** (barcode, lab, search, exports). Without it the number is masked (last 4 digits only) and the full value never reaches the browser.
+
+## D-084: The office lives on the project
+- **Date:** 2026-12-28
+- **Question:** Where does the engineering office live?
+- **Options:** On the project / On the customer only / Both, independent
+- **Answer:** **On the project** (and so on its reports and services). A customer may have a usual office, used only as the default for new projects.
+
+## D-085: Duplicate customers
+- **Date:** 2026-12-28
+- **Question:** What to do about duplicate customers?
+- **Options:** Warn on name/mobile, block same ID / Warn only / Block name and ID
+- **Answer:** **Warn, and block only the same ID/CR.** A similar name (after Arabic normalisation) or the same mobile (phone key) shows a warning listing the matches; the same ID/CR number is refused.
+
+## D-086: A plot is unique per city
+- **Date:** 2026-12-28
+- **Question:** How unique is a plot key (plan digits + `#` + normalised plot)?
+- **Options:** Unique per city / Unique everywhere
+- **Answer:** **Per city.** City + plot key identifies a plot; the city defaults to Madinah.
+
+## D-087: Plot owners are names with an optional customer link
+- **Date:** 2026-12-28
+- **Question:** What is an owner in a plot's owner chain?
+- **Options:** Name, optional customer link / Always a customer
+- **Answer:** **A name as on the deed**, with an optional link to a customer and a "since" date. The chain keeps current and previous owners.
+
+## D-088: A project is a customer's job on a plot
+- **Date:** 2026-12-28
+- **Question:** What is the Project that reports and lab services link to?
+- **Options:** A customer's job on a plot / One per service
+- **Answer:** **A customer's job:** name, customer, office (D-084), optional plot, district. One project collects many barcode reports and lab services (MG, MGFD, MGDL, CN, SMP), each with its own number.
+
+## D-089: Delete unused records, archive the rest
+- **Date:** 2026-12-28
+- **Question:** How are customers, offices, plots and projects deleted?
+- **Options:** Delete unused, archive the rest / Archive only
+- **Answer:** **A record nothing points to may be deleted** (by those allowed); anything linked can only be archived: hidden from pickers, still shown where it is used, and restorable.
+
+## D-090: One shared set of master-data permissions
+- **Date:** 2026-12-28
+- **Question:** Master data is shared by both sections; what about the barcode-only codes?
+- **Options:** One shared set / Keep per section
+- **Answer:** **One shared `master.*` set** used by both sections: add customers, edit customers, see customer ID numbers, delete projects, manage offices, edit plots, approve plots. The old `barcode.customer.*`, `barcode.project.delete` and `barcode.office.manage` codes are retired, and every role that held them gets the matching new codes (a data migration, audited).
+
+## D-091: Anyone in either section can view master data
+- **Date:** 2026-12-28
+- **Question:** Who can see the customers, offices, plots and projects lists?
+- **Options:** Anyone in either section / A view permission
+- **Answer:** **Anyone with barcode or lab access** can search and view them (ID numbers masked per D-083). Adding, editing, archiving and deleting need their own permissions.
+
+## D-092: Plot register and approval in Phase 2
+- **Date:** 2026-12-28
+- **Question:** How much of plots belongs in Phase 2?
+- **Options:** Register + approval now / Register only / Everything now
+- **Answer:** **The register and its approval.** City, plan, plot, district, ID type, deed number, area, coordinates, owner chain, and approval (any edit cancels it). AI deed reading, maps, boundaries and KML come with the soil-lab phase.
+
+## D-093: Customer phones
+- **Date:** 2026-12-28
+- **Question:** How many phone numbers does a customer have?
+- **Options:** One mobile + optional second / One mobile / Any number of contacts
+- **Answer:** **A main mobile and an optional second number**; phone search matches both (phone key, D-055).
+
+## D-094: P2-T01 model approved
+- **Date:** 2026-12-28
+- **Question:** Go ahead with the drafted master-data model?
+- **Options:** Go with this model / Change something
+- **Answer:** **Go.** Opus writes the spec and tests, Sonnet builds.
+  - Customer: code (fixed), name, kind (individual / company / government / engineering office / other), ID/CR, mobile, second mobile, e-mail, usual office, notes, archived.
+  - EngineeringOffice: name, CR, contact, phone, e-mail, archived.
+  - Plot (unique by city + plot key): city (Madinah default), plan, plot, district, ID type (deed / investment / plan + site / coordinates only), deed number and date, area m², lat/lng, approved by/on (any edit cancels it); owners: name, optional customer, since, current or previous.
+  - Project: name, customer, office, optional plot, district, archived; barcode reports and lab services link to it in later phases.
+  - Every record keeps legacy ids for the importer and created/updated by and at, and every change is audited.
+
+## D-095: ID/CR numbers are encrypted at rest
+- **Date:** 2026-12-28
+- **Question:** How are ID/CR numbers stored?
+- **Options:** Encrypted / Plain text
+- **Answer:** **Encrypted** with the secrets key (D-052), plus a keyed hash for duplicate blocking (D-085) and exact search. A database copy alone does not reveal them. Searching by ID needs the full number.
+
+## D-096: Cities are compared after normalisation
+- **Date:** 2026-12-28
+- **Question:** Plot cities were compared exactly as typed. How should they match?
+- **Options:** Normalise spelling / Fixed city list / Exact, as now
+- **Answer:** **Normalised.** A plot is unique by the city's search key (same Arabic normalisation as search) + plot key; the city is still shown as typed.
+
+## D-097: Master-data API rules
+- **Date:** 2026-12-28
+- **Question:** Which permission each master-data action needs.
+- **Options:** Accept / Change
+- **Answer:** **Accepted.**
+  - Projects: anyone in either section adds and edits; deleting or archiving needs `master.project.delete`.
+  - Offices: add, edit, archive and delete need `master.office.manage`.
+  - Plots: add, edit, owners, archive and delete need `master.plot.edit`; approving needs `master.plot.approve`.
+  - Customers: adding needs `master.customer.create`; editing, archiving and deleting need `master.customer.edit`.
+
+## D-098: Default plot roles
+- **Date:** 2026-12-28
+- **Question:** Which default roles get the plot permissions?
+- **Options:** OK / Change
+- **Answer:** **As proposed.** `master.plot.edit` goes to seeded roles holding `lab.soil.register`; `master.plot.approve` to seeded roles holding `lab.soil.review` or `lab.final_approve`. Roles already in a running database get them only when an admin adds them.
+
+## D-099: P2-T01 committed
+- **Date:** 2026-12-28
+- **Question:** Commit P2-T01 once the city rule is in and the full check passes?
+- **Options:** Commit / Review first
+- **Answer:** **Commit**, migrate the development database, then start P2-T02 (APIs) with D-097.

@@ -295,3 +295,10 @@ frontend/src/
 - **Dev:** `docker compose up` brings up everything. Vite serves on port 5173 and proxies `/api` and `/v.php` to Django on 8000. MinIO's console is on 9001.
 - **Test:** the same compose services, with a separate DB per run.
 - **Prod:** undecided (D-004). The images are built to be 12-factor, so any host is possible later.
+
+## Master data (Phase 2, D-082..D-098)
+- App `apps.master`: Customer, EngineeringOffice, Plot (+ PlotOwner chain), Project. Rules live in `apps/master/services.py`; every change is audited (`master.*`).
+- Customer code: 5 letters (no I/O) + 4 digits, random, fixed. ID/CR numbers are Fernet-encrypted with `MKCL_SECRETS_KEY` (`id_ciphertext`) plus a keyed hash (`id_hash`, `salted_hmac` over `SECRET_KEY`) for duplicate blocking; only the masked form is shown without `master.customer.view_ids` and in the audit log. `rotate_secrets` re-encrypts them too.
+- Plot: unique by normalised city (`city_key`) + plot key (plan digits `#` plot). Any edit or owner change cancels the approval.
+- Project: a customer's job; the office lives here (defaults to the customer's usual office). Barcode reports and lab services link to it in later phases.
+- Delete only what nothing points to (`InUse`, 409 `in_use`); archive the rest.

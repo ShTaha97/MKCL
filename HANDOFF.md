@@ -70,7 +70,8 @@ Rebuild **MKCL One**, the internal management system of Majaz Al-Khalij Co. Ltd.
 - [x] P1-T10 admin: users API `/api/v1/users/` (list/search, add with one-time temporary password, edit, suspend/reactivate, new temporary password, role options) and screens for users, roles and permissions, and the audit log (D-071..D-074). Review found an escalation path; closed by D-075 (to manage someone you must hold all their permissions; `manageable` on each user). Screens approved (D-076).
 - [x] P1-T11 e2e and acceptance: `manage.py e2e_seed` (dev only, D-078), `/auth/me` 204 for visitors (D-079), Playwright signs in for real; `e2e/phase1.spec.ts` covers sign-in, chooser, add user → temporary password → forced change → suspension, and the request guards through the Vite proxy. 26 e2e tests.
 - [x] Phase 1 closed and merged to main (D-080).
-- [ ] **Now:** survey for the Phase 2 go-ahead (unified master data, see ROADMAP).
+- [x] P2-T01 master-data model: app `apps.master` (Customer with fixed code and encrypted ID/CR, EngineeringOffice, Plot unique by normalised city + key with owner chain and approval, Project), services with audit, delete-or-archive, shared `master.*` permissions replacing the barcode codes (D-082..D-099).
+- [ ] **Now:** survey for the P2-T02 go-ahead (master-data APIs with search, filters, paging and the D-097 rules).
 
 ## Quick start for a new session
 1. `pnpm diagnose`: is the environment OK? Docker running, disk space.

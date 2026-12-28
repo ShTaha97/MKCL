@@ -15,6 +15,18 @@ Superusers (admins) hold every permission. The seeded roles are defaults: nobody
 | `admin.audit.view` | View the audit log | عرض سجل التدقيق |
 | `admin.settings.manage` | Manage system settings | إدارة إعدادات النظام |
 
+### Master data / البيانات الأساسية
+
+| Code | English | العربية |
+| --- | --- | --- |
+| `master.customer.create` | Add customers | إضافة العملاء |
+| `master.customer.edit` | Edit and archive customers | تعديل العملاء وأرشفتهم |
+| `master.customer.view_ids` | See customer ID numbers | عرض أرقام هويات العملاء |
+| `master.project.delete` | Delete projects that nothing is linked to | حذف المشاريع غير المرتبطة |
+| `master.office.manage` | Manage engineering offices | إدارة المكاتب الهندسية |
+| `master.plot.edit` | Register and edit plots | تسجيل القطع وتعديلها |
+| `master.plot.approve` | Approve plots | اعتماد القطع |
+
 ### Barcode & reports / الباركود والتقارير
 
 | Code | English | العربية |
@@ -30,11 +42,6 @@ Superusers (admins) hold every permission. The seeded roles are defaults: nobody
 | `barcode.report.delete` | Delete reports and previous versions | حذف التقارير والنسخ السابقة |
 | `barcode.report.final_approve` | Give final approval (and receive its alerts) | الاعتماد النهائي (واستلام تنبيهاته) |
 | `barcode.report.restamp` | Re-stamp approved reports | إعادة ختم التقارير المعتمدة |
-| `barcode.customer.create` | Add customers | إضافة العملاء |
-| `barcode.customer.edit` | Edit customers | تعديل العملاء |
-| `barcode.customer.view_ids` | See customer ID numbers | عرض أرقام هويات العملاء |
-| `barcode.project.delete` | Delete projects that have no reports | حذف المشاريع التي لا تقارير لها |
-| `barcode.office.manage` | Manage engineering offices | إدارة المكاتب الهندسية |
 | `barcode.type.manage` | Manage report types | إدارة أنواع التقارير |
 
 ### Internal lab / المختبر الداخلي
@@ -75,20 +82,20 @@ Superusers (admins) hold every permission. The seeded roles are defaults: nobody
 | Role | الدور | Old-system mapping | Permissions |
 | --- | --- | --- | --- |
 | Administrator | مدير النظام | - | `admin.audit.view`, `admin.roles.manage`, `admin.settings.manage`, `admin.users.manage` |
-| Barcode: approver | الباركود: المعتمد | bcr:0 | `barcode.access`, `barcode.customer.create`, `barcode.customer.view_ids`, `barcode.report.create`, `barcode.report.manage`, `barcode.report.view_all` |
-| Barcode: department manager | الباركود: مدير قسم | bcr:2 | `barcode.access`, `barcode.customer.create`, `barcode.customer.view_ids`, `barcode.report.create`, `barcode.report.manage`, `barcode.report.view_all` |
-| Barcode: accountant | الباركود: محاسب | bcr:3 | `barcode.access`, `barcode.customer.create`, `barcode.customer.view_ids`, `barcode.report.create`, `barcode.report.view_all` |
+| Barcode: approver | الباركود: المعتمد | bcr:0 | `barcode.access`, `barcode.report.create`, `barcode.report.manage`, `barcode.report.view_all`, `master.customer.create`, `master.customer.view_ids` |
+| Barcode: department manager | الباركود: مدير قسم | bcr:2 | `barcode.access`, `barcode.report.create`, `barcode.report.manage`, `barcode.report.view_all`, `master.customer.create`, `master.customer.view_ids` |
+| Barcode: accountant | الباركود: محاسب | bcr:3 | `barcode.access`, `barcode.report.create`, `barcode.report.view_all`, `master.customer.create`, `master.customer.view_ids` |
 | Barcode: engineer | الباركود: مهندس | bcr:4 | `barcode.access`, `barcode.report.create` |
-| Barcode: manager | الباركود: مدير | bcr:5 | `barcode.access`, `barcode.customer.create`, `barcode.customer.view_ids`, `barcode.report.create`, `barcode.report.manage`, `barcode.report.view_all` |
-| Barcode: full rights | الباركود: صلاحيات كاملة | bcfull | `barcode.customer.edit`, `barcode.office.manage`, `barcode.project.delete`, `barcode.report.delete`, `barcode.report.edit_people`, `barcode.report.replace_file`, `barcode.report.view_versions`, `barcode.type.manage` |
-| Barcode: final approver | الباركود: الاعتماد النهائي | final | `barcode.access`, `barcode.customer.edit`, `barcode.office.manage`, `barcode.project.delete`, `barcode.report.delete`, `barcode.report.edit_people`, `barcode.report.final_approve`, `barcode.report.replace_file`, `barcode.report.restamp`, `barcode.report.view_all`, `barcode.report.view_versions`, `barcode.type.manage` |
+| Barcode: manager | الباركود: مدير | bcr:5 | `barcode.access`, `barcode.report.create`, `barcode.report.manage`, `barcode.report.view_all`, `master.customer.create`, `master.customer.view_ids` |
+| Barcode: full rights | الباركود: صلاحيات كاملة | bcfull | `barcode.report.delete`, `barcode.report.edit_people`, `barcode.report.replace_file`, `barcode.report.view_versions`, `barcode.type.manage`, `master.customer.edit`, `master.office.manage`, `master.project.delete` |
+| Barcode: final approver | الباركود: الاعتماد النهائي | final | `barcode.access`, `barcode.report.delete`, `barcode.report.edit_people`, `barcode.report.final_approve`, `barcode.report.replace_file`, `barcode.report.restamp`, `barcode.report.view_all`, `barcode.report.view_versions`, `barcode.type.manage`, `master.customer.edit`, `master.office.manage`, `master.project.delete` |
 | Lab access | الدخول إلى المختبر | lab | `lab.access` |
-| Lab manager | مدير المختبر | - | `lab.access`, `lab.alerts.view_all`, `lab.calibration.manage`, `lab.compaction.manage`, `lab.concrete.code`, `lab.concrete.crush`, `lab.concrete.manage`, `lab.concrete.pour`, `lab.concrete.receive`, `lab.concrete.store`, `lab.field.manage`, `lab.finance.manage`, `lab.geo_tools.use`, `lab.money.view`, `lab.receipts.manage`, `lab.receipts.perform`, `lab.receipts.view`, `lab.samples.manage`, `lab.soil.calculate`, `lab.soil.describe`, `lab.soil.dispatch`, `lab.soil.drill`, `lab.soil.register`, `lab.soil.review`, `lab.soil.view`, `lab.soil.write`, `lab.tasks.assign` |
-| Lab: executive (final approval) | المختبر: الاعتماد النهائي | - | `lab.access`, `lab.alerts.view_all`, `lab.final_approve`, `lab.money.view`, `lab.soil.view`, `lab.tasks.assign` |
-| Soil: project registration | التربة: تسجيل المشاريع | - | `lab.access`, `lab.money.view`, `lab.soil.register`, `lab.soil.view` |
+| Lab manager | مدير المختبر | - | `lab.access`, `lab.alerts.view_all`, `lab.calibration.manage`, `lab.compaction.manage`, `lab.concrete.code`, `lab.concrete.crush`, `lab.concrete.manage`, `lab.concrete.pour`, `lab.concrete.receive`, `lab.concrete.store`, `lab.field.manage`, `lab.finance.manage`, `lab.geo_tools.use`, `lab.money.view`, `lab.receipts.manage`, `lab.receipts.perform`, `lab.receipts.view`, `lab.samples.manage`, `lab.soil.calculate`, `lab.soil.describe`, `lab.soil.dispatch`, `lab.soil.drill`, `lab.soil.register`, `lab.soil.review`, `lab.soil.view`, `lab.soil.write`, `lab.tasks.assign`, `master.plot.approve`, `master.plot.edit` |
+| Lab: executive (final approval) | المختبر: الاعتماد النهائي | - | `lab.access`, `lab.alerts.view_all`, `lab.final_approve`, `lab.money.view`, `lab.soil.view`, `lab.tasks.assign`, `master.plot.approve` |
+| Soil: project registration | التربة: تسجيل المشاريع | - | `lab.access`, `lab.money.view`, `lab.soil.register`, `lab.soil.view`, `master.plot.edit` |
 | Soil: scheduling | التربة: الجدولة والتوزيع | - | `lab.access`, `lab.money.view`, `lab.soil.dispatch`, `lab.soil.view` |
 | Soil: description | التربة: التوصيف والتوصيات | - | `lab.access`, `lab.soil.describe`, `lab.soil.view` |
-| Soil: review | التربة: المراجعة والحسابات | - | `lab.access`, `lab.money.view`, `lab.soil.calculate`, `lab.soil.describe`, `lab.soil.review`, `lab.soil.view` |
+| Soil: review | التربة: المراجعة والحسابات | - | `lab.access`, `lab.money.view`, `lab.soil.calculate`, `lab.soil.describe`, `lab.soil.review`, `lab.soil.view`, `master.plot.approve` |
 | Soil: report writer | التربة: كاتب التقارير | - | `lab.access`, `lab.soil.view`, `lab.soil.write` |
 | Driller | الحفار | - | `lab.access`, `lab.soil.drill` |
 | Field technician | فني ميداني | - | `lab.access`, `lab.samples.manage`, `lab.soil.drill` |

@@ -35,6 +35,7 @@ INSTALLED_APPS = [
     "apps.accounts",
     "apps.access",
     "apps.notifications",
+    "apps.master",
 ]
 
 MIDDLEWARE = [

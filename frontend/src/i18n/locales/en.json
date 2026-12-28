@@ -157,7 +157,8 @@
     "modules": {
       "admin": "Administration",
       "barcode": "Barcode",
-      "lab": "Lab"
+      "lab": "Lab",
+      "master": "Master data"
     }
   },
   "errors": {
