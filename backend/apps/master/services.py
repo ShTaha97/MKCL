@@ -41,7 +41,7 @@ from .models import (
     id_number_hash,
 )
 
-type HttpLike = HttpRequest | Request | None
+HttpLike = HttpRequest | Request | None
 
 # No I or O: they are read as 1 and 0 (D-082).
 _CODE_LETTERS = "".join(c for c in string.ascii_uppercase if c not in "IO")

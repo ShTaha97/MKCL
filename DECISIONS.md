@@ -834,3 +834,78 @@ Do not reopen an answered decision unless the owner asks.
   1. One survey per phase, asking all of that phase's questions up front.
   2. No go-ahead survey per task within an approved phase. Each task still gets one approval survey before its commit.
   3. Per task, run `pnpm check` steps 1–12. Run e2e once, at the end of each phase.
+
+## D-110: cPanel database is PostgreSQL
+- **Date:** 2026-12-28
+- **Question:** Which database does the cPanel host provide?
+- **Options:** PostgreSQL / MySQL-MariaDB only / Don't know
+- **Answer:** **PostgreSQL.** VPS and cPanel use the same engine.
+
+## D-111: Background jobs on cPanel run from cron
+- **Date:** 2026-12-28
+- **Question:** cPanel can't keep workers running. How do background jobs run there?
+- **Options:** Cron jobs / Inside the request only
+- **Answer:** **Cron jobs.** A cPanel cron runs a jobs command every minute, and small jobs run inside the request. On a VPS the same code runs on Celery. One setting chooses between them.
+
+## D-112: Files on cPanel go in a private folder on disk
+- **Date:** 2026-12-28
+- **Question:** Where do uploaded files live on cPanel?
+- **Options:** Private folder on disk / External S3 service
+- **Answer:** **A private folder outside public_html**, served only through the app (streamed, as today). A VPS keeps S3. One setting chooses between them.
+
+## D-113: cPanel plan features
+- **Date:** 2026-12-28
+- **Question:** What does the cPanel plan include?
+- **Answer:** **"Setup Python App" is confirmed. Nothing else is known yet** (no access). **Assume no Redis.** Use database cache, sessions and throttles. The deploy guide must cover both the case with Terminal/SSH and the case without it, and give the cron line to add if Cron Jobs is available.
+
+## D-114: Report types get a small admin screen
+- **Date:** 2026-12-28
+- **Question:** Report types come only from the import (Phase 4). How are they created before then?
+- **Options:** Small admin screen / Import only
+- **Answer:** **A small admin screen:** name, number prefix and responsible users, for holders of `barcode.type.manage`. The importer fills it too.
+
+## D-115: Verification-page photos are uploaded by an admin
+- **Date:** 2026-12-28
+- **Question:** Where do the public verification page's lab photos come from?
+- **Options:** Admin uploads them / Fixed images in the app / No slideshow
+- **Answer:** **An admin uploads and orders them on a small settings screen.** With no photos, the page has no slideshow.
+
+## D-116: Phase 3 parts that may be thinner
+- **Date:** 2026-12-28
+- **Question:** If time is short, which Phase 3 parts may be simpler?
+- **Answer:** **Excel export** (the filtered list with its visible columns) and **bulk job progress** (running / done / n failed, no live progress bar). The version history UI stays full. The workflow, stamping and permissions stay complete. Anything made thinner is recorded in PROGRESS.md.
+
+## D-117: Defaults accepted (P2-T02 build and the report office)
+- **Date:** 2026-12-28
+- **Answer:** **All accepted:**
+  1. A new project skips an archived usual office and is created without one.
+  2. A plot owner's name can be corrected even if the linked customer is archived.
+  3. Plot area is checked only when it changes.
+  4. Find-by-ID results include archived customers, marked as archived.
+  5. A report's office is taken from its project and can be changed.
+
+## D-118: Barcode behaviour the spec left open (P3 backend)
+- **Date:** 2026-12-28
+- **Answer:** **All accepted.**
+  1. Every upload is a numbered version, including rejected or replaced files.
+  2. The stamp date is the final-approval day (Riyadh); a restamp keeps the original approval date.
+  3. Final users may restamp any approved report.
+  4. A restamp keeps the earlier stamped copy for imported reports. For other reports the earlier copy is referenced in the audit log and never deleted.
+  5. When the project changes, the office follows the new project unless one is chosen.
+  6. Responsible and approver are optional on create, and must be active section members.
+  7. A type with no reports has no suggested next number.
+  8. A type's responsible users are only stored and shown.
+  9. Bulk restamp runs one report after another in one job, up to 10,000 reports; the starter is notified when it ends.
+  10. The dashboard counts reports by status (deleted excluded), plus my tasks, customers, projects and members.
+  11. Search: 1–8 digits match the number's digit runs, phone-like queries match mobiles, and other text matches number, customer, office and project.
+  12. Export columns: number, type, status, project, customer, office, responsible, approver, created, approved; up to 20,000 rows.
+
+## D-119: P2-T03 screens approved, with their defaults
+- **Date:** 2026-12-28
+- **Answer:** **Approved and committed.** Defaults accepted:
+  1. The master-data menu shows for anyone with `barcode.access` or `lab.access`.
+  2. A new project with no office chosen uses the customer's usual office.
+  3. On edit, the ID field means "new number"; empty keeps the old one.
+  4. Picking a customer as plot owner fills an empty deed name.
+  5. Plot approval can't be withdrawn; only an edit ends it.
+  6. Pickers show the first 50 matches.

@@ -10,6 +10,7 @@ import { UserPage } from '@/features/admin/UserPage';
 import { UsersPage } from '@/features/admin/UsersPage';
 import { ChooseSectionPage } from '@/features/auth/ChooseSectionPage';
 import { LoginPage } from '@/features/auth/LoginPage';
+import { masterRoutes } from '@/features/master/routes';
 import { PasswordPage } from '@/features/auth/PasswordPage';
 import { NotificationsPage } from '@/features/notifications/NotificationsPage';
 import { HomePage } from '@/pages/HomePage';
@@ -34,6 +35,7 @@ const routes: RouteObject[] = [
       { path: '/choose', element: <ChooseSectionPage /> },
       { path: '/password', element: <PasswordPage /> },
       { path: '/notifications', element: <NotificationsPage /> },
+      ...masterRoutes,
       {
         path: '/admin/users',
         element: (

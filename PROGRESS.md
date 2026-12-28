@@ -7,4 +7,4 @@ and what was left out to keep moving, so a later session can finish the full roa
 |---|---|---|---|
 | P0 Foundation | Done (full depth) | All of P0-T01..T08 | None |
 | P1 Platform core | Done (full depth), merged to main | All of P1-T01..T11 | None (see the ROADMAP "Later" notes) |
-| P2 Master data | In progress | T01 model, T02 API | T03 screens, T04 e2e pending |
+| P2 Master data | In progress | T01 model, T02 API, T03 screens (list/cards, detail, forms, duplicate warning, find by ID, archive/delete) | T04 e2e pending (runs at phase end, D-109) |

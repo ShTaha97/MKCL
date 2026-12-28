@@ -17,6 +17,10 @@ const TITLES: Partial<Record<string, string>> = {
   '/admin/users': 'nav.users',
   '/admin/roles': 'nav.roles',
   '/admin/audit': 'nav.audit',
+  '/master/customers': 'nav.customers',
+  '/master/offices': 'nav.offices',
+  '/master/plots': 'nav.plots',
+  '/master/projects': 'nav.projects',
 };
 
 export function GuardedLayout() {

@@ -4,7 +4,7 @@ Anyone in either section reads (D-091); writing needs the code D-097 names. Ever
 change goes through `apps.master.services`.
 """
 
-from typing import Any, cast
+from typing import Any, Generic, TypeVar, cast
 
 from django.db.models import Model, Prefetch, QuerySet
 from django.shortcuts import get_object_or_404
@@ -95,6 +95,10 @@ def _validated(
     return dict(serializer.validated_data)
 
 
+R = TypeVar("R", bound=Record)
+M = TypeVar("M", bound=Model)
+
+
 @method_decorator(never_cache, name="dispatch")
 class _MasterView(APIView):
     """Personal data: never cached."""
@@ -103,7 +107,7 @@ class _MasterView(APIView):
 # Shared by the four kinds of record --------------------------------------------
 
 
-class _ListView[R: Record](_MasterView, ListAPIView[R]):
+class _ListView(_MasterView, ListAPIView[R], Generic[R]):
     """A paged list, filtered by `filter_class`; `POST` adds a record."""
 
     filter_class: type[ListFilterSerializer] = ListFilterSerializer
@@ -125,7 +129,7 @@ class _ListView[R: Record](_MasterView, ListAPIView[R]):
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
 
-class _RecordView[R: Record](_MasterView):
+class _RecordView(_MasterView, Generic[R]):
     """One record: read, partly change, delete."""
 
     output: type[BaseSerializer[R]]
@@ -158,7 +162,7 @@ class _RecordView[R: Record](_MasterView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
-class _ArchiveView[M: Model](_MasterView):
+class _ArchiveView(_MasterView, Generic[M]):
     """`POST` archives, or restores when `archive` is False (D-089)."""
 
     archive = True

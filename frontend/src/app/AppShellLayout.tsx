@@ -1,11 +1,15 @@
 import { AppShell, Burger, Drawer, Title, Tooltip, VisuallyHidden } from '@mantine/core';
 import { useDisclosure, useMediaQuery } from '@mantine/hooks';
 import {
+  IconAddressBook,
   IconArrowsExchange,
+  IconBriefcase,
+  IconBuilding,
   IconHistory,
   IconHome,
   IconKey,
   IconLogout,
+  IconMap2,
   IconShieldLock,
   IconUsers,
   type Icon,
@@ -30,6 +34,14 @@ const RAIL_WIDTH = 248;
 // D-032: up to 1100px the rail shows icons only, so the register table still fits.
 const ICON_RAIL_WIDTH = 64;
 const FULL_RAIL_QUERY = '(min-width: 1100.02px)';
+
+// Master data, shared by both sections (D-090, D-091).
+const MASTER_ITEMS = [
+  { to: '/master/customers', label: 'nav.customers', icon: IconAddressBook },
+  { to: '/master/projects', label: 'nav.projects', icon: IconBriefcase },
+  { to: '/master/plots', label: 'nav.plots', icon: IconMap2 },
+  { to: '/master/offices', label: 'nav.offices', icon: IconBuilding },
+] as const;
 
 const ADMIN_ITEMS = [
   { to: '/admin/users', label: 'nav.users', icon: IconUsers, permission: 'admin.users.manage' },
@@ -166,6 +178,19 @@ function Rail({ compact = false, onNavigate }: RailProps) {
           ))}
         {/* The chosen section's own screens will be listed here. */}
         <RailLink to="/" label={t('nav.home')} icon={IconHome} {...shared} />
+        {section && (
+          <div className={classes.group} role="group" aria-label={t('nav.masterGroup')}>
+            {MASTER_ITEMS.map((item) => (
+              <RailLink
+                key={item.to}
+                to={item.to}
+                label={t(item.label)}
+                icon={item.icon}
+                {...shared}
+              />
+            ))}
+          </div>
+        )}
         {adminItems.length > 0 && (
           <div className={classes.group}>
             {adminItems.map((item) => (
