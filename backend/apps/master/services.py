@@ -118,6 +118,7 @@ def create_customer(
     customer = Customer(created_by=actor, updated_by=actor)
     _assign(customer, values)
     _clean(customer, _FIELDS[Customer])
+    _require_active_links(customer, ["usual_office"])
     _require_free_id(digits)
     customer.set_id_number(digits)
     _insert_with_code(customer, digits)
@@ -146,6 +147,7 @@ def update_customer(
         if digits == customer.id_number:
             digits = None
     before, after = _apply(customer, values)
+    _require_active_links(customer, after)
     fields = list(after)
     if digits is not None:
         _require_free_id(digits, exclude=customer.pk)
@@ -163,6 +165,39 @@ def update_customer(
         raise
     _record("updated", actor, request, customer, before=before, after=after)
     return customer
+
+
+@sensitive_variables("digits")
+@transaction.atomic
+def reveal_id_number(
+    actor: User, customer: Customer, *, request: HttpLike = None
+) -> str:
+    """The full ID/CR number, on request; each time is audited (D-102)."""
+    digits = customer.id_number
+    audit.record(
+        "master.customer.id_viewed", actor=actor, request=request, target=customer
+    )
+    return digits
+
+
+@sensitive_variables("value", "digits")
+@transaction.atomic
+def find_customers_by_id(
+    actor: User, value: str, *, request: HttpLike = None
+) -> list[Customer]:
+    """Whoever has exactly this ID/CR number; every search is audited (D-103)."""
+    digits = _ID_SEPARATORS.sub("", to_latin_digits(value))
+    found: list[Customer] = []
+    if _ID_DIGITS.fullmatch(digits):
+        matches = Customer.objects.select_related("usual_office")
+        found = list(matches.filter(id_hash=id_number_hash(digits)))
+    audit.record(
+        "master.customer.id_searched",
+        actor=actor,
+        request=request,
+        meta={"found": len(found)},
+    )
+    return found
 
 
 def customer_duplicates(
@@ -241,6 +276,7 @@ def create_plot(
     _require_key(plot)
     _clean(plot, _FIELDS[Plot])
     _require_inside_ksa(plot, _BOUNDS)
+    _require_positive_area(plot)
     _require_free_key(plot)
     try:
         with transaction.atomic():
@@ -266,6 +302,8 @@ def update_plot(
     if not after:
         return plot
     _require_inside_ksa(plot, after)
+    if "area_m2" in after:
+        _require_positive_area(plot)
     _require_free_key(plot)
     fields = list(after)
     if plot.approved_at is not None:
@@ -335,6 +373,9 @@ def set_owner(
         and since in (None, current.since)
     ):
         return current
+    # A corrected name for the same customer is not a new link.
+    if current is None or current.customer_id != owner.customer_id:
+        _require_active_links(owner, ["customer"])
     before = _owner_snapshot(current)
     after = _owner_snapshot(owner)
     fields: list[str] = []
@@ -369,10 +410,13 @@ def create_project(
     if customer is None:
         raise _field_error("customer", "required", _("This field is required."))
     # Only when the office is not mentioned: None means "no office" (D-084).
-    values.setdefault("office", customer.usual_office)
+    # An archived usual office is not filled in (D-104).
+    usual = customer.usual_office
+    values.setdefault("office", None if usual and usual.is_archived else usual)
     project = Project(created_by=actor, updated_by=actor)
     _assign(project, values)
     _clean(project, _FIELDS[Project])
+    _require_active_links(project, ["customer", "office", "plot"])
     project.save()
     _record("created", actor, request, project, after=_snapshot(project))
     return project
@@ -390,6 +434,7 @@ def update_project(
     if "customer" in data and data["customer"] is None:
         raise _field_error("customer", "required", _("This field is required."))
     before, after = _apply(project, data)
+    _require_active_links(project, after)
     if after:
         _save(actor, project, list(after))
         _record("updated", actor, request, project, before=before, after=after)
@@ -587,6 +632,29 @@ def _insert_with_code(customer: Customer, digits: str) -> None:
             if not Customer.objects.filter(code=customer.code).exists():
                 raise
     raise RuntimeError("No free customer code was found.")
+
+
+def _require_active_links(obj: models.Model, changed: Iterable[str]) -> None:
+    """An archived record gets no new links (D-104). `changed`: the fields set."""
+    errors = {}
+    for name in changed:
+        field = obj._meta.get_field(name)
+        if not isinstance(field, models.ForeignKey):
+            continue
+        target = field.related_model
+        assert isinstance(target, type) and issubclass(target, Record)  # noqa: S101
+        pk = getattr(obj, field.attname)
+        if pk is not None and target.objects.filter(pk=pk, is_archived=True).exists():
+            message = _("This record is archived. Restore it to link it.")
+            errors[name] = [ErrorDetail(str(message), code="archived")]
+    if errors:
+        raise ValidationError(errors)
+
+
+def _require_positive_area(plot: Plot) -> None:
+    if plot.area_m2 is not None and plot.area_m2 <= 0:
+        message = _("The area must be greater than zero.")
+        raise _field_error("area_m2", "invalid", message)
 
 
 def _require_key(plot: Plot) -> None:

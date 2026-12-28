@@ -49,6 +49,15 @@ export const ERROR_CODES = [
   'min_value',
   'invalid_choice',
   'does_not_exist',
+  'in_use',
+  'invalid_id_number',
+  'duplicate',
+  'invalid_plot',
+  'outside_ksa',
+  'archived',
+  'max_digits',
+  'max_decimal_places',
+  'max_whole_digits',
 ] as const;
 
 type ErrorCode = (typeof ERROR_CODES)[number];

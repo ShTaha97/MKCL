@@ -9,6 +9,7 @@ urlpatterns: list[URLPattern | URLResolver] = [
     path("api/v1/audit/", include("apps.core.api.audit_urls")),
     path("api/v1/uploads/", include("apps.core.api.upload_urls")),
     path("api/v1/notifications/", include("apps.notifications.api.urls")),
+    path("api/v1/master/", include("apps.master.api.urls")),
 ]
 
 if settings.DEBUG:

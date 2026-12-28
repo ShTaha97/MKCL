@@ -50,6 +50,11 @@ Project (D-084, D-088): `name` (required), `customer` (required), `office`
 (optional; defaults to the customer's usual office when not given), `plot`
 (optional), `district`, `is_archived`, legacy ids, created/updated by and at.
 
+Archived records cannot be newly linked (D-104): a new project customer, office or
+plot, a usual office, or a plot owner's customer that is archived -> ValidationError
+on that field, code "archived"; existing links stay. Plot area, when given, must be
+greater than 0 (D-105) -> ValidationError on "area_m2", code "invalid".
+
 Deleting (D-089): `services.delete(actor, obj)` works only when nothing points to the
 record (a customer used by a project, a plot owner or nothing else; an office used by
 a project or as a customer's usual office; a plot used by a project); otherwise it
@@ -342,3 +347,44 @@ def test_city_spelling_does_not_split_a_plot(actor: User) -> None:
         plot(actor, city=" المدينه  المنوره ")
     assert codes(caught.value, "plot_number") == ["unique"]
     assert first.city == "المدينة المنورة"
+
+
+# D-104: archived records get no new links; D-105: area is positive -----------------
+
+
+def test_archived_records_cannot_be_newly_linked(actor: User) -> None:
+    office = services.create_office(actor, {"name": "مكتب"})
+    nora = customer(actor)
+    p = plot(actor)
+    project = services.create_project(actor, {"name": "قائم", "customer": nora})
+    for record in (office, nora, p):
+        services.archive(actor, record)
+
+    with pytest.raises(ValidationError) as caught:
+        services.create_project(actor, {"name": "جديد", "customer": nora})
+    assert codes(caught.value, "customer") == ["archived"]
+    fresh = customer(actor, name="جديد")
+    for field, value in (("office", office), ("plot", p)):
+        with pytest.raises(ValidationError) as caught:
+            services.create_project(
+                actor, {"name": "x", "customer": fresh, field: value}
+            )
+        assert codes(caught.value, field) == ["archived"]
+    with pytest.raises(ValidationError) as caught:
+        services.update_customer(actor, fresh, {"usual_office": office})
+    assert codes(caught.value, "usual_office") == ["archived"]
+    with pytest.raises(ValidationError) as caught:
+        services.set_owner(actor, plot(actor, plot_number="58"), "نورة", customer=nora)
+    assert codes(caught.value, "customer") == ["archived"]
+
+    # An existing link is left alone, and other edits still work.
+    services.update_project(actor, project, {"name": "قائم ومعدل"})
+    project.refresh_from_db()
+    assert project.customer == nora
+
+
+@pytest.mark.parametrize("area", [Decimal("0"), Decimal("-5")])
+def test_area_must_be_positive(actor: User, area: Decimal) -> None:
+    with pytest.raises(ValidationError) as caught:
+        plot(actor, area_m2=area)
+    assert codes(caught.value, "area_m2") == ["invalid"]

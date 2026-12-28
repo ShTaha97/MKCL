@@ -42,6 +42,8 @@ ACTIONS: frozenset[str] = frozenset(
         "master.customer.archived",
         "master.customer.restored",
         "master.customer.deleted",
+        "master.customer.id_viewed",
+        "master.customer.id_searched",
         "master.office.created",
         "master.office.updated",
         "master.office.archived",

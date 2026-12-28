@@ -208,7 +208,16 @@
     "max_value": "The value is too high.",
     "min_value": "The value is too low.",
     "invalid_choice": "Not a valid choice.",
-    "does_not_exist": "The selected item doesn’t exist."
+    "does_not_exist": "The selected item doesn’t exist.",
+    "in_use": "It can’t be deleted because other data uses it. You can archive it.",
+    "invalid_id_number": "Enter 5 to 20 digits.",
+    "duplicate": "Another customer has this ID/CR number.",
+    "invalid_plot": "Enter the plan with its number, and the plot number.",
+    "outside_ksa": "These coordinates are outside Saudi Arabia.",
+    "max_digits": "Too many digits.",
+    "max_decimal_places": "Too many decimal places.",
+    "max_whole_digits": "The value is too high.",
+    "archived": "This record is archived. Restore it first to link it."
   },
   "audit": {
     "type": "Type",
@@ -217,7 +226,8 @@
       "auth": "Sign-in and passwords",
       "accounts": "Accounts",
       "access": "Roles and permissions",
-      "secrets": "Secrets"
+      "secrets": "Secrets",
+      "master": "Master data"
     },
     "system": "System",
     "details": "Details",
@@ -264,6 +274,40 @@
       "secrets": {
         "set": "Secret saved",
         "deleted": "Secret deleted"
+      },
+      "master": {
+        "customer": {
+          "created": "Customer created",
+          "updated": "Customer changed",
+          "archived": "Customer archived",
+          "restored": "Customer restored",
+          "deleted": "Customer deleted",
+          "id_viewed": "Customer ID/CR number viewed",
+          "id_searched": "Customers searched by ID/CR number"
+        },
+        "office": {
+          "created": "Engineering office created",
+          "updated": "Engineering office changed",
+          "archived": "Engineering office archived",
+          "restored": "Engineering office restored",
+          "deleted": "Engineering office deleted"
+        },
+        "plot": {
+          "created": "Plot created",
+          "updated": "Plot changed",
+          "archived": "Plot archived",
+          "restored": "Plot restored",
+          "deleted": "Plot deleted",
+          "approved": "Plot approved",
+          "owner_changed": "Plot owner changed"
+        },
+        "project": {
+          "created": "Project created",
+          "updated": "Project changed",
+          "archived": "Project archived",
+          "restored": "Project restored",
+          "deleted": "Project deleted"
+        }
       }
     }
   }

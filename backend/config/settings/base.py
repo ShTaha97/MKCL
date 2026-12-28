@@ -235,7 +235,12 @@ SPECTACULAR_SETTINGS = {
     # client is split per resource (health/, reports/ …) instead of one "v1" file.
     "SCHEMA_PATH_PREFIX": r"/api/v[0-9]+",
     # Several fields share the ok/error choices; give that enum one stable name.
-    "ENUM_NAME_OVERRIDES": {"HealthStateEnum": "apps.core.api.serializers.STATES"},
+    "ENUM_NAME_OVERRIDES": {
+        "HealthStateEnum": "apps.core.api.serializers.STATES",
+        # Two different fields are called `kind`.
+        "KindEnum": "apps.core.models.FileKind",
+        "CustomerKindEnum": "apps.master.api.serializers.CUSTOMER_KINDS",
+    },
 }
 
 LOGGING = {

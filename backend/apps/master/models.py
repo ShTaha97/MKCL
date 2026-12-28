@@ -69,6 +69,7 @@ class Record(models.Model):
 
 class EngineeringOffice(Record):
     name = models.CharField(_("name"), max_length=200)
+    name_key = models.CharField(max_length=600, editable=False, default="")
     cr = models.CharField(_("commercial registration"), max_length=32, blank=True)
     contact = models.CharField(_("contact person"), max_length=150, blank=True)
     phone = models.CharField(_("phone"), max_length=32, blank=True)
@@ -84,6 +85,13 @@ class EngineeringOffice(Record):
 
     def __str__(self) -> str:
         return self.name
+
+    def save(self, *args: Any, **kwargs: Any) -> None:
+        self.name_key = search_key(self.name)
+        if "update_fields" in kwargs:
+            keys = {"name_key": "name"}
+            kwargs["update_fields"] = _with_keys(kwargs["update_fields"], keys)
+        super().save(*args, **kwargs)
 
 
 class Customer(Record):
@@ -186,6 +194,7 @@ class Plot(Record):
     plot_number = models.CharField(_("plot number"), max_length=50)
     key = models.CharField(_("plot key"), max_length=200, editable=False)
     district = models.CharField(_("district"), max_length=100, blank=True)
+    district_key = models.CharField(max_length=300, editable=False, default="")
     id_type = models.CharField(
         _("identified by"), max_length=16, choices=IdType.choices, blank=True
     )
@@ -228,9 +237,11 @@ class Plot(Record):
     def save(self, *args: Any, **kwargs: Any) -> None:
         self.key = plot_key(self.plan, self.plot_number) or ""
         self.city_key = search_key(self.city)
+        self.district_key = search_key(self.district)
         if "update_fields" in kwargs:
             fields = _with_keys(kwargs["update_fields"], {"key": "plan"})
             fields = _with_keys(fields, {"city_key": "city"})
+            fields = _with_keys(fields, {"district_key": "district"})
             kwargs["update_fields"] = _with_keys(fields, {"key": "plot_number"})
         super().save(*args, **kwargs)
 
@@ -248,6 +259,7 @@ class PlotOwner(models.Model):
         Plot, on_delete=models.CASCADE, related_name="owners", verbose_name=_("plot")
     )
     name = models.CharField(_("name"), max_length=200)
+    name_key = models.CharField(max_length=600, editable=False, default="")
     customer = models.ForeignKey(
         Customer,
         on_delete=models.PROTECT,
@@ -282,11 +294,19 @@ class PlotOwner(models.Model):
     def __str__(self) -> str:
         return self.name
 
+    def save(self, *args: Any, **kwargs: Any) -> None:
+        self.name_key = search_key(self.name)
+        if "update_fields" in kwargs:
+            keys = {"name_key": "name"}
+            kwargs["update_fields"] = _with_keys(kwargs["update_fields"], keys)
+        super().save(*args, **kwargs)
+
 
 class Project(Record):
     """A customer's job on a plot (D-088)."""
 
     name = models.CharField(_("name"), max_length=200)
+    name_key = models.CharField(max_length=600, editable=False, default="")
     customer = models.ForeignKey(
         Customer,
         on_delete=models.PROTECT,
@@ -322,3 +342,10 @@ class Project(Record):
 
     def __str__(self) -> str:
         return self.name
+
+    def save(self, *args: Any, **kwargs: Any) -> None:
+        self.name_key = search_key(self.name)
+        if "update_fields" in kwargs:
+            keys = {"name_key": "name"}
+            kwargs["update_fields"] = _with_keys(kwargs["update_fields"], keys)
+        super().save(*args, **kwargs)

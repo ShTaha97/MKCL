@@ -773,3 +773,64 @@ Do not reopen an answered decision unless the owner asks.
 - **Question:** Commit P2-T01 once the city rule is in and the full check passes?
 - **Options:** Commit / Review first
 - **Answer:** **Commit**, migrate the development database, then start P2-T02 (APIs) with D-097.
+
+## D-100: P2-T02 go-ahead
+- **Date:** 2026-12-28
+- **Question:** Build the master-data APIs the same way as before?
+- **Options:** Go: Opus tests, Sonnet builds / Change scope
+- **Answer:** **Go.** Customers, offices, plots (owners, approval) and projects, with search, filters, paging and the D-097 rules. Opus writes the API spec tests, Sonnet builds, Opus reviews, owner approves.
+
+## D-101: Customer search
+- **Date:** 2026-12-28
+- **Question:** What does the customer search box match?
+- **Options:** Name, code, mobile, full ID / Name and code only
+- **Answer:** **Name (normalised, partial), code (partial), either mobile (when the query looks like a phone), and the full ID/CR exactly** — the ID match only for people allowed to see ID numbers.
+
+## D-102: Seeing a full ID is on request and audited
+- **Date:** 2026-12-28
+- **Question:** Should seeing a full ID/CR be recorded?
+- **Options:** Show on request, audited / Always shown, not audited
+- **Answer:** **On request, audited.** The customer page shows the masked number with a "show" button; showing it fetches the full number (needs `master.customer.view_ids`) and records `master.customer.id_viewed`. Lists and exports never carry full numbers.
+
+## D-103: Find by ID is a separate, audited POST (amends D-101)
+- **Date:** 2026-12-28
+- **Question:** A full ID in `?q=` can land in web-server and proxy logs. How should ID search work?
+- **Options:** Separate POST, audited / Keep in search box
+- **Answer:** **A separate POST** (`customers/find-by-id/`, number in the body), needing `master.customer.view_ids`, each search audited (`master.customer.id_searched`, no number stored). The search box matches name, code and phone only.
+
+## D-104: Archived records cannot get new links
+- **Date:** 2026-12-28
+- **Question:** Should the server refuse archived records in new links?
+- **Options:** Refuse new links / Pickers only
+- **Answer:** **Refuse** (400 code `archived`) when an archived customer, office or plot is newly linked (project customer/office/plot, usual office, plot owner). Existing links stay. The duplicate warning still lists archived customers, marked as archived.
+
+## D-105: Plot area is positive when given
+- **Date:** 2026-12-28
+- **Question:** Should plot area be positive?
+- **Options:** Positive when given / Leave as is
+- **Answer:** **Yes:** optional, but greater than 0 when given (400 code `invalid`).
+
+## D-106: P2-T02 committed after the fixes
+- **Date:** 2026-12-28
+- **Question:** Commit P2-T02 after D-103..D-105?
+- **Options:** Commit after fixes / Review first
+- **Answer:** **Commit after fixes**, then propose P2-T03 (screens).
+
+## D-107: Two-day goal is breadth at acceptable quality
+- **Date:** 2026-12-28
+- **Question:** With about 2 days left, what should the work aim for?
+- **Options:** Barcode go-live (P2–P4) / Breadth over depth / Keep the current pace
+- **Answer:** **Breadth over depth, but only so that all of the project's features work at acceptable quality.** ROADMAP.md is **not** changed to match this goal. Instead, PROGRESS.md records what was finished (and what was left out) in each phase, so the full roadmap can be completed later.
+
+## D-108: cPanel (Python app) hosting active now; VPS kept
+- **Date:** 2026-12-28
+- **Question:** (Owner instruction, given with D-107.)
+- **Answer:** **Adapt the project to cPanel hosting with Python, and make that the active setup for now. Keep the VPS (Docker) setup working**, so a later move to a VPS needs no rewrite. Details are confirmed by survey (D-110 onward).
+
+## D-109: Faster working mode (until the owner says otherwise)
+- **Date:** 2026-12-28
+- **Question:** Which speed-ups may be used?
+- **Answer:** **All three, until the owner says to go back to the original plan:**
+  1. One survey per phase, asking all of that phase's questions up front.
+  2. No go-ahead survey per task within an approved phase. Each task still gets one approval survey before its commit.
+  3. Per task, run `pnpm check` steps 1–12. Run e2e once, at the end of each phase.

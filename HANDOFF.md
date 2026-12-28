@@ -71,7 +71,7 @@ Rebuild **MKCL One**, the internal management system of Majaz Al-Khalij Co. Ltd.
 - [x] P1-T11 e2e and acceptance: `manage.py e2e_seed` (dev only, D-078), `/auth/me` 204 for visitors (D-079), Playwright signs in for real; `e2e/phase1.spec.ts` covers sign-in, chooser, add user → temporary password → forced change → suspension, and the request guards through the Vite proxy. 26 e2e tests.
 - [x] Phase 1 closed and merged to main (D-080).
 - [x] P2-T01 master-data model: app `apps.master` (Customer with fixed code and encrypted ID/CR, EngineeringOffice, Plot unique by normalised city + key with owner chain and approval, Project), services with audit, delete-or-archive, shared `master.*` permissions replacing the barcode codes (D-082..D-099).
-- [ ] **Now:** survey for the P2-T02 go-ahead (master-data APIs with search, filters, paging and the D-097 rules).
+- [ ] **Now:** P2-T02 committed. Working mode D-107..D-109 applies: breadth at acceptable quality, cPanel hosting active with the VPS setup kept, one survey per phase, e2e at phase end. Record finished and left-out work per phase in PROGRESS.md; do **not** edit the ROADMAP to fit. Next: the cPanel hosting survey (D-110+), then P2-T03 screens and P2-T04 e2e.
 
 ## Quick start for a new session
 1. `pnpm diagnose`: is the environment OK? Docker running, disk space.

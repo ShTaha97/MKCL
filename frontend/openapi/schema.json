@@ -554,6 +554,1454 @@
         }
       }
     },
+    "/api/v1/master/customers/": {
+      "get": {
+        "operationId": "masterCustomersList",
+        "description": "A paged list, filtered by `filter_class`; `POST` adds a record.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "archived",
+            "schema": {
+              "enum": [
+                "true",
+                "false"
+              ],
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "\"true\" lists only the archived records.\n\n* `true` - true\n* `false` - false"
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "schema": {
+              "enum": [
+                "individual",
+                "company",
+                "government",
+                "office",
+                "other"
+              ],
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "* `individual` - Individual\n* `company` - Company\n* `government` - Government\n* `office` - Engineering office\n* `other` - Other"
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "رقم الصفحة ضمن النتائج المقسمة.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Part of the name or code, or of a mobile when it looks like a phone."
+          }
+        ],
+        "tags": [
+          "master"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedCustomerList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "masterCustomersCreate",
+        "description": "A paged list, filtered by `filter_class`; `POST` adds a record.",
+        "tags": [
+          "master"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomerWriteRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomerWriteRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomerWriteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Customer"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/master/customers/{id}/": {
+      "get": {
+        "operationId": "masterCustomersRetrieve",
+        "description": "One record: read, partly change, delete.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "master"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Customer"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "masterCustomersUpdate",
+        "description": "One record: read, partly change, delete.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "master"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedCustomerWriteRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedCustomerWriteRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedCustomerWriteRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Customer"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "operationId": "masterCustomersDestroy",
+        "description": "One record: read, partly change, delete.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "master"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No response body"
+          }
+        }
+      }
+    },
+    "/api/v1/master/customers/{id}/archive/": {
+      "post": {
+        "operationId": "masterCustomersArchive",
+        "description": "`POST` archives, or restores when `archive` is False (D-089).",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "master"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Customer"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/master/customers/{id}/id-number/": {
+      "get": {
+        "operationId": "masterCustomersIdNumber",
+        "description": "Personal data: never cached.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "master"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdNumber"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/master/customers/{id}/restore/": {
+      "post": {
+        "operationId": "masterCustomersRestore",
+        "description": "`POST` archives, or restores when `archive` is False (D-089).",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "master"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Customer"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/master/customers/duplicates/": {
+      "get": {
+        "operationId": "masterCustomersDuplicates",
+        "description": "Personal data: never cached.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "exclude",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "The customer being edited."
+          },
+          {
+            "in": "query",
+            "name": "mobile",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "mobile2",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "name",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "tags": [
+          "master"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DuplicateCustomer"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/master/customers/find-by-id/": {
+      "post": {
+        "operationId": "masterCustomersFindById",
+        "description": "A POST, so that the number is never part of an address (D-103).",
+        "tags": [
+          "master"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FindByIdRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/FindByIdRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/FindByIdRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Customer"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/master/offices/": {
+      "get": {
+        "operationId": "masterOfficesList",
+        "description": "A paged list, filtered by `filter_class`; `POST` adds a record.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "archived",
+            "schema": {
+              "enum": [
+                "true",
+                "false"
+              ],
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "\"true\" lists only the archived records.\n\n* `true` - true\n* `false` - false"
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "رقم الصفحة ضمن النتائج المقسمة.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "tags": [
+          "master"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedOfficeList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "masterOfficesCreate",
+        "description": "A paged list, filtered by `filter_class`; `POST` adds a record.",
+        "tags": [
+          "master"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OfficeWriteRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/OfficeWriteRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/OfficeWriteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Office"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/master/offices/{id}/": {
+      "get": {
+        "operationId": "masterOfficesRetrieve",
+        "description": "One record: read, partly change, delete.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "master"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Office"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "masterOfficesUpdate",
+        "description": "One record: read, partly change, delete.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "master"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedOfficeWriteRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedOfficeWriteRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedOfficeWriteRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Office"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "operationId": "masterOfficesDestroy",
+        "description": "One record: read, partly change, delete.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "master"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No response body"
+          }
+        }
+      }
+    },
+    "/api/v1/master/offices/{id}/archive/": {
+      "post": {
+        "operationId": "masterOfficesArchive",
+        "description": "`POST` archives, or restores when `archive` is False (D-089).",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "master"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Office"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/master/offices/{id}/restore/": {
+      "post": {
+        "operationId": "masterOfficesRestore",
+        "description": "`POST` archives, or restores when `archive` is False (D-089).",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "master"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Office"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/master/plots/": {
+      "get": {
+        "operationId": "masterPlotsList",
+        "description": "A paged list, filtered by `filter_class`; `POST` adds a record.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "approved",
+            "schema": {
+              "enum": [
+                "true",
+                "false"
+              ],
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "* `true` - true\n* `false` - false"
+          },
+          {
+            "in": "query",
+            "name": "archived",
+            "schema": {
+              "enum": [
+                "true",
+                "false"
+              ],
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "\"true\" lists only the archived records.\n\n* `true` - true\n* `false` - false"
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "رقم الصفحة ضمن النتائج المقسمة.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "tags": [
+          "master"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedPlotList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "masterPlotsCreate",
+        "description": "A paged list, filtered by `filter_class`; `POST` adds a record.",
+        "tags": [
+          "master"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlotWriteRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PlotWriteRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PlotWriteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Plot"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/master/plots/{id}/": {
+      "get": {
+        "operationId": "masterPlotsRetrieve",
+        "description": "One record: read, partly change, delete.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "master"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Plot"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "masterPlotsUpdate",
+        "description": "One record: read, partly change, delete.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "master"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedPlotWriteRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedPlotWriteRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedPlotWriteRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Plot"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "operationId": "masterPlotsDestroy",
+        "description": "One record: read, partly change, delete.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "master"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No response body"
+          }
+        }
+      }
+    },
+    "/api/v1/master/plots/{id}/approve/": {
+      "post": {
+        "operationId": "masterPlotsApprove",
+        "description": "Personal data: never cached.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "master"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Plot"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/master/plots/{id}/archive/": {
+      "post": {
+        "operationId": "masterPlotsArchive",
+        "description": "`POST` archives, or restores when `archive` is False (D-089).",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "master"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Plot"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/master/plots/{id}/owners/": {
+      "post": {
+        "operationId": "masterPlotsOwnersCreate",
+        "description": "Personal data: never cached.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "master"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlotOwnerWriteRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PlotOwnerWriteRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PlotOwnerWriteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Plot"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/master/plots/{id}/restore/": {
+      "post": {
+        "operationId": "masterPlotsRestore",
+        "description": "`POST` archives, or restores when `archive` is False (D-089).",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "master"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Plot"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/master/projects/": {
+      "get": {
+        "operationId": "masterProjectsList",
+        "description": "A paged list, filtered by `filter_class`; `POST` adds a record.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "archived",
+            "schema": {
+              "enum": [
+                "true",
+                "false"
+              ],
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "\"true\" lists only the archived records.\n\n* `true` - true\n* `false` - false"
+          },
+          {
+            "in": "query",
+            "name": "customer",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "in": "query",
+            "name": "office",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "رقم الصفحة ضمن النتائج المقسمة.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "plot",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "tags": [
+          "master"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedProjectList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "masterProjectsCreate",
+        "description": "A paged list, filtered by `filter_class`; `POST` adds a record.",
+        "tags": [
+          "master"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectWriteRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectWriteRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectWriteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/master/projects/{id}/": {
+      "get": {
+        "operationId": "masterProjectsRetrieve",
+        "description": "One record: read, partly change, delete.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "master"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "masterProjectsUpdate",
+        "description": "One record: read, partly change, delete.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "master"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedProjectWriteRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedProjectWriteRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedProjectWriteRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "operationId": "masterProjectsDestroy",
+        "description": "One record: read, partly change, delete.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "master"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No response body"
+          }
+        }
+      }
+    },
+    "/api/v1/master/projects/{id}/archive/": {
+      "post": {
+        "operationId": "masterProjectsArchive",
+        "description": "`POST` archives, or restores when `archive` is False (D-089).",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "master"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/master/projects/{id}/restore/": {
+      "post": {
+        "operationId": "masterProjectsRestore",
+        "description": "`POST` archives, or restores when `archive` is False (D-089).",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "master"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/v1/notifications/": {
       "get": {
         "operationId": "notificationsList",
@@ -1112,6 +2560,23 @@
   },
   "components": {
     "schemas": {
+      "Approver": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "display_name": {
+            "type": "string",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "display_name",
+          "id"
+        ]
+      },
       "AuditEvent": {
         "type": "object",
         "properties": {
@@ -1176,6 +2641,11 @@
           "target_type"
         ]
       },
+      "BlankEnum": {
+        "enum": [
+          ""
+        ]
+      },
       "CurrentUser": {
         "type": "object",
         "description": "The signed-in user, as the frontend sees them.",
@@ -1222,6 +2692,224 @@
           "username"
         ]
       },
+      "Customer": {
+        "type": "object",
+        "description": "Lists must `select_related(\"usual_office\")`.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "code": {
+            "type": "string",
+            "readOnly": true
+          },
+          "name": {
+            "type": "string",
+            "readOnly": true,
+            "title": "الاسم"
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CustomerKindEnum"
+              }
+            ],
+            "readOnly": true
+          },
+          "id_masked": {
+            "type": "string",
+            "readOnly": true
+          },
+          "mobile": {
+            "type": "string",
+            "readOnly": true
+          },
+          "mobile2": {
+            "type": "string",
+            "readOnly": true,
+            "title": "Second mobile"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "readOnly": true,
+            "title": "E-mail"
+          },
+          "usual_office": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OfficeRef"
+              }
+            ],
+            "readOnly": true,
+            "nullable": true
+          },
+          "notes": {
+            "type": "string",
+            "readOnly": true
+          },
+          "is_archived": {
+            "type": "boolean",
+            "readOnly": true,
+            "title": "Archived"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "code",
+          "created_at",
+          "email",
+          "id",
+          "id_masked",
+          "is_archived",
+          "kind",
+          "mobile",
+          "mobile2",
+          "name",
+          "notes",
+          "updated_at",
+          "usual_office"
+        ]
+      },
+      "CustomerKindEnum": {
+        "enum": [
+          "individual",
+          "company",
+          "government",
+          "office",
+          "other"
+        ],
+        "type": "string",
+        "description": "* `individual` - Individual\n* `company` - Company\n* `government` - Government\n* `office` - Engineering office\n* `other` - Other"
+      },
+      "CustomerRef": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "code": {
+            "type": "string",
+            "readOnly": true
+          },
+          "name": {
+            "type": "string",
+            "readOnly": true,
+            "title": "الاسم"
+          }
+        },
+        "required": [
+          "code",
+          "id",
+          "name"
+        ]
+      },
+      "CustomerWriteRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "kind": {
+            "$ref": "#/components/schemas/CustomerKindEnum"
+          },
+          "id_number": {
+            "type": "string",
+            "writeOnly": true,
+            "description": "The ID or CR number. Empty clears it."
+          },
+          "mobile": {
+            "type": "string",
+            "maxLength": 32
+          },
+          "mobile2": {
+            "type": "string",
+            "maxLength": 32
+          },
+          "email": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "email",
+                "maxLength": 254
+              },
+              {
+                "type": "string",
+                "maxLength": 0
+              }
+            ]
+          },
+          "usual_office": {
+            "type": "integer",
+            "nullable": true
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "DuplicateCustomer": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "code": {
+            "type": "string",
+            "readOnly": true
+          },
+          "name": {
+            "type": "string",
+            "readOnly": true,
+            "title": "الاسم"
+          },
+          "mobile": {
+            "type": "string",
+            "readOnly": true
+          },
+          "is_archived": {
+            "type": "boolean",
+            "readOnly": true,
+            "title": "Archived"
+          }
+        },
+        "required": [
+          "code",
+          "id",
+          "is_archived",
+          "mobile",
+          "name"
+        ]
+      },
+      "FindByIdRequest": {
+        "type": "object",
+        "properties": {
+          "id_number": {
+            "type": "string",
+            "description": "The whole ID or CR number."
+          }
+        },
+        "required": [
+          "id_number"
+        ]
+      },
       "Health": {
         "type": "object",
         "properties": {
@@ -1263,6 +2951,27 @@
         ],
         "type": "string",
         "description": "* `ok` - ok\n* `error` - error"
+      },
+      "IdNumber": {
+        "type": "object",
+        "properties": {
+          "id_number": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id_number"
+        ]
+      },
+      "IdTypeEnum": {
+        "enum": [
+          "deed",
+          "investment",
+          "plan_site",
+          "coordinates"
+        ],
+        "type": "string",
+        "description": "* `deed` - Deed\n* `investment` - Investment contract\n* `plan_site` - Plan and site\n* `coordinates` - Coordinates only"
       },
       "KindEnum": {
         "enum": [
@@ -1332,6 +3041,110 @@
           "read"
         ]
       },
+      "Office": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "name": {
+            "type": "string",
+            "readOnly": true,
+            "title": "الاسم"
+          },
+          "cr": {
+            "type": "string",
+            "readOnly": true,
+            "title": "Commercial registration"
+          },
+          "contact": {
+            "type": "string",
+            "readOnly": true,
+            "title": "Contact person"
+          },
+          "phone": {
+            "type": "string",
+            "readOnly": true
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "readOnly": true,
+            "title": "E-mail"
+          },
+          "is_archived": {
+            "type": "boolean",
+            "readOnly": true,
+            "title": "Archived"
+          }
+        },
+        "required": [
+          "contact",
+          "cr",
+          "email",
+          "id",
+          "is_archived",
+          "name",
+          "phone"
+        ]
+      },
+      "OfficeRef": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "name": {
+            "type": "string",
+            "readOnly": true,
+            "title": "الاسم"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "OfficeWriteRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "cr": {
+            "type": "string",
+            "maxLength": 32
+          },
+          "contact": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 32
+          },
+          "email": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "email",
+                "maxLength": 254
+              },
+              {
+                "type": "string",
+                "maxLength": 0
+              }
+            ]
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
       "PaginatedAuditEventList": {
         "type": "object",
         "required": [
@@ -1359,6 +3172,130 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AuditEvent"
+            }
+          }
+        }
+      },
+      "PaginatedCustomerList": {
+        "type": "object",
+        "required": [
+          "count",
+          "results"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "example": 123
+          },
+          "next": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=4"
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=2"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Customer"
+            }
+          }
+        }
+      },
+      "PaginatedOfficeList": {
+        "type": "object",
+        "required": [
+          "count",
+          "results"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "example": 123
+          },
+          "next": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=4"
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=2"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Office"
+            }
+          }
+        }
+      },
+      "PaginatedPlotList": {
+        "type": "object",
+        "required": [
+          "count",
+          "results"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "example": 123
+          },
+          "next": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=4"
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=2"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Plot"
+            }
+          }
+        }
+      },
+      "PaginatedProjectList": {
+        "type": "object",
+        "required": [
+          "count",
+          "results"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "example": 123
+          },
+          "next": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=4"
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=2"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Project"
             }
           }
         }
@@ -1413,6 +3350,173 @@
           "current_password",
           "new_password"
         ]
+      },
+      "PatchedCustomerWriteRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "kind": {
+            "$ref": "#/components/schemas/CustomerKindEnum"
+          },
+          "id_number": {
+            "type": "string",
+            "writeOnly": true,
+            "description": "The ID or CR number. Empty clears it."
+          },
+          "mobile": {
+            "type": "string",
+            "maxLength": 32
+          },
+          "mobile2": {
+            "type": "string",
+            "maxLength": 32
+          },
+          "email": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "email",
+                "maxLength": 254
+              },
+              {
+                "type": "string",
+                "maxLength": 0
+              }
+            ]
+          },
+          "usual_office": {
+            "type": "integer",
+            "nullable": true
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      },
+      "PatchedOfficeWriteRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "cr": {
+            "type": "string",
+            "maxLength": 32
+          },
+          "contact": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 32
+          },
+          "email": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "email",
+                "maxLength": 254
+              },
+              {
+                "type": "string",
+                "maxLength": 0
+              }
+            ]
+          }
+        }
+      },
+      "PatchedPlotWriteRequest": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "plan": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "plot_number": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50
+          },
+          "district": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "id_type": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/IdTypeEnum"
+              },
+              {
+                "$ref": "#/components/schemas/BlankEnum"
+              }
+            ]
+          },
+          "deed_number": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "deed_date": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "area_m2": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,10}(?:\\.\\d{0,2})?$",
+            "nullable": true
+          },
+          "lat": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,3}(?:\\.\\d{0,6})?$",
+            "nullable": true
+          },
+          "lng": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,3}(?:\\.\\d{0,6})?$",
+            "nullable": true
+          }
+        }
+      },
+      "PatchedProjectWriteRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "customer": {
+            "type": "integer"
+          },
+          "office": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Left out on a new project: the customer's usual office."
+          },
+          "plot": {
+            "type": "integer",
+            "nullable": true
+          },
+          "district": {
+            "type": "string",
+            "maxLength": 100
+          }
+        }
       },
       "PatchedRoleWriteRequest": {
         "type": "object",
@@ -1501,6 +3605,366 @@
           "label_ar",
           "label_en",
           "module"
+        ]
+      },
+      "Plot": {
+        "type": "object",
+        "description": "Lists must `select_related(\"approved_by\")` and prefetch `owners` in order.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "city": {
+            "type": "string",
+            "readOnly": true
+          },
+          "plan": {
+            "type": "string",
+            "readOnly": true
+          },
+          "plot_number": {
+            "type": "string",
+            "readOnly": true
+          },
+          "key": {
+            "type": "string",
+            "readOnly": true,
+            "title": "Plot key"
+          },
+          "district": {
+            "type": "string",
+            "readOnly": true
+          },
+          "id_type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/IdTypeEnum"
+              }
+            ],
+            "readOnly": true,
+            "title": "Identified by"
+          },
+          "deed_number": {
+            "type": "string",
+            "readOnly": true
+          },
+          "deed_date": {
+            "type": "string",
+            "format": "date",
+            "readOnly": true,
+            "nullable": true
+          },
+          "area_m2": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,10}(?:\\.\\d{0,2})?$",
+            "readOnly": true,
+            "nullable": true,
+            "title": "Area (m²)"
+          },
+          "lat": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,3}(?:\\.\\d{0,6})?$",
+            "readOnly": true,
+            "nullable": true,
+            "title": "Latitude"
+          },
+          "lng": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,3}(?:\\.\\d{0,6})?$",
+            "readOnly": true,
+            "nullable": true,
+            "title": "Longitude"
+          },
+          "approved_by": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Approver"
+              }
+            ],
+            "readOnly": true,
+            "nullable": true
+          },
+          "approved_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true,
+            "nullable": true
+          },
+          "owners": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlotOwner"
+            },
+            "readOnly": true
+          },
+          "is_archived": {
+            "type": "boolean",
+            "readOnly": true,
+            "title": "Archived"
+          }
+        },
+        "required": [
+          "approved_at",
+          "approved_by",
+          "area_m2",
+          "city",
+          "deed_date",
+          "deed_number",
+          "district",
+          "id",
+          "id_type",
+          "is_archived",
+          "key",
+          "lat",
+          "lng",
+          "owners",
+          "plan",
+          "plot_number"
+        ]
+      },
+      "PlotOwner": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "readOnly": true,
+            "title": "الاسم"
+          },
+          "customer": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CustomerRef"
+              }
+            ],
+            "readOnly": true,
+            "nullable": true
+          },
+          "since": {
+            "type": "string",
+            "format": "date",
+            "readOnly": true,
+            "nullable": true,
+            "title": "Owner since"
+          },
+          "is_current": {
+            "type": "boolean",
+            "readOnly": true,
+            "title": "Current owner"
+          }
+        },
+        "required": [
+          "customer",
+          "is_current",
+          "name",
+          "since"
+        ]
+      },
+      "PlotOwnerWriteRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "customer": {
+            "type": "integer",
+            "nullable": true
+          },
+          "since": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "PlotRef": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "city": {
+            "type": "string",
+            "readOnly": true
+          },
+          "key": {
+            "type": "string",
+            "readOnly": true,
+            "title": "Plot key"
+          }
+        },
+        "required": [
+          "city",
+          "id",
+          "key"
+        ]
+      },
+      "PlotWriteRequest": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "plan": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "plot_number": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50
+          },
+          "district": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "id_type": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/IdTypeEnum"
+              },
+              {
+                "$ref": "#/components/schemas/BlankEnum"
+              }
+            ]
+          },
+          "deed_number": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "deed_date": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "area_m2": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,10}(?:\\.\\d{0,2})?$",
+            "nullable": true
+          },
+          "lat": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,3}(?:\\.\\d{0,6})?$",
+            "nullable": true
+          },
+          "lng": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,3}(?:\\.\\d{0,6})?$",
+            "nullable": true
+          }
+        },
+        "required": [
+          "plan",
+          "plot_number"
+        ]
+      },
+      "Project": {
+        "type": "object",
+        "description": "Lists must `select_related(\"customer\", \"office\", \"plot\")`.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "name": {
+            "type": "string",
+            "readOnly": true,
+            "title": "الاسم"
+          },
+          "customer": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CustomerRef"
+              }
+            ],
+            "readOnly": true
+          },
+          "office": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OfficeRef"
+              }
+            ],
+            "readOnly": true,
+            "nullable": true
+          },
+          "plot": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlotRef"
+              }
+            ],
+            "readOnly": true,
+            "nullable": true
+          },
+          "district": {
+            "type": "string",
+            "readOnly": true
+          },
+          "is_archived": {
+            "type": "boolean",
+            "readOnly": true,
+            "title": "Archived"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "created_at",
+          "customer",
+          "district",
+          "id",
+          "is_archived",
+          "name",
+          "office",
+          "plot"
+        ]
+      },
+      "ProjectWriteRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "customer": {
+            "type": "integer"
+          },
+          "office": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Left out on a new project: the customer's usual office."
+          },
+          "plot": {
+            "type": "integer",
+            "nullable": true
+          },
+          "district": {
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "customer",
+          "name"
         ]
       },
       "ReadAllRequest": {
