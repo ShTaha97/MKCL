@@ -12,10 +12,10 @@
  * * `rigidwater` - rigidwater
  * * `mat` - mat
  */
-export type TemplateEnum = typeof TemplateEnum[keyof typeof TemplateEnum];
+export type ResultTemplateEnum = typeof ResultTemplateEnum[keyof typeof ResultTemplateEnum];
 
 
-export const TemplateEnum = {
+export const ResultTemplateEnum = {
   spread: 'spread',
   water: 'water',
   rigid: 'rigid',

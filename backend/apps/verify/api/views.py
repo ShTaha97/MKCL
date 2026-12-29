@@ -110,7 +110,12 @@ class VerifyView(_PublicView):
             "customer": found.customer_name,
             "approved_on": found.approved_on,
             "is_trial": found.is_trial,
-            "download_url": f"/api/v1/verify/{token}/download/",
+            "download_url": (
+                f"/api/v1/verify/{token}/download/" if found.file else None
+            ),
+            "details": [
+                {"name": name, "value": value} for name, value in found.details
+            ],
             "photos": photo_entries(),
         }
         return Response(VerifiedSerializer(data).data)
@@ -131,6 +136,8 @@ class VerifyDownloadView(_PublicView):
         found = lookup(request, token)
         if isinstance(found, Response):
             return found
+        if found.file is None:
+            return _not_found()
         return files.stream_file(found.file, filename=found.filename, inline=True)
 
 

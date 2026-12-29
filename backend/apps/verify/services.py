@@ -1,12 +1,14 @@
 """Public verification of issued documents (D-013; spec §4.3) and its photos (D-115).
 
 `find` turns a token into what the public may see: never mobiles or ID numbers.
-Barcode reports and issued soil reports carry tokens (D-013, D-139 #5). Both
-are 80 random bits in the same format, kept on their own records; `find` asks
-each kind in turn. (A shared IssuedDocument table, token → record, is the plan
-of docs/architecture.md; it waits until a third kind of document needs it, so
-that ~7,000 barcode tokens need no copy and the barcode service no second
-write. New soil tokens are checked against both tables.)
+Barcode reports, issued soil reports and level-receipt letters carry tokens
+(D-013, D-139 #5, D-143 #1). All are 80 random bits in the same format, kept on
+their own records; `find` asks each kind in turn. A receipt letter has no
+stored file: its page shows the letter's details only. (A shared
+IssuedDocument table, token → record, is the plan of docs/architecture.md;
+D-143 #7 kept extending `find` for the receipts too, so that ~7,000 barcode
+tokens need no copy and no service a second write. New tokens are checked
+against every table.)
 
 Wrong codes are counted per IP address and clock hour (Riyadh), as the old
 `verify_probe` did: once an address has `MKCL_VERIFY_MAX_MISSES` of them in the
@@ -54,10 +56,13 @@ class PublicDocument:
     project_name: str
     customer_name: str
     approved_on: date | None
-    file: StoredFile
-    filename: str
+    # None: nothing to download (a level-receipt letter, D-143 #1).
+    file: StoredFile | None = None
+    filename: str = ""
     # A trial record (D-126): the page shows a red "not official" notice.
     is_trial: bool = False
+    # Further (label, value) rows, e.g. a receipt letter's location and result.
+    details: tuple[tuple[str, str], ...] = ()
 
 
 def find(token: str) -> PublicDocument | None:
@@ -68,7 +73,7 @@ def find(token: str) -> PublicDocument | None:
     """
     if not TOKEN_PATTERN.match(token):
         return None
-    return _barcode(token) or _soil(token)
+    return _barcode(token) or _soil(token) or _receipt(token)
 
 
 def _barcode(token: str) -> PublicDocument | None:
@@ -132,6 +137,37 @@ def _soil(token: str) -> PublicDocument | None:
         file=version.stamped,
         filename=f"{soil.mg}.pdf",
         is_trial=soil.is_trial,
+    )
+
+
+def _receipt(token: str) -> PublicDocument | None:
+    """A level-receipt letter: only the clean one (approved and paid, D-015)."""
+    from apps.receipts.models import Decision, LevelReceipt, State
+    from apps.receipts.rules import LETTER_TITLES
+
+    receipt = (
+        LevelReceipt.objects.select_related("project")
+        .filter(token=token, state=State.APPROVED)
+        .first()
+    )
+    if receipt is None or not receipt.is_paid:
+        return None
+    place = (
+        f"قطعة {receipt.plot_number or '—'} — مخطط {receipt.plan or '—'} — "
+        f"حي {receipt.district or '—'}"
+    )
+    approved_at = receipt.approved_at
+    return PublicDocument(
+        number=receipt.letter_number,
+        type_name=LETTER_TITLES[receipt.kind],
+        project_name=receipt.project.name if receipt.project else "",
+        customer_name=receipt.client_name,
+        approved_on=timezone.localdate(approved_at) if approved_at else None,
+        is_trial=receipt.is_trial,
+        details=(
+            ("الموقع", place),
+            ("القرار", Decision(receipt.decision).label if receipt.decision else "—"),
+        ),
     )
 
 

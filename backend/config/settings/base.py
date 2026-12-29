@@ -43,6 +43,10 @@ INSTALLED_APPS = [
     "apps.ai",
     "apps.lab",
     "apps.soil",
+    "apps.receipts",
+    "apps.concrete",
+    "apps.samples",
+    "apps.compaction",
 ]
 
 MIDDLEWARE = [
@@ -282,6 +286,39 @@ SPECTACULAR_SETTINGS = {
         "SoilLogLevelEnum": "apps.soil.models.LogLevel",
         "SoilLogStatusEnum": "apps.soil.models.LogStatus",
         "SoilStageEnum": "apps.soil.models.Stage",
+        "PayStatusEnum": "apps.soil.models.PayStatus",
+        "SlotEnum": "apps.soil.models.PhotoSlot",
+        # Settlement calculation sets: auto or manual (soil office).
+        "ModeEnum": "apps.settlement.models.CalcMode",
+        "FootingKindEnum": "apps.settlement.api.serializers.KINDS",
+        # Level receipts (P8): names of their own, so the soil names stay.
+        "ReceiptKindEnum": "apps.receipts.models.Kind",
+        "ReceiptStateEnum": "apps.receipts.models.State",
+        "ReceiptSourceEnum": "apps.receipts.models.Source",
+        "ReceiptPayStatusEnum": "apps.receipts.models.PayStatus",
+        "ReceiptPhotoSlotEnum": "apps.receipts.models.PhotoSlot",
+        # Compaction (P10).
+        "CompactionStateEnum": "apps.compaction.models.State",
+        "CompactionSourceEnum": "apps.compaction.models.Source",
+        "CompactionTemplateEnum": "apps.compaction.models.Template",
+        "CompactionMaterialEnum": "apps.compaction.models.Material",
+        "CompactionContractTypeEnum": "apps.compaction.models.ContractType",
+        "CompactionSampleTypeEnum": "apps.compaction.models.SampleType",
+        # Concrete (P11).
+        "PourStateEnum": "apps.concrete.models.State",
+        "PourShapeEnum": "apps.concrete.models.Shape",
+        "PourPathEnum": "apps.concrete.models.Path",
+        "PourPhotoStageEnum": "apps.concrete.models.PhotoStage",
+        "AgeReportStatusEnum": "apps.concrete.models.ReportStatus",
+        # Lab samples (P9).
+        "SampleStateEnum": "apps.samples.models.State",
+        "SampleTypeEnum": "apps.samples.models.SampleType",
+        "SamplePayStatusEnum": "apps.samples.models.PayStatus",
+        "SampleDeliveryEnum": "apps.samples.models.Delivery",
+        "SampleSentByEnum": "apps.samples.models.SentBy",
+        "SampleMaterialSourceEnum": "apps.samples.models.MaterialSource",
+        "SampleReceivedModeEnum": "apps.samples.models.ReceivedMode",
+        "SampleExtraStateEnum": "apps.samples.models.ExtraState",
     },
 }
 

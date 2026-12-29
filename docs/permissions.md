@@ -67,10 +67,12 @@ Superusers (admins) hold every permission. The seeded roles are defaults: nobody
 | `lab.soil.write` | Write and upload soil reports | كتابة تقارير التربة ورفعها |
 | `lab.soil.deliver` | Archive and deliver soil reports | أرشفة تقارير التربة وتسليمها |
 | `lab.receipts.view` | See level receipts | عرض استلامات المنسوب |
-| `lab.receipts.manage` | Register and distribute level receipts | تسجيل استلامات المنسوب وتوزيعها |
+| `lab.receipts.register` | Register level-receipt requests and record their payment | تسجيل طلبات استلام المنسوب وسدادها |
+| `lab.receipts.manage` | Distribute level receipts, confirm summaries and decide | توزيع استلامات المنسوب وتأكيد الملخصات والقرار |
 | `lab.receipts.perform` | Level-receipt technician screen | شاشة فني استلام المنسوب |
 | `lab.compaction.manage` | Compaction tests | اختبارات الدمك |
 | `lab.samples.manage` | Samples | العينات |
+| `lab.samples.approve` | Samples: assign tests, approve extra tests and issue | العينات: توجيه الاختبارات واعتماد الإضافة والإصدار |
 | `lab.concrete.manage` | Concrete: officer (all concrete work) | الخرسانة: المسؤول (جميع الأعمال) |
 | `lab.concrete.pour` | Concrete: pouring | الخرسانة: الصب |
 | `lab.concrete.receive` | Concrete: receiving samples | الخرسانة: استلام العينات |
@@ -95,16 +97,16 @@ Superusers (admins) hold every permission. The seeded roles are defaults: nobody
 | Barcode: full rights | الباركود: صلاحيات كاملة | bcfull | `barcode.report.delete`, `barcode.report.edit_people`, `barcode.report.replace_file`, `barcode.report.view_versions`, `barcode.type.manage`, `master.customer.edit`, `master.office.manage`, `master.project.delete` |
 | Barcode: final approver | الباركود: الاعتماد النهائي | final | `barcode.access`, `barcode.report.delete`, `barcode.report.edit_people`, `barcode.report.final_approve`, `barcode.report.replace_file`, `barcode.report.restamp`, `barcode.report.view_all`, `barcode.report.view_versions`, `barcode.type.manage`, `master.customer.edit`, `master.office.manage`, `master.project.delete` |
 | Lab access | الدخول إلى المختبر | lab | `lab.access` |
-| Lab manager | مدير المختبر | - | `lab.access`, `lab.alerts.view_all`, `lab.calibration.manage`, `lab.compaction.manage`, `lab.concrete.code`, `lab.concrete.crush`, `lab.concrete.manage`, `lab.concrete.pour`, `lab.concrete.receive`, `lab.concrete.store`, `lab.field.manage`, `lab.finance.manage`, `lab.geo_tools.use`, `lab.inbox.manage`, `lab.money.view`, `lab.receipts.manage`, `lab.receipts.perform`, `lab.receipts.view`, `lab.samples.manage`, `lab.settings.manage`, `lab.soil.calculate`, `lab.soil.deliver`, `lab.soil.describe`, `lab.soil.dispatch`, `lab.soil.drill`, `lab.soil.register`, `lab.soil.review`, `lab.soil.view`, `lab.soil.write`, `lab.tasks.assign`, `master.customer.create`, `master.plot.approve`, `master.plot.edit` |
-| Lab: executive (final approval) | المختبر: الاعتماد النهائي | - | `lab.access`, `lab.alerts.view_all`, `lab.final_approve`, `lab.money.view`, `lab.settings.manage`, `lab.soil.view`, `lab.tasks.assign`, `master.plot.approve` |
-| Soil: project registration | التربة: تسجيل المشاريع | - | `lab.access`, `lab.inbox.manage`, `lab.money.view`, `lab.soil.deliver`, `lab.soil.register`, `lab.soil.view`, `master.customer.create`, `master.plot.edit` |
-| Soil: scheduling | التربة: الجدولة والتوزيع | - | `lab.access`, `lab.money.view`, `lab.soil.dispatch`, `lab.soil.view` |
+| Lab manager | مدير المختبر | - | `lab.access`, `lab.alerts.view_all`, `lab.calibration.manage`, `lab.compaction.manage`, `lab.concrete.code`, `lab.concrete.crush`, `lab.concrete.manage`, `lab.concrete.pour`, `lab.concrete.receive`, `lab.concrete.store`, `lab.field.manage`, `lab.finance.manage`, `lab.geo_tools.use`, `lab.inbox.manage`, `lab.money.view`, `lab.receipts.manage`, `lab.receipts.perform`, `lab.receipts.register`, `lab.receipts.view`, `lab.samples.approve`, `lab.samples.manage`, `lab.settings.manage`, `lab.soil.calculate`, `lab.soil.deliver`, `lab.soil.describe`, `lab.soil.dispatch`, `lab.soil.drill`, `lab.soil.register`, `lab.soil.review`, `lab.soil.view`, `lab.soil.write`, `lab.tasks.assign`, `master.customer.create`, `master.plot.approve`, `master.plot.edit` |
+| Lab: executive (final approval) | المختبر: الاعتماد النهائي | - | `lab.access`, `lab.alerts.view_all`, `lab.final_approve`, `lab.money.view`, `lab.receipts.view`, `lab.settings.manage`, `lab.soil.view`, `lab.tasks.assign`, `master.plot.approve`, `lab.samples.approve`, `lab.samples.manage` |
+| Soil: project registration | التربة: تسجيل المشاريع | - | `lab.access`, `lab.inbox.manage`, `lab.money.view`, `lab.receipts.register`, `lab.soil.deliver`, `lab.soil.register`, `lab.soil.view`, `master.customer.create`, `master.plot.edit` |
+| Soil: scheduling | التربة: الجدولة والتوزيع | - | `lab.access`, `lab.money.view`, `lab.receipts.register`, `lab.soil.dispatch`, `lab.soil.view`, `master.plot.approve` |
 | Soil: description | التربة: التوصيف والتوصيات | - | `lab.access`, `lab.soil.describe`, `lab.soil.view` |
-| Soil: review | التربة: المراجعة والحسابات | - | `lab.access`, `lab.money.view`, `lab.soil.calculate`, `lab.soil.describe`, `lab.soil.review`, `lab.soil.view`, `master.plot.approve` |
+| Soil: review | التربة: المراجعة والحسابات | - | `lab.access`, `lab.money.view`, `lab.receipts.register`, `lab.soil.calculate`, `lab.soil.describe`, `lab.soil.review`, `lab.soil.view`, `master.plot.approve` |
 | Soil: report writer | التربة: كاتب التقارير | - | `lab.access`, `lab.soil.view`, `lab.soil.write` |
 | Driller | الحفار | - | `lab.access`, `lab.soil.drill` |
 | Field technician | فني ميداني | - | `lab.access`, `lab.samples.manage`, `lab.soil.drill` |
-| Contracts & distribution | العقود والتوزيع | - | `lab.access`, `lab.compaction.manage`, `lab.concrete.manage`, `lab.money.view`, `lab.receipts.manage`, `lab.receipts.view`, `lab.samples.manage` |
+| Contracts & distribution | العقود والتوزيع | - | `lab.access`, `lab.compaction.manage`, `lab.concrete.manage`, `lab.money.view`, `lab.receipts.manage`, `lab.receipts.register`, `lab.receipts.view`, `lab.samples.approve`, `lab.samples.manage` |
 | Level-receipt technician | فني استلام المنسوب | - | `lab.access`, `lab.receipts.perform` |
 | Compaction & field lead | مسؤول الدمك والاختبارات الحقلية | - | `lab.access`, `lab.compaction.manage`, `lab.field.manage` |
 | Concrete officer | مسؤول الخرسانة | - | `lab.access`, `lab.concrete.code`, `lab.concrete.crush`, `lab.concrete.manage`, `lab.concrete.pour`, `lab.concrete.receive`, `lab.concrete.store`, `lab.money.view` |

@@ -1,6 +1,7 @@
 // One soil request: its facts, the 10-stage bar with the allowed moves, location, deed,
 // plot, and its history (P6-T01..T03); from the driller's log on, the office panels:
-// description, recommendations, settlement and the report (P7).
+// description, recommendations, settlement and the report (P7); once there are
+// recommendations, the level-receipt requests (P8).
 import { Button } from '@mantine/core';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -12,6 +13,7 @@ import classes from '@/features/admin/admin.module.css';
 import { QueryPending } from '@/features/admin/QueryPending';
 import { DetailHeader, Facts, RecordLink } from '@/features/master/Detail';
 import { recordPath, useCan } from '@/features/master/shared';
+import { ProjectReceipts } from '@/features/receipts/ProjectReceipts';
 import { formatDate, formatNumber } from '@/i18n/format';
 
 import { ProjectForm } from '../ProjectForm';
@@ -143,6 +145,7 @@ function ProjectSheet({ project }: { project: SoilProjectDetail }) {
       {project.recommendations && (
         <RecommendationsCard project={project} recs={project.recommendations} onChanged={changed} />
       )}
+      {project.recommendations && <ProjectReceipts mg={project.mg} />}
       {office && project.recommendations && (
         <SettlementPanel project={project} onChanged={changed} />
       )}

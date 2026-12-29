@@ -177,9 +177,14 @@ CATALOGUE: tuple[PermissionSpec, ...] = (
     ),
     P("lab.receipts.view", "See level receipts", "عرض استلامات المنسوب"),
     P(
+        "lab.receipts.register",
+        "Register level-receipt requests and record their payment",
+        "تسجيل طلبات استلام المنسوب وسدادها",
+    ),
+    P(
         "lab.receipts.manage",
-        "Register and distribute level receipts",
-        "تسجيل استلامات المنسوب وتوزيعها",
+        "Distribute level receipts, confirm summaries and decide",
+        "توزيع استلامات المنسوب وتأكيد الملخصات والقرار",
     ),
     P(
         "lab.receipts.perform",
@@ -188,6 +193,11 @@ CATALOGUE: tuple[PermissionSpec, ...] = (
     ),
     P("lab.compaction.manage", "Compaction tests", "اختبارات الدمك"),
     P("lab.samples.manage", "Samples", "العينات"),
+    P(
+        "lab.samples.approve",
+        "Samples: assign tests, approve extra tests and issue",
+        "العينات: توجيه الاختبارات واعتماد الإضافة والإصدار",
+    ),
     P(
         "lab.concrete.manage",
         "Concrete: officer (all concrete work)",

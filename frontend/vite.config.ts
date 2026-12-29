@@ -24,6 +24,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
+    // D-144: busy machines pushed some screen tests past the 5 s default.
+    testTimeout: 15_000,
     // e2e/ belongs to Playwright.
     exclude: [...configDefaults.exclude, 'e2e/**'],
     coverage: {

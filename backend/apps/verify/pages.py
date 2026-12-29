@@ -150,7 +150,7 @@ def legacy_page(request: HttpRequest) -> HttpResponseBase:
         if token:
             services.count_miss(ip)
         return _page(request, token="", status=404)
-    if request.GET.get("dl"):
+    if request.GET.get("dl") and document.file is not None:
         # No CSP here, so that the browser's PDF viewer is never blocked.
         response = files.stream_file(
             document.file, filename=document.filename, inline=True

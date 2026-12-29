@@ -24,7 +24,8 @@
 <dt>نوع التقرير</dt><dd>{{ document.type_name|default:"—" }}</dd>
 <dt>المشروع</dt><dd>{{ document.project_name|default:"—" }}</dd>
 <dt>العميل</dt><dd>{{ document.customer_name|default:"—" }}</dd>
-<dt>تاريخ الاعتماد</dt><dd><bdi class="num">{% if document.approved_on %}{{ document.approved_on|date:"Y-m-d" }}{% else %}—{% endif %}</bdi></dd>
+{% for label, value in document.details %}<dt>{{ label }}</dt><dd>{{ value }}</dd>
+{% endfor %}<dt>تاريخ الاعتماد</dt><dd><bdi class="num">{% if document.approved_on %}{{ document.approved_on|date:"Y-m-d" }}{% else %}—{% endif %}</bdi></dd>
 </dl>
 {% else %}
 <p class="box bad" role="alert">لم نجد تقريرًا معتمدًا بهذا الرمز.</p>
@@ -33,7 +34,7 @@
 {% if photos %}
 <div class="slides">{% for photo in photos %}<img src="{{ photo.url }}" alt="{{ photo.alt }}" width="1600" height="900" decoding="async"{% if not forloop.first %} loading="lazy"{% endif %}>{% endfor %}</div>
 {% endif %}
-{% if document %}
+{% if document.file %}
 <a class="button" href="?n={{ token|urlencode }}&amp;dl=1">عرض التقرير المعتمد</a>
 {% endif %}
 {% endif %}

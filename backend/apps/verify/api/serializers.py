@@ -12,6 +12,11 @@ class PublicPhotoSerializer(serializers.Serializer[Any]):
     url = serializers.CharField()
 
 
+class VerifiedDetailSerializer(serializers.Serializer[Any]):
+    name = serializers.CharField()
+    value = serializers.CharField()
+
+
 class VerifiedSerializer(serializers.Serializer[Any]):
     """Only what the printed stamp already says (spec §4.3): no mobiles, no IDs."""
 
@@ -22,7 +27,9 @@ class VerifiedSerializer(serializers.Serializer[Any]):
     approved_on = serializers.DateField(allow_null=True)
     # A trial record: show «تجريبي — ليس تقريرًا رسميًا» in red (D-139 #4).
     is_trial = serializers.BooleanField()
-    download_url = serializers.CharField()
+    # None when there is nothing to download (a level-receipt letter).
+    download_url = serializers.CharField(allow_null=True)
+    details = VerifiedDetailSerializer(many=True)
     photos = PublicPhotoSerializer(many=True)
 
 

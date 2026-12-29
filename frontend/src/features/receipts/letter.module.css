@@ -1,0 +1,156 @@
+/* The receipt letter (old rcvLetter): an A4 page on the letterhead, sized by its own width
+   (container units), so it looks the same on screen and on paper. Always black on white. */
+
+.page {
+  position: relative;
+  box-sizing: border-box;
+  width: min(100%, 210mm);
+  aspect-ratio: 210 / 297;
+  margin-inline: auto;
+  overflow: hidden;
+  background: #fff;
+  color: #111;
+  border: 1px solid var(--mkcl-border);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 10%);
+  /* Its children size by this width; its own font-size would read the viewport's. */
+  container-type: inline-size;
+}
+
+.letterhead {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+}
+
+.watermark {
+  position: absolute;
+  top: 38%;
+  inset-inline: 0;
+  z-index: 1;
+  color: rgb(200 0 0 / 16%);
+  font-size: 12cqw;
+  font-weight: 800;
+  text-align: center;
+  transform: rotate(-24deg);
+  pointer-events: none;
+  user-select: none;
+}
+
+.text {
+  position: absolute;
+  top: 14.5%;
+  right: 9%;
+  left: 9%;
+  z-index: 2;
+  font-size: 1.9cqw;
+  line-height: 1.9;
+}
+
+.line {
+  margin: 0;
+}
+
+.addressee {
+  display: flex;
+  justify-content: space-between;
+  gap: 1em;
+  margin-block-start: 0.6em;
+  font-weight: 700;
+}
+
+.title {
+  margin: 1em 12% 0.8em;
+  padding: 0.2em 0.6em;
+  border: 1px solid #2f4f9a;
+  border-radius: 4px;
+  color: #2f4f9a;
+  font-size: 1em;
+  font-weight: 800;
+  text-align: center;
+}
+
+.greeting {
+  margin: 0 0 0.6em;
+}
+
+.paragraph {
+  margin: 0 0 0.4em;
+  text-align: justify;
+}
+
+.closing {
+  margin: 0.6em 0 0;
+  text-align: center;
+}
+
+.signature {
+  position: absolute;
+  bottom: 20%;
+  left: 9%;
+  z-index: 2;
+  width: 32%;
+  font-size: 1.6cqw;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.signature p {
+  margin: 0;
+}
+
+.signImage {
+  display: block;
+  width: 62%;
+  margin: 0 auto;
+}
+
+.stamp {
+  position: absolute;
+  bottom: 21%;
+  left: 45%;
+  z-index: 2;
+  width: 20%;
+  opacity: 0.95;
+}
+
+.qr {
+  position: absolute;
+  bottom: 2.2%;
+  right: 3%;
+  z-index: 3;
+  width: 11%;
+  background: #fff;
+}
+
+.qr svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@page {
+  size: A4;
+  margin: 0;
+}
+
+@media print {
+  :global(.mantine-AppShell-header),
+  :global(.mantine-AppShell-navbar),
+  .noPrint {
+    display: none !important;
+  }
+
+  :global(.mantine-AppShell-main) {
+    padding: 0 !important;
+    min-height: 0 !important;
+  }
+
+  .page {
+    width: 210mm;
+    border: 0;
+    box-shadow: none;
+  }
+}

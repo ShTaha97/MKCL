@@ -32,6 +32,12 @@ import { allowedSections, currentSection } from '@/features/auth/section';
 import { useCurrentUser } from '@/features/auth/session';
 import { useSignOut } from '@/features/auth/useSignOut';
 import { ADMIN_LAB_ROUTES, LAB_ROUTES } from '@/features/lab/shared';
+import { COMPACTION_ITEMS } from '@/features/compaction/routes';
+import { CONCRETE_ITEMS } from '@/features/concrete/routes';
+import { GEO_ITEMS } from '@/features/geo/routes';
+import { RECEIPT_ITEMS } from '@/features/receipts/routes';
+import { holdsAny } from '@/features/receipts/shared';
+import { SAMPLE_ITEMS } from '@/features/samples/routes';
 import { SOIL_ITEMS } from '@/features/soil/routes';
 import { NotificationsLink } from '@/features/notifications/NotificationsLink';
 import { VERIFY_NAV_ITEM } from '@/features/verify/routes';
@@ -235,6 +241,26 @@ function Rail({ compact = false, onNavigate }: RailProps) {
     section === 'lab'
       ? SOIL_ITEMS.filter((item) => user?.permissions.includes(item.permission))
       : [];
+  const receiptItems =
+    section === 'lab'
+      ? RECEIPT_ITEMS.filter((item) => holdsAny(user?.permissions, item.permission))
+      : [];
+  const compactionItems =
+    section === 'lab'
+      ? COMPACTION_ITEMS.filter((item) => holdsAny(user?.permissions, item.permission))
+      : [];
+  const sampleItems =
+    section === 'lab'
+      ? SAMPLE_ITEMS.filter((item) => holdsAny(user?.permissions, item.permission))
+      : [];
+  const concreteItems =
+    section === 'lab'
+      ? CONCRETE_ITEMS.filter((item) => holdsAny(user?.permissions, item.permission))
+      : [];
+  const geoItems =
+    section === 'lab'
+      ? GEO_ITEMS.filter((item) => user?.permissions.includes(item.permission))
+      : [];
   const shared = { compact, onNavigate };
 
   return (
@@ -278,6 +304,71 @@ function Rail({ compact = false, onNavigate }: RailProps) {
         {soilItems.length > 0 && (
           <div className={classes.group} role="group" aria-label={t('nav.soilGroup')}>
             {soilItems.map((item) => (
+              <RailLink
+                key={item.to}
+                to={item.to}
+                label={t(item.label)}
+                icon={item.icon}
+                {...shared}
+              />
+            ))}
+          </div>
+        )}
+        {receiptItems.length > 0 && (
+          <div className={classes.group} role="group" aria-label={t('nav.receiptsGroup')}>
+            {receiptItems.map((item) => (
+              <RailLink
+                key={item.to}
+                to={item.to}
+                label={t(item.label)}
+                icon={item.icon}
+                {...shared}
+              />
+            ))}
+          </div>
+        )}
+        {compactionItems.length > 0 && (
+          <div className={classes.group} role="group" aria-label={t('nav.compactionGroup')}>
+            {compactionItems.map((item) => (
+              <RailLink
+                key={item.to}
+                to={item.to}
+                label={t(item.label)}
+                icon={item.icon}
+                {...shared}
+              />
+            ))}
+          </div>
+        )}
+        {sampleItems.length > 0 && (
+          <div className={classes.group} role="group" aria-label={t('nav.samplesGroup')}>
+            {sampleItems.map((item) => (
+              <RailLink
+                key={item.to}
+                to={item.to}
+                label={t(item.label)}
+                icon={item.icon}
+                {...shared}
+              />
+            ))}
+          </div>
+        )}
+        {concreteItems.length > 0 && (
+          <div className={classes.group} role="group" aria-label={t('nav.concreteGroup')}>
+            {concreteItems.map((item) => (
+              <RailLink
+                key={item.to}
+                to={item.to}
+                label={t(item.label)}
+                icon={item.icon}
+                {...shared}
+              />
+            ))}
+          </div>
+        )}
+        {geoItems.length > 0 && (
+          <div className={classes.group} role="group" aria-label={t('nav.geoGroup')}>
+            {geoItems.map((item) => (
               <RailLink
                 key={item.to}
                 to={item.to}

@@ -1,0 +1,138 @@
+/* The F08 report «FIELD DENSITY BY NUCLEAR GAUGE METHODS REPORT» (old dmkReport): an A4
+   page in English, left to right. Always black on white; «مسودة» until approved. */
+
+.page {
+  position: relative;
+  box-sizing: border-box;
+  width: min(100%, 210mm);
+  min-height: 297mm;
+  margin-inline: auto;
+  padding: 12mm 10mm;
+  overflow: hidden;
+  background: #fff;
+  color: #111;
+  border: 1px solid var(--mkcl-border);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border-bottom: 2px solid #1f3a6b;
+  padding-bottom: 6px;
+}
+
+.title {
+  margin: 8px 0;
+  color: #1f3a6b;
+  font-size: 15px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.tables {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.kv,
+.results {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.kv th,
+.kv td,
+.results th,
+.results td {
+  border: 1px solid #444;
+  padding: 3px 5px;
+  text-align: start;
+}
+
+.kv th,
+.results th {
+  background: #eef2f8;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.results td {
+  text-align: center;
+}
+
+.materials {
+  margin: 8px 0;
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.pass {
+  color: #1b6b2f;
+  font-weight: 800;
+}
+
+.fail {
+  color: #b3261e;
+  font-weight: 800;
+}
+
+.signs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 24px;
+  text-align: center;
+}
+
+.signs p {
+  margin: 0;
+}
+
+.footer {
+  margin-top: 24px;
+  border-top: 1px solid #999;
+  padding-top: 4px;
+  font-size: 9px;
+  text-align: center;
+}
+
+.watermark {
+  position: absolute;
+  top: 40%;
+  inset-inline: 0;
+  z-index: 1;
+  color: rgb(200 0 0 / 16%);
+  font-size: 96px;
+  font-weight: 800;
+  text-align: center;
+  transform: rotate(-24deg);
+  pointer-events: none;
+  user-select: none;
+}
+
+@media print {
+  :global(.mantine-AppShell-header),
+  :global(.mantine-AppShell-navbar),
+  .noPrint {
+    display: none !important;
+  }
+
+  :global(.mantine-AppShell-main) {
+    padding: 0 !important;
+    min-height: 0 !important;
+  }
+
+  .page {
+    border: 0;
+  }
+
+  @page {
+    size: A4;
+    margin: 0;
+  }
+}

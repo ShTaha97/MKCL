@@ -8,6 +8,7 @@ development database only:
   role (manager, engineer, final approver), so the approval chain has its people;
 - `e2e_lab`, `e2e_labfinal` (P7): the lab manager and the lab executive, for the
   soil lifecycle from registration to the issued report;
+- `e2e_tech` (P8): the level-receipt technician;
 - every run sets fresh random passwords (set_password, so old sessions end), and
   makes both accounts active with must_change_password False;
 - prints only JSON to stdout: {name: {"username", "password"}} for each of them;
@@ -40,6 +41,7 @@ ROLES = {
     "final": "barcode_final_approver",
     "lab": "lab_manager",
     "labfinal": "lab_executive",
+    "tech": "receipt_technician",
 }
 NAMES = {"admin", *ROLES}
 

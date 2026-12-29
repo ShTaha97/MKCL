@@ -28,6 +28,9 @@ const TITLES: Partial<Record<string, string>> = {
   '/lab/tasks': 'nav.tasks',
   '/lab/inbox': 'nav.inbox',
   '/lab/settings': 'nav.labSettings',
+  '/lab/geo/uscs': 'nav.geoUscs',
+  '/lab/geo/sieve': 'nav.geoSieve',
+  '/lab/geo/log': 'nav.geoLog',
   '/admin/ai': 'nav.ai',
   '/admin/trial': 'nav.trial',
   '/soil/projects': 'nav.soilProjects',
@@ -36,6 +39,12 @@ const TITLES: Partial<Record<string, string>> = {
   '/soil/field': 'nav.soilRoute',
   '/soil/field/logs': 'soil.log.title',
   '/soil/final': 'nav.soilFinal',
+  '/receipts': 'nav.receipts',
+  '/receipts/new': 'nav.receiptsNew',
+  '/receipts/board': 'nav.receiptsBoard',
+  '/receipts/mine': 'nav.receiptsMine',
+  '/receipts/final': 'nav.receiptsFinal',
+  '/receipts/past': 'nav.receiptsPast',
 };
 
 export function GuardedLayout() {

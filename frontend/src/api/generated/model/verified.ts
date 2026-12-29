@@ -5,6 +5,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { PublicPhoto } from './publicPhoto';
+import type { VerifiedDetail } from './verifiedDetail';
 
 /**
  * Only what the printed stamp already says (spec §4.3): no mobiles, no IDs.
@@ -17,6 +18,8 @@ export interface Verified {
   /** @nullable */
   approved_on: string | null;
   is_trial: boolean;
-  download_url: string;
+  /** @nullable */
+  download_url: string | null;
+  details: VerifiedDetail[];
   photos: PublicPhoto[];
 }

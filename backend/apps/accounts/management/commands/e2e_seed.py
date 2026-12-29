@@ -3,7 +3,8 @@
 Development only. Prints their fresh passwords as JSON, and nothing else.
 
 `--token NUMBER` instead prints the verification token of one end-to-end report
-(a barcode report number or a soil project's MG number): the API never gives a
+(a barcode report number, a soil project's MG number or a receipt letter's
+number): the API never gives a
 token out (D-013), and the tests cannot read the QR code.
 """
 
@@ -19,6 +20,7 @@ from apps.access.models import Role, RoleAssignment
 from apps.accounts import services
 from apps.accounts.models import User
 from apps.barcode.models import Report
+from apps.receipts.models import LevelReceipt
 from apps.soil.models import SoilReport
 
 # Account name in the tests -> the seeded role it holds (the admin is a superuser).
@@ -29,6 +31,8 @@ ROLE_ACCOUNTS = {
     # The soil lifecycle (P7): the lab manager runs it, the executive issues.
     "lab": "lab_manager",
     "labfinal": "lab_executive",
+    # Level receipts (P8): the technician on site.
+    "tech": "receipt_technician",
 }
 
 
@@ -70,9 +74,15 @@ class Command(BaseCommand):
             soil_project__mg=number,
             soil_project__created_by__username__startswith="e2e_",
         ).first()
-        if soil is None:
+        if soil is not None:
+            self.stdout.write(json.dumps({"token": soil.token}))
+            return
+        receipt = LevelReceipt.objects.filter(
+            letter_number=number, created_by__username__startswith="e2e_"
+        ).first()
+        if receipt is None:
             raise CommandError("No end-to-end report has this number.")
-        self.stdout.write(json.dumps({"token": soil.token}))
+        self.stdout.write(json.dumps({"token": receipt.token}))
 
 
 def _reset(username: str, *, superuser: bool) -> tuple[User, str]:

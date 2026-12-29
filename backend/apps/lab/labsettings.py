@@ -42,6 +42,12 @@ SPECS: tuple[SettingSpec, ...] = (
     # Letters and reports are signed by the lab manager (spec §3.3, §7).
     SettingSpec("letters.manager_name", "text", "", "letters", max_length=150),
     SettingSpec("letters.manager_title", "text", "مدير المختبر", "letters"),
+    # The level-receipt letter (D-143 #2): its mobiles, and the region in its
+    # first paragraph. No numbers by default: the lab types its own.
+    SettingSpec("letters.phones", "text", "", "letters"),
+    SettingSpec(
+        "letters.region", "text", "منطقة المدينة المنورة", "letters", max_length=100
+    ),
     # Level receipts (spec §7); P8 uses these.
     SettingSpec("receipts.cutoff_hour", "int", 11, "receipts", minimum=0, maximum=23),
     SettingSpec("receipts.skip_friday", "bool", True, "receipts"),

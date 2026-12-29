@@ -4,7 +4,7 @@
  * MKCL One API
  * OpenAPI spec version: 0.1.0
  */
-import type { KindE2bEnum } from './kindE2bEnum';
+import type { FootingKindEnum } from './footingKindEnum';
 import type { ModeEnum } from './modeEnum';
 import type { SizeRequest } from './sizeRequest';
 
@@ -12,7 +12,7 @@ import type { SizeRequest } from './sizeRequest';
  * The inputs every footing of a set shares.
  */
 export interface SetCreateRequest {
-  kind: KindE2bEnum;
+  kind: FootingKindEnum;
   /**
      * Bearing capacity, kg/cm2 (q0 = x 100 kPa).
      * @minimum 0.01

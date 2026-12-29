@@ -5,7 +5,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { Footing } from './footing';
-import type { KindE2bEnum } from './kindE2bEnum';
+import type { FootingKindEnum } from './footingKindEnum';
 import type { ModeEnum } from './modeEnum';
 import type { SetFile } from './setFile';
 
@@ -13,7 +13,7 @@ export interface CalculationSet {
   readonly id: number;
   readonly reference: string;
   readonly tag: string;
-  readonly kind: KindE2bEnum;
+  readonly kind: FootingKindEnum;
   readonly mode: ModeEnum;
   readonly header_project: string;
   readonly header_district: string;

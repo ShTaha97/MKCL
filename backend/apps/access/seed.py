@@ -135,6 +135,11 @@ SEEDED_ROLES: tuple[RoleSpec, ...] = (
             "lab.soil.view",
             "lab.settings.manage",
             "master.plot.approve",
+            # The final list of level-receipt letters (D-143 #3).
+            "lab.receipts.view",
+            # Assign sample tests, approve extra tests, issue (D-147 #1).
+            "lab.samples.manage",
+            "lab.samples.approve",
         ),
     ),
     RoleSpec(
@@ -150,6 +155,8 @@ SEEDED_ROLES: tuple[RoleSpec, ...] = (
             "lab.inbox.manage",
             "master.customer.create",
             "master.plot.edit",
+            # They registered level receipts in the old system (D-143 #3).
+            "lab.receipts.register",
         ),
     ),
     RoleSpec(
@@ -163,6 +170,7 @@ SEEDED_ROLES: tuple[RoleSpec, ...] = (
             "lab.money.view",
             # The dispatch approval needs every stop's plot approved (D-140).
             "master.plot.approve",
+            "lab.receipts.register",
         ),
     ),
     RoleSpec(
@@ -183,6 +191,7 @@ SEEDED_ROLES: tuple[RoleSpec, ...] = (
             "lab.soil.calculate",
             "lab.money.view",
             "master.plot.approve",
+            "lab.receipts.register",
         ),
     ),
     RoleSpec(
@@ -206,9 +215,11 @@ SEEDED_ROLES: tuple[RoleSpec, ...] = (
             "lab.access",
             "lab.money.view",
             "lab.receipts.view",
+            "lab.receipts.register",
             "lab.receipts.manage",
             "lab.compaction.manage",
             "lab.samples.manage",
+            "lab.samples.approve",
             "lab.concrete.manage",
         ),
     ),

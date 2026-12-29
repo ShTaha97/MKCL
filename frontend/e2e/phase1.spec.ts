@@ -84,6 +84,8 @@ test.describe('the admin manages a new colleague', () => {
     strings,
     baseURL,
   }) => {
+    // Two browsers and four password hashes: past the default minute on a busy machine.
+    test.slow();
     const username = `e2e_u${lang}${String(Date.now()).slice(-9)}`;
     const displayName = `E2E ${username}`;
 

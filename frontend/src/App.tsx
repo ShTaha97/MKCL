@@ -11,8 +11,13 @@ import { UsersPage } from '@/features/admin/UsersPage';
 import { ChooseSectionPage } from '@/features/auth/ChooseSectionPage';
 import { LoginPage } from '@/features/auth/LoginPage';
 import { barcodeRoutes } from '@/features/barcode/routes';
+import { compactionRoutes } from '@/features/compaction/routes';
+import { concreteRoutes } from '@/features/concrete/routes';
+import { geoRoutes } from '@/features/geo/routes';
 import { labRoutes } from '@/features/lab/routes';
 import { masterRoutes } from '@/features/master/routes';
+import { receiptRoutes } from '@/features/receipts/routes';
+import { sampleRoutes } from '@/features/samples/routes';
 import { soilRoutes } from '@/features/soil/routes';
 import { PasswordPage } from '@/features/auth/PasswordPage';
 import { NotificationsPage } from '@/features/notifications/NotificationsPage';
@@ -44,6 +49,11 @@ const routes: RouteObject[] = [
       ...labRoutes,
       ...masterRoutes,
       ...soilRoutes,
+      ...receiptRoutes,
+      ...compactionRoutes,
+      ...concreteRoutes,
+      ...sampleRoutes,
+      ...geoRoutes,
       {
         path: '/admin/users',
         element: (

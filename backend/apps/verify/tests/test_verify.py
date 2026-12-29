@@ -103,6 +103,8 @@ def test_an_approved_report_shows_only_public_fields(
         "approved_on",
         "is_trial",
         "download_url",
+        # Further public rows; a barcode report has none (D-143 #1).
+        "details",
         "photos",
     }
     assert body["is_trial"] is False

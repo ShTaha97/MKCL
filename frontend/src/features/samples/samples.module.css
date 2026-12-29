@@ -1,0 +1,59 @@
+/* The lab sample screens (Phase 9). */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hint {
+  margin: 0;
+  color: var(--mkcl-muted);
+  font-size: var(--mantine-font-size-sm);
+}
+
+/* The type picker: one card per sample type (old #sampnew). */
+.types {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.type {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 96px;
+  padding: 16px;
+  border: 1px solid var(--mkcl-border, var(--mantine-color-gray-3));
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-body);
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+  font: inherit;
+}
+
+.type:hover,
+.type:focus-visible {
+  border-color: var(--mantine-primary-color-filled);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.photos img {
+  width: 120px;
+  height: 90px;
+  object-fit: cover;
+  border-radius: var(--mantine-radius-sm);
+}

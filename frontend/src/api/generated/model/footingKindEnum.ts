@@ -11,10 +11,10 @@
  * * `mat` - mat
  * * `rock` - rock
  */
-export type KindE2bEnum = typeof KindE2bEnum[keyof typeof KindE2bEnum];
+export type FootingKindEnum = typeof FootingKindEnum[keyof typeof FootingKindEnum];
 
 
-export const KindE2bEnum = {
+export const FootingKindEnum = {
   spread: 'spread',
   rigid: 'rigid',
   mat: 'mat',

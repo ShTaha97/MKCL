@@ -5,7 +5,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { NullEnum } from './nullEnum';
-import type { TemplateEnum } from './templateEnum';
+import type { ResultTemplateEnum } from './resultTemplateEnum';
 
 /**
  * One footing's result. Soil and rock fill different fields.
@@ -20,7 +20,7 @@ export interface Result {
   settlement: number | null;
   /** Why there is no result, e.g. inputs_missing. */
   error: string;
-  template?: TemplateEnum | NullEnum | null;
+  template?: ResultTemplateEnum | NullEnum | null;
   case?: string;
   final_cell?: string;
   /** B37, mm. */

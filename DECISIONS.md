@@ -1103,3 +1103,104 @@ Do not reopen an answered decision unless the owner asks.
   4. **Log-sheet photos:** ordered N, S, E, W, then by borehole. Each is captioned with its direction or its borehole name only.
 
   Screens: description panel (iPad), log approval dialog with the pasted-message reader, recommendations card, settlement panel, report panel, final approval page `/soil/final` («الاعتماد النهائي», `lab.final_approve`), and the A4 log-sheet print page. Results show 2 decimals. Final-queue cards carry the version number that the QR opens. The phase-end e2e (`soil.spec.ts`, ar/en) takes a TEST project from registration to a stamped report with the red TRIAL notice on the QR page.
+
+## D-143: Phase 8 (level receipts) decisions
+- **Date:** 2026-12-29
+- **Answer:** research notes on the old module (rebuild doc 40, `lab.js` receipts section) are summarised here.
+  1. **Letter:** a browser A4 print page (Gregorian + Hijri), like the soil log sheet. «مسودة» watermark until approved **and** paid (D-015); «تجريبي» for trial records. The QR is printed only on the clean letter. The QR page shows the letter's details, with no download, and trial letters get the red TRIAL notice (as D-139). A saved server PDF comes later.
+  2. **Letterhead, stamp, signature:** the old system's images are the defaults. The signatory's name and title come from lab settings; phone numbers and region become two new lab settings.
+  3. **Permissions:** a new `lab.receipts.register` goes to soil registration, soil scheduling, soil review, lab manager and contracts. `manage` keeps the board, summary confirmation, the decision and old projects. `lab.final_approve` approves or returns. `lab_executive` also gets `lab.receipts.view`.
+  4. **Technicians** are real users with `lab.receipts.perform` and see only their own visits. Suggestions and the board pick from them.
+  5. **Old projects:** a `PastSummary` table with add, edit and search screens, starting empty. The 192 old summaries are real data: they are imported later on the real server only, never through Git.
+  6. **Decision vs wording:** when the decision differs from the comparison, the distributor must edit the letter text before saving.
+  7. **Old defaults accepted:**
+     - Rules: 11:00 cut-off and Friday skip (no holiday calendar); 0.05 m tolerance, 0.1 m spread, 8 required photos (4 ground and 4 staff, one per direction); the old comparison rules (fill or debris = bad; pit bottom has no "deeper"); auto «لا مانع» by النظام when clean.
+     - Payment: unpaid, paid or «ضمن عقد دمك», changeable any time (also after approval), audited, hidden without `lab.money.view`. A re-receipt copies the payment.
+     - Letter: dated by the visit date; Hijri date from the browser (Umm al-Qura); MGDL-n taken at registration.
+     - Re-receipt: new numbers.
+     - Visit: works offline.
+     - Verify: the receipt lookup extends `verify.find()`.
+  8. **Role top-up:** an add-only command copies missing seed codes into the built-in roles. It never removes codes or touches custom roles, and it is audited. Run it once before go-live and after upgrades. This settles the open item from D-142.
+
+## D-144: Phase 8 backend approved
+- **Date:** 2026-12-29
+- **Answer:** **Approved**; it is committed with the Phase 8 screens.
+  1. The letter's signatory title defaults to «مدير المختبر» from lab settings. The old letter used «مدير منطقة المدينة المنورة»; either can be set in lab settings.
+  2. The public QR page finds receipt letters by QR token only, never by MGDL number (the D-013 guessing risk).
+  3. Uploading a replacement letterhead, stamp or signature comes later; the old images are the defaults.
+  4. `letters.phones` starts empty and the owner fills it in lab settings. `letters.region` defaults to «منطقة المدينة المنورة».
+  5. `pnpm roles:topup` restores a seed right that an admin removed from a built-in role; it never touches custom roles.
+  6. The vitest per-test timeout is 15 s, because loaded machines pushed some soil screen tests past 5 s.
+  
+  Notes from the build:
+  - A technician is an active `perform` holder without `manage`.
+  - A re-receipt of a trial record is itself a trial.
+  - A typed manual MG number is added to the past summaries unless the record is a trial or the number already exists.
+  - The lab executive can only view receipts.
+
+## D-145: Redesign after the two-day version (queued)
+- **Date:** 2026-12-29
+- **Answer:** the owner finds the old system's design much better than the current one. After the two-day version, which ends 2026-12-29, the look gets a full redesign starting from the old design. The two-day version ships with the current design; no design work goes into it.
+
+## D-146: Today's scope: thin Phases 9–12, built in parallel (today only)
+- **Date:** 2026-12-29
+- **Answer:** the two-day version is finished today. Phase 8 is finished and committed. Phases 9 (samples), 10 (compaction), 11 (concrete) and 12 (GeoSystem tools) are built **at the same time**, each as a thin working version:
+  - records, workflow states, list and detail screens, and the key rules;
+  - one e2e per phase;
+  - deeper features listed in PROGRESS.md for later.
+- **For today only:**
+  - one decision survey covers Phases 9–12;
+  - each open choice defaults to the old system's behaviour unless that behaviour is clearly broken;
+  - commits go in after the checks pass, with no approval survey before each one;
+  - every default taken is listed for the owner to review later.
+
+## D-147: Phases 9–12 decisions (one survey, D-146)
+- **Date:** 2026-12-29
+- **Answer:** everything follows the old system (research at `phase9-12-research.md`, summarised here) except the points below.
+  1. **Samples, new right:** a new `lab.samples.approve` assigns tests and approves extra tests. It goes to Contracts & distribution and the Lab executive; the Lab manager gets it through LAB_ALL. Field technicians keep `lab.samples.manage`.
+  2. **Compaction contract and level receipt:** the contract records "level receipt included". Whoever registers the receipt picks the contract, and the receipt's payment becomes «ضمن العقد». Samples are still auto-created by a trip contract that includes a sample test, also marked «ضمن العقد».
+  3. **Fixes to broken old behaviour:**
+     - Sample states only move forward and advance by themselves; the engineer sets «صدر».
+     - Compaction PASS/FAIL uses the percentage rounded to 1 decimal, as printed.
+     - The compaction F08 report is a print page with a «مسودة» watermark until approved; its QR comes later.
+     - Concrete crush results lock once the age report is sent; «إرجاع للتعديل» unlocks them.
+     - Concrete reports print the real receipt and crushing dates.
+  4. **Counters:** concrete specimen codes use their own keys, separate from the old registry's `CN` key: `SAMPLE:CN`, `SAMPLE:SL/AG/SA/AS`, `SAMPLE_REQ`, `SAMPLE_REPORT`, `POUR`.
+  5. **GeoSystem tools:** frontend only. Data stays in the browser, as in the old system, behind `lab.geo_tools.use`.
+
+## D-148: Defaults taken while building Phases 8–12 (owner to review later)
+- **Date:** 2026-12-29
+- **Answer:** taken under D-146 (old behaviour unless broken; no approval survey before each commit). Change any of these later through a survey.
+  - **Receipts:**
+    - No kind filter on the list.
+    - The letter's Gregorian date is YYYY-MM-DD with Latin digits.
+    - The technician filter shows to managers only.
+    - New dependency `qrcode-generator@2.0.4` (MIT, pinned) draws the letter QR.
+    - The technician's device warns at a fixed 0.1 m spread.
+  - **Samples:**
+    - Trial samples are TEST-nnn, with no request or report number.
+    - Report numbers are MKCL-<n>. The code year is the local year, and counters never reset.
+    - Tests go only to active holders of `lab.samples.manage`.
+    - Result files may be PDF, image or xlsx.
+    - The Lab executive also holds `lab.samples.manage`, so they can open the screens.
+  - **Compaction:**
+    - The old six states, 95% by default, and the template defaults.
+    - Payment comes before assignment, and a contract counts as paid.
+    - The technician is the assigned real user.
+    - The F08 report is in English and signed by real users.
+    - A point contract takes the executed-points count at creation.
+    - The contract → receipt link is made from the contract page.
+  - **Concrete:**
+    - The pour number P-YYYY-NNNN never resets.
+    - Trial pours use TEST numbers, so a trial report number could match a real one (no uniqueness check).
+    - The fracture type is required; the old system defaulted to Type 1.
+    - There is no pass/fail rule.
+    - The approver comes from the `letters.manager_*` settings.
+    - A pour is issued when every age report is done.
+    - Execution checks the permission only, not the assigned technician.
+  - **GeoSystem:**
+    - Fixed English labels on the printed sheets.
+    - The fractions line shows only when both #4 and #200 are typed.
+    - Values that aren't numbers count as empty.
+    - The log print shows every boring, one per page.
+    - English USCS names were added.

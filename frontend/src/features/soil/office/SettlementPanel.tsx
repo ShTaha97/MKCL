@@ -21,7 +21,7 @@ import { useTranslation } from 'react-i18next';
 import type {
   CalculationSet,
   Footing,
-  KindE2bEnum,
+  FootingKindEnum,
   ModeEnum,
   SoilProjectDetail,
 } from '@/api/generated/model';
@@ -49,7 +49,7 @@ import { toNumber } from '../shared';
 import classes from './office.module.css';
 import { hasArabic, setFileUrl, workbookUrl } from './officeShared';
 
-const KINDS: KindE2bEnum[] = ['spread', 'rigid', 'mat', 'rock'];
+const KINDS: FootingKindEnum[] = ['spread', 'rigid', 'mat', 'rock'];
 const SOIL_INPUTS = ['bearing', 'es', 'depth', 'thickness', 'water_depth'] as const;
 const ROCK_INPUTS = ['rock_cd', 'rock_q', 'rock_v', 'rock_j', 'rock_mr', 'rock_qun'] as const;
 type InputName = (typeof SOIL_INPUTS)[number] | (typeof ROCK_INPUTS)[number];
@@ -85,7 +85,7 @@ function InputsDialog({
 }) {
   const { t } = useTranslation();
   const label = (name: string) => t(`soil.calc.${name}`);
-  const [kind, setKind] = useState<KindE2bEnum>(set.kind);
+  const [kind, setKind] = useState<FootingKindEnum>(set.kind);
   const [mode, setMode] = useState<ModeEnum>(set.mode);
   const [values, setValues] = useState<Record<InputName, string>>({
     bearing: shown(set.bearing),
