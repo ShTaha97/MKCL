@@ -26,22 +26,8 @@ import {
   type LayerDraft,
   type SptDraft,
 } from './logDraft';
+import { COLOURS, MOISTURE, SOIL_TYPES } from './layerOptions';
 
-/** Common descriptions; any other text may be typed (the gate reads the words). */
-const SOIL_TYPES = [
-  'ردم — Fill',
-  'رمل — Sand',
-  'رمل طيني — Clayey Sand',
-  'رمل طميي — Silty Sand',
-  'طين — Clay',
-  'طمي — Silt',
-  'حصى — Gravel',
-  'صخر بازلت — Basalt Rock',
-  'صخر جرانيت — Granite Rock',
-  'أخرى (Other)',
-];
-const COLOURS = ['بني', 'بني فاتح', 'بني غامق', 'رمادي', 'أسود', 'أصفر', 'أحمر', 'أبيض'];
-const MOISTURE = ['جاف', 'رطب قليلًا', 'رطب', 'مشبع'];
 const SKIPS = ['ref', 'bld', 'col', 'oth'] as const;
 const STEP = 1.5;
 

@@ -20,7 +20,10 @@ class TransitionInvalid(APIException):
 class TransitionNotManual(APIException):
     status_code = status.HTTP_409_CONFLICT
     default_code = "stage_transition_not_manual"
-    default_detail = _("This stage changes by itself, from dispatch or the driller.")
+    default_detail = _(
+        "This stage changes through its own action: dispatch, the driller's "
+        "log, or the report steps."
+    )
 
 
 class StageNotAllowed(APIException):
@@ -123,3 +126,74 @@ class NotOnHold(APIException):
     status_code = status.HTTP_409_CONFLICT
     default_code = "not_on_hold"
     default_detail = _("This site is not on hold.")
+
+
+# Office (P7) ----------------------------------------------------------------
+
+
+class LogNotReviewable(APIException):
+    status_code = status.HTTP_409_CONFLICT
+    default_code = "log_not_reviewable"
+    default_detail = _("The driller has not sent this log for review yet.")
+
+
+class SamplesPending(APIException):
+    status_code = status.HTTP_409_CONFLICT
+    default_code = "samples_pending"
+    default_detail = _("The log waits for the requested samples.")
+
+
+class NotSamplesHold(APIException):
+    status_code = status.HTTP_409_CONFLICT
+    default_code = "not_samples_hold"
+    default_detail = _("No samples were requested for this log.")
+
+
+class DescriptionIncomplete(APIException):
+    status_code = status.HTTP_409_CONFLICT
+    default_code = "description_incomplete"
+    default_detail = _("Describe every layer before approving the log.")
+
+
+class RecommendationsMissing(APIException):
+    status_code = status.HTTP_409_CONFLICT
+    default_code = "recommendations_missing"
+    default_detail = _("The log has not been approved with its recommendations.")
+
+
+class RecommendationsFrozen(APIException):
+    status_code = status.HTTP_409_CONFLICT
+    default_code = "recommendations_frozen"
+    default_detail = _("The summary was frozen at final approval.")
+
+
+class CalculationRequired(APIException):
+    status_code = status.HTTP_409_CONFLICT
+    default_code = "calculation_required"
+    default_detail = _(
+        "Compute at least one settlement footing or upload its Excel file first."
+    )
+
+
+class RockFileRequired(APIException):
+    status_code = status.HTTP_409_CONFLICT
+    default_code = "rock_file_required"
+    default_detail = _("A rock foundation needs the uploaded calculation file.")
+
+
+class NotTheWriter(APIException):
+    status_code = status.HTTP_403_FORBIDDEN
+    default_code = "report_not_writer"
+    default_detail = _("Only the assigned writer uploads this report.")
+
+
+class ReportMissing(APIException):
+    status_code = status.HTTP_409_CONFLICT
+    default_code = "report_missing"
+    default_detail = _("No report has been uploaded for this project yet.")
+
+
+class ReportNotIssued(APIException):
+    status_code = status.HTTP_409_CONFLICT
+    default_code = "report_not_issued"
+    default_detail = _("The report has not been issued yet.")

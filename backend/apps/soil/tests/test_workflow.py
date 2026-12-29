@@ -38,7 +38,7 @@ def test_every_stage_has_a_permission_and_the_table_is_closed() -> None:
         assert abs(start - end) == 1
 
 
-def test_the_full_office_path(
+def test_the_office_path_moves_only_through_its_actions(
     registrar: User,
     reviewer: User,
     writer: User,
@@ -46,34 +46,47 @@ def test_the_full_office_path(
     customer: Customer,
     rigs: list[Rig],
 ) -> None:
+    """D-139 #2: stages 5-9 move forward only through their real actions
+    (tested in test_office); the stage endpoint keeps the send-backs."""
     pk = register(registrar, customer)["id"]
-    _at(pk, Stage.DESCRIPTION)
-    # Describe (5→6) needs lab.soil.describe: the reviewer holds it.
-    assert _move(writer, pk, 6)["code"] == "stage_not_allowed"
-    assert _move(reviewer, pk, 6, expected=5)["status"] == 200
-    task = Task.objects.get(kind="soil.stage", stage="6", link_id=str(pk))
-    assert task.audience == "lab.soil.review"
-    assert task.text.startswith("مراجعة اللوج والحسابات — ")
-    assert _move(reviewer, pk, 7)["status"] == 200
-    task.refresh_from_db()
-    assert task.done_at is not None and task.closed_automatically
-    assert _move(writer, pk, 8)["status"] == 200
-    # Back to the writer needs a reason.
-    refused = api(reviewer).post(f"{URL}projects/{pk}/stage/", {"to": 7}, format="json")
-    assert refused.json()["fields"]["note"][0]["code"] == "required"
-    assert _move(reviewer, pk, 7, note="ملاحظات")["status"] == 200
-    assert _move(writer, pk, 8)["status"] == 200
-    assert _move(reviewer, pk, 9)["status"] == 200
-    final = Task.objects.get(kind="lab.final_approval", link_id=str(pk))
-    assert final.audience == "lab.final_approve"
-    assert _move(reviewer, pk, 10)["code"] == "stage_not_allowed"
-    assert _move(executive, pk, 10)["status"] == 200
+    for stage, user in (
+        (Stage.DESCRIPTION, reviewer),
+        (Stage.LOG_REVIEW, reviewer),
+        (Stage.WRITING, writer),
+        (Stage.REPORT_REVIEW, reviewer),
+        (Stage.FINAL_APPROVAL, executive),
+    ):
+        _at(pk, stage)
+        refused = _move(user, pk, stage + 1)
+        assert refused["code"] == "stage_transition_not_manual", stage
+        assert api(user).get(f"{URL}projects/{pk}/").json()["moves"] in (
+            [],
+            [
+                {
+                    "to": stage - 1,
+                    "action": "returned_to_description",
+                    "needs_note": True,
+                }
+            ],
+            [{"to": stage - 1, "action": "returned_to_writer", "needs_note": True}],
+            [{"to": stage - 1, "action": "final_rejected", "needs_note": True}],
+        )
+    # A send-back with a reason stays (6→5).
+    _at(pk, Stage.LOG_REVIEW)
+    blank = api(reviewer).post(f"{URL}projects/{pk}/stage/", {"to": 5}, format="json")
+    assert blank.json()["fields"]["note"][0]["code"] == "required"
+    assert _move(writer, pk, 5, note="x")["code"] == "stage_not_allowed"
+    assert _move(reviewer, pk, 5, note="أعد التوصيف")["status"] == 200
+    task = Task.objects.get(kind="soil.stage", stage="5", link_id=str(pk))
+    assert task.audience == "lab.soil.describe"
+    # Delivery (stage 10) is still its own action.
+    _at(pk, Stage.DELIVERY)
     deliver = api(registrar).post(f"{URL}projects/{pk}/deliver/")
     assert deliver.status_code == 200
     assert deliver.json()["delivered_at"] is not None
     again = api(registrar).post(f"{URL}projects/{pk}/deliver/")
     assert again.json()["code"] == "already_delivered"
-    assert AuditEvent.objects.filter(action="soil.stage.changed").count() >= 8
+    assert AuditEvent.objects.filter(action="soil.stage.changed").count() >= 2
 
 
 def test_invalid_and_automatic_moves(
@@ -101,9 +114,9 @@ def test_moves_and_stamps_in_the_detail(
     pk = register(registrar, customer)["id"]
     _at(pk, Stage.LOG_REVIEW)
     detail = api(reviewer).get(f"{URL}projects/{pk}/").json()
-    assert {m["to"] for m in detail["moves"]} == {5, 7}
+    assert {m["to"] for m in detail["moves"]} == {5}
     assert detail["stamps"] == []  # only final approvers see who did what
-    _move(reviewer, pk, 7)
+    workflow.move(reviewer, project(pk), Stage.WRITING, system=True)
     stamps = api(executive).get(f"{URL}projects/{pk}/").json()["stamps"]
     assert [s["stage"] for s in stamps] == [1, 2, 6]
     assert stamps[-1]["by"] == "ibrahim تجريبي"
@@ -114,7 +127,7 @@ def test_a_step_back_drops_later_stamps(
 ) -> None:
     pk = register(registrar, customer)["id"]
     found = _at(pk, Stage.LOG_REVIEW)
-    _move(reviewer, pk, 7)
+    workflow.move(reviewer, found, Stage.WRITING, system=True)
     workflow.record_event(found, 7, 5, "returned", reviewer)
     workflow.record_event(found, 5, 6, "described", reviewer)
     stamps = workflow.stamps(found)

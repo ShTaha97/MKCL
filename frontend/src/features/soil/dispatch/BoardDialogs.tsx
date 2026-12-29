@@ -1,11 +1,16 @@
-// The board's dialogs: swap a stop for a waiting project, edit a stop's time and note,
-// and add a temporary appointment «+ إضافة موعد».
+// The board's dialogs: swap a stop for a waiting project, edit a stop's time, note and
+// accompanying engineer, and add a temporary appointment «+ إضافة موعد».
 import { Select, TextInput, Textarea } from '@mantine/core';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { soilStopsAdd, soilStopsPartialUpdate, soilStopsSwap } from '@/api/generated/soil/soil';
+import {
+  soilStopsAdd,
+  soilStopsPartialUpdate,
+  soilStopsSwap,
+  useSoilEngineersList,
+} from '@/api/generated/soil/soil';
 import { FormDialog } from '@/features/master/FormDialog';
 import { fieldErrors } from '@/i18n/errors';
 
@@ -78,12 +83,37 @@ export function SwapDialog({
   );
 }
 
+// A choice of its own, since the clear button is hidden from screen readers and keyboards.
+const NO_ENGINEER = 'none';
+
+/** The people a stop's accompanying engineer is chosen from: the describe and review
+ * holders (D-140 #1). The engineer already chosen stays shown if no longer listed. */
+function useEngineerOptions(stop: BoardStop) {
+  const { data } = useSoilEngineersList({ query: { staleTime: 5 * 60_000 } });
+  const options = (data ?? []).map((person) => ({ value: String(person.id), label: person.name }));
+  if (stop.engineer !== null && !options.some((item) => item.value === String(stop.engineer))) {
+    options.push({ value: String(stop.engineer), label: stop.engineer_name });
+  }
+  return options;
+}
+
 export function EditStopDialog({ stop, ...props }: DialogProps & { stop: BoardStop }) {
   const { t } = useTranslation();
   const [time, setTime] = useState(stop.time);
   const [note, setNote] = useState(stop.note);
+  const [engineer, setEngineer] = useState<string | null>(
+    stop.engineer === null ? null : String(stop.engineer),
+  );
+  const [check, setCheck] = useState(stop.engineer_check);
+  const options = useEngineerOptions(stop);
   const action = useDialogAction(
-    () => soilStopsPartialUpdate(stop.id, { time: time.trim(), note: note.trim() }),
+    () =>
+      soilStopsPartialUpdate(stop.id, {
+        time: time.trim(),
+        note: note.trim(),
+        engineer: engineer === null ? null : Number(engineer),
+        engineer_check: engineer === null ? '' : check.trim(),
+      }),
     props,
   );
   const errors = fieldErrors(action.error);
@@ -95,7 +125,7 @@ export function EditStopDialog({ stop, ...props }: DialogProps & { stop: BoardSt
       submitLabel={t('master.save')}
       pending={action.isPending}
       error={action.error}
-      fields={['time', 'note']}
+      fields={['time', 'note', 'engineer', 'engineer_check']}
       onSubmit={() => action.mutate()}
       onClose={props.onClose}
     >
@@ -116,6 +146,29 @@ export function EditStopDialog({ stop, ...props }: DialogProps & { stop: BoardSt
         error={errors.note?.join(' ')}
         onChange={(event) => setNote(event.currentTarget.value)}
       />
+      <Select
+        label={label('engineer')}
+        description={label('engineerHint')}
+        placeholder={label('noEngineer')}
+        searchable
+        clearable
+        nothingFoundMessage={t('master.pickerEmpty')}
+        data={[{ value: NO_ENGINEER, label: label('noEngineer') }, ...options]}
+        value={engineer}
+        onChange={(value) => setEngineer(value === NO_ENGINEER ? null : value)}
+        error={errors.engineer?.join(' ')}
+        comboboxProps={{ hideDetached: false }}
+      />
+      {engineer !== null && (
+        <TextInput
+          label={label('engineerCheck')}
+          description={label('engineerCheckHint')}
+          autoComplete="off"
+          value={check}
+          error={errors.engineer_check?.join(' ')}
+          onChange={(event) => setCheck(event.currentTarget.value)}
+        />
+      )}
     </FormDialog>
   );
 }

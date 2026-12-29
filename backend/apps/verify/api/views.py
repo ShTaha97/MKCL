@@ -109,6 +109,7 @@ class VerifyView(_PublicView):
             "project": found.project_name,
             "customer": found.customer_name,
             "approved_on": found.approved_on,
+            "is_trial": found.is_trial,
             "download_url": f"/api/v1/verify/{token}/download/",
             "photos": photo_entries(),
         }

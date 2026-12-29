@@ -9,6 +9,7 @@
  * * `work` - work
  * * `hold` - hold
  * * `review` - review
+ * * `samples` - samples
  */
 export type SoilLogStatusEnum = typeof SoilLogStatusEnum[keyof typeof SoilLogStatusEnum];
 
@@ -17,4 +18,5 @@ export const SoilLogStatusEnum = {
   work: 'work',
   hold: 'hold',
   review: 'review',
+  samples: 'samples',
 } as const;

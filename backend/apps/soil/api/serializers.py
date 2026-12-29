@@ -12,7 +12,7 @@ from apps.core.models import StoredFile
 from apps.core.text import search_key, to_latin_digits
 from apps.master.models import Customer, EngineeringOffice
 
-from .. import dispatch, field, geo, services, workflow
+from .. import dispatch, field, geo, reports, services, workflow
 from ..models import (
     Borehole,
     BoreholeLog,
@@ -26,15 +26,17 @@ from ..models import (
     PhotoSlot,
     Priority,
     ProjectLog,
+    Recommendations,
     Rig,
     SitePhoto,
     SoilProject,
-    SptReading,
-    SptSkip,
+    SoilReport,
     Stage,
     StageEvent,
     Stop,
 )
+from .office_serializers import SoilRecommendationsSerializer, SoilReportSerializer
+from .parts import SoilMissingSerializer, SoilSptSerializer
 
 MONEY_FIELDS = ("price", "pay_status", "pay_exception")
 
@@ -327,6 +329,9 @@ class SoilProjectDetailSerializer(SoilProjectSerializer):
     has_log = serializers.SerializerMethodField()
     log_id = serializers.SerializerMethodField()
     log_status = serializers.SerializerMethodField()
+    recommendations = serializers.SerializerMethodField()
+    report = serializers.SerializerMethodField()
+    calculation_ready = serializers.SerializerMethodField()
 
     class Meta(SoilProjectSerializer.Meta):
         fields = [
@@ -342,6 +347,9 @@ class SoilProjectDetailSerializer(SoilProjectSerializer):
             "has_log",
             "log_id",
             "log_status",
+            "recommendations",
+            "report",
+            "calculation_ready",
         ]
 
     def get_moves(self, project: SoilProject) -> list[dict[str, Any]]:
@@ -382,6 +390,34 @@ class SoilProjectDetailSerializer(SoilProjectSerializer):
         """work, hold or review; None before the driller arrives."""
         log = self._log(project)
         return log.status if log else None
+
+    @extend_schema_field(SoilRecommendationsSerializer(allow_null=True))
+    def get_recommendations(self, project: SoilProject) -> dict[str, Any] | None:
+        """The engineer's recommendations, from the log approval on (P7)."""
+        found = Recommendations.objects.filter(soil_project=project).first()
+        return dict(SoilRecommendationsSerializer(found).data) if found else None
+
+    @extend_schema_field(SoilReportSerializer(allow_null=True))
+    def get_report(self, project: SoilProject) -> dict[str, Any] | None:
+        """Writer, versions, review and issue, once a writer is assigned (P7)."""
+        found = (
+            SoilReport.objects.select_related(
+                "writer", "current_version", "served_version"
+            )
+            .filter(soil_project=project)
+            .first()
+        )
+        if found is None:
+            return None
+        data = dict(SoilReportSerializer(found).data)
+        if not self.context.get("money", False):
+            data["unpaid_reason"] = ""
+        return data
+
+    def get_calculation_ready(self, project: SoilProject) -> bool:
+        """The writer can be assigned (D-139 #2): a computed footing or an
+        uploaded file; rock needs the file."""
+        return reports.calculation_ready(project)
 
 
 class SoilConvertSerializer(SoilProjectWriteSerializer):
@@ -676,28 +712,6 @@ class SoilLayerSerializer(serializers.ModelSerializer[Layer]):
         }
 
 
-class SoilSptSerializer(serializers.ModelSerializer[SptReading]):
-    n = serializers.IntegerField(source="n_value", read_only=True, allow_null=True)
-    skip = serializers.ChoiceField(
-        choices=SptSkip.choices, required=False, allow_blank=True
-    )
-
-    class Meta:
-        model = SptReading
-        fields = [
-            "depth_from",
-            "depth_to",
-            "n1",
-            "n2",
-            "n3",
-            "n",
-            "skip",
-            "skip_blows",
-            "skip_cm",
-            "skip_text",
-        ]
-
-
 class SoilBoreholeSerializer(serializers.ModelSerializer[Borehole]):
     layers = SoilLayerSerializer(many=True, required=False)
     spt = SoilSptSerializer(many=True, required=False)
@@ -766,12 +780,6 @@ class SoilPhotoWriteSerializer(serializers.Serializer[Any]):
     slot = serializers.ChoiceField(choices=PhotoSlot.choices)
     borehole = serializers.CharField(max_length=10, required=False, allow_blank=True)
     file = serializers.PrimaryKeyRelatedField(queryset=StoredFile.objects.all())
-
-
-class SoilMissingSerializer(serializers.Serializer[Any]):
-    code = serializers.CharField()
-    text = serializers.CharField()
-    borehole = serializers.CharField()
 
 
 class SoilLogSerializer(serializers.ModelSerializer[BoreholeLog]):

@@ -27,20 +27,35 @@ import type {
   PaginatedSoilProjectList,
   PatchedSoilLogUpdateRequest,
   PatchedSoilProjectUpdateRequest,
+  PatchedSoilRecommendationsEditRequest,
   PatchedSoilRigRequest,
   PatchedSoilStopUpdateRequest,
   SoilAddStopRequest,
+  SoilAssignRequest,
   SoilBoard,
   SoilBoreholesWriteRequest,
+  SoilChecksRequest,
   SoilConvertRequest,
+  SoilCopyRequest,
+  SoilCorrectionRequest,
   SoilDeedConfirmRequest,
+  SoilDescribeWriteRequest,
+  SoilDescription,
   SoilFieldRouteParams,
   SoilFileRequest,
+  SoilFinalApproveRequest,
+  SoilFinalCard,
+  SoilFinalQueueParams,
+  SoilFinalRejectRequest,
   SoilLaneOffRequest,
   SoilLocationRequest,
   SoilLog,
+  SoilLogApproveRequest,
+  SoilLogSheet,
+  SoilMessageRequest,
   SoilMoveStopRequest,
   SoilNoteRequest,
+  SoilParsed,
   SoilPerson,
   SoilPhotoWriteRequest,
   SoilPlaceRequest,
@@ -50,11 +65,16 @@ import type {
   SoilProjectWriteRequest,
   SoilProjectsListParams,
   SoilReasonRequest,
+  SoilRecommendations,
+  SoilReturnRequest,
   SoilRig,
   SoilRigRequest,
   SoilRoute,
+  SoilSamplesRequestRequest,
   SoilStageMoveRequest,
-  SoilSwapRequest
+  SoilSwapRequest,
+  SoilUploadRequest,
+  SoilWorkingFileWriteRequest
 } from '../model';
 
 import { apiFetch } from '../../http';
@@ -838,6 +858,107 @@ export function useSoilDrillersList<TData = Awaited<ReturnType<typeof soilDrille
 
 
 
+export const getSoilEngineersListUrl = () => {
+
+
+
+
+  return `/api/v1/soil/engineers/`
+}
+
+/**
+ * The people who may go with a rig as a stop's engineer (D-140 #1).
+ */
+export const soilEngineersList = async ( options?: Parameters<typeof apiFetch>[1]): Promise<SoilPerson[]> => {
+
+  return apiFetch<SoilPerson[]>(getSoilEngineersListUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getSoilEngineersListQueryKey = () => {
+    const queryKey = [
+    `/api/v1/soil/engineers/`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof soilEngineersList>>, ErrorType<unknown>>;
+    }
+
+
+export const getSoilEngineersListQueryOptions = <TData = Awaited<ReturnType<typeof soilEngineersList>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof soilEngineersList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSoilEngineersListQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof soilEngineersList>>> = ({ signal }) => soilEngineersList({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof soilEngineersList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilEngineersList>>, TError> }
+}
+
+export type SoilEngineersListQueryResult = NonNullable<Awaited<ReturnType<typeof soilEngineersList>>>
+export type SoilEngineersListQueryError = ErrorType<unknown>
+
+
+/** The people who may go with a rig as a stop's engineer (D-140 #1). */
+export function useSoilEngineersList<TData = Awaited<ReturnType<typeof soilEngineersList>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof soilEngineersList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof soilEngineersList>>,
+          TError,
+          Awaited<ReturnType<typeof soilEngineersList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilEngineersList>>, TError> }
+/** The people who may go with a rig as a stop's engineer (D-140 #1). */
+export function useSoilEngineersList<TData = Awaited<ReturnType<typeof soilEngineersList>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof soilEngineersList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof soilEngineersList>>,
+          TError,
+          Awaited<ReturnType<typeof soilEngineersList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilEngineersList>>, TError> }
+/** The people who may go with a rig as a stop's engineer (D-140 #1). */
+export function useSoilEngineersList<TData = Awaited<ReturnType<typeof soilEngineersList>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof soilEngineersList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilEngineersList>>, TError> }
+/** The people who may go with a rig as a stop's engineer (D-140 #1). */
+export function useSoilEngineersList<TData = Awaited<ReturnType<typeof soilEngineersList>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof soilEngineersList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilEngineersList>>, TError> } {
+
+  const queryOptions = getSoilEngineersListQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilEngineersList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export const getSoilLogsRetrieveUrl = (id: number,) => {
 
 
@@ -1541,7 +1662,115 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getSoilFieldProblemMutationOptions(options), queryClient);
     }
-    export const getSoilGeoConvertUrl = () => {
+    export const getSoilFinalQueueUrl = (params?: SoilFinalQueueParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/soil/final/?${stringifiedParams}` : `/api/v1/soil/final/`
+}
+
+/**
+ * «الاعتماد النهائي»: the cards waiting, sent back, or issued.
+ */
+export const soilFinalQueue = async (params?: SoilFinalQueueParams, options?: Parameters<typeof apiFetch>[1]): Promise<SoilFinalCard[]> => {
+
+  return apiFetch<SoilFinalCard[]>(getSoilFinalQueueUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getSoilFinalQueueQueryKey = (params?: SoilFinalQueueParams,) => {
+    const queryKey = [
+    `/api/v1/soil/final/`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof soilFinalQueue>>, ErrorType<unknown>>;
+    }
+
+
+export const getSoilFinalQueueQueryOptions = <TData = Awaited<ReturnType<typeof soilFinalQueue>>, TError = ErrorType<unknown>>(params?: SoilFinalQueueParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof soilFinalQueue>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSoilFinalQueueQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof soilFinalQueue>>> = ({ signal }) => soilFinalQueue(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof soilFinalQueue>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilFinalQueue>>, TError> }
+}
+
+export type SoilFinalQueueQueryResult = NonNullable<Awaited<ReturnType<typeof soilFinalQueue>>>
+export type SoilFinalQueueQueryError = ErrorType<unknown>
+
+
+/** «الاعتماد النهائي»: the cards waiting, sent back, or issued. */
+export function useSoilFinalQueue<TData = Awaited<ReturnType<typeof soilFinalQueue>>, TError = ErrorType<unknown>>(
+ params: undefined |  SoilFinalQueueParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof soilFinalQueue>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof soilFinalQueue>>,
+          TError,
+          Awaited<ReturnType<typeof soilFinalQueue>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilFinalQueue>>, TError> }
+/** «الاعتماد النهائي»: the cards waiting, sent back, or issued. */
+export function useSoilFinalQueue<TData = Awaited<ReturnType<typeof soilFinalQueue>>, TError = ErrorType<unknown>>(
+ params?: SoilFinalQueueParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof soilFinalQueue>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof soilFinalQueue>>,
+          TError,
+          Awaited<ReturnType<typeof soilFinalQueue>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilFinalQueue>>, TError> }
+/** «الاعتماد النهائي»: the cards waiting, sent back, or issued. */
+export function useSoilFinalQueue<TData = Awaited<ReturnType<typeof soilFinalQueue>>, TError = ErrorType<unknown>>(
+ params?: SoilFinalQueueParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof soilFinalQueue>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilFinalQueue>>, TError> }
+/** «الاعتماد النهائي»: the cards waiting, sent back, or issued. */
+export function useSoilFinalQueue<TData = Awaited<ReturnType<typeof soilFinalQueue>>, TError = ErrorType<unknown>>(
+ params?: SoilFinalQueueParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof soilFinalQueue>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilFinalQueue>>, TError> } {
+
+  const queryOptions = getSoilFinalQueueQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilFinalQueue>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSoilGeoConvertUrl = () => {
 
 
 
@@ -2370,6 +2599,440 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getSoilProjectsDeliverMutationOptions(options), queryClient);
     }
+    export const getSoilDescriptionRetrieveUrl = (id: number,) => {
+
+
+
+
+  return `/api/v1/soil/projects/${id}/description/`
+}
+
+export const soilDescriptionRetrieve = async (id: number, options?: Parameters<typeof apiFetch>[1]): Promise<SoilDescription> => {
+
+  return apiFetch<SoilDescription>(getSoilDescriptionRetrieveUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getSoilDescriptionRetrieveQueryKey = (id: number,) => {
+    const queryKey = [
+    `/api/v1/soil/projects/${id}/description/`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof soilDescriptionRetrieve>>, ErrorType<unknown>>;
+    }
+
+
+export const getSoilDescriptionRetrieveQueryOptions = <TData = Awaited<ReturnType<typeof soilDescriptionRetrieve>>, TError = ErrorType<unknown>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof soilDescriptionRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSoilDescriptionRetrieveQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof soilDescriptionRetrieve>>> = ({ signal }) => soilDescriptionRetrieve(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof soilDescriptionRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilDescriptionRetrieve>>, TError> }
+}
+
+export type SoilDescriptionRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof soilDescriptionRetrieve>>>
+export type SoilDescriptionRetrieveQueryError = ErrorType<unknown>
+
+
+export function useSoilDescriptionRetrieve<TData = Awaited<ReturnType<typeof soilDescriptionRetrieve>>, TError = ErrorType<unknown>>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof soilDescriptionRetrieve>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof soilDescriptionRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof soilDescriptionRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilDescriptionRetrieve>>, TError> }
+export function useSoilDescriptionRetrieve<TData = Awaited<ReturnType<typeof soilDescriptionRetrieve>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof soilDescriptionRetrieve>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof soilDescriptionRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof soilDescriptionRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilDescriptionRetrieve>>, TError> }
+export function useSoilDescriptionRetrieve<TData = Awaited<ReturnType<typeof soilDescriptionRetrieve>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof soilDescriptionRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilDescriptionRetrieve>>, TError> }
+export function useSoilDescriptionRetrieve<TData = Awaited<ReturnType<typeof soilDescriptionRetrieve>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof soilDescriptionRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilDescriptionRetrieve>>, TError> } {
+
+  const queryOptions = getSoilDescriptionRetrieveQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilDescriptionRetrieve>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSoilDescriptionSaveUrl = (id: number,) => {
+
+
+
+
+  return `/api/v1/soil/projects/${id}/description/`
+}
+
+export const soilDescriptionSave = async (id: number,
+    soilDescribeWriteRequest: SoilDescribeWriteRequest, options?: Parameters<typeof apiFetch>[1]): Promise<SoilDescription> => {
+
+  return apiFetch<SoilDescription>(getSoilDescriptionSaveUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(soilDescribeWriteRequest)
+  }
+);}
+
+
+
+
+
+export const getSoilDescriptionSaveMutationKey = () => ['soilDescriptionSave'] as const;
+
+export const getSoilDescriptionSaveMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof soilDescriptionSave>>, TError,SoilDescriptionSaveMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof soilDescriptionSave>>, TError,SoilDescriptionSaveMutationVariables, TContext> => {
+
+const mutationKey = getSoilDescriptionSaveMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof soilDescriptionSave>>, SoilDescriptionSaveMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  soilDescriptionSave(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SoilDescriptionSaveMutationResult = NonNullable<Awaited<ReturnType<typeof soilDescriptionSave>>>
+    export type SoilDescriptionSaveMutationBody = SoilDescribeWriteRequest
+    export type SoilDescriptionSaveMutationError = ErrorType<unknown>
+    export type SoilDescriptionSaveMutationVariables = {id: number;data: SoilDescribeWriteRequest}
+
+    export const useSoilDescriptionSave = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof soilDescriptionSave>>, TError,SoilDescriptionSaveMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof soilDescriptionSave>>,
+        TError,
+        SoilDescriptionSaveMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSoilDescriptionSaveMutationOptions(options), queryClient);
+    }
+    export const getSoilDescriptionCopyUrl = (id: number,) => {
+
+
+
+
+  return `/api/v1/soil/projects/${id}/description/copy/`
+}
+
+export const soilDescriptionCopy = async (id: number,
+    soilCopyRequest: SoilCopyRequest, options?: Parameters<typeof apiFetch>[1]): Promise<SoilDescription> => {
+
+  return apiFetch<SoilDescription>(getSoilDescriptionCopyUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(soilCopyRequest)
+  }
+);}
+
+
+
+
+
+export const getSoilDescriptionCopyMutationKey = () => ['soilDescriptionCopy'] as const;
+
+export const getSoilDescriptionCopyMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof soilDescriptionCopy>>, TError,SoilDescriptionCopyMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof soilDescriptionCopy>>, TError,SoilDescriptionCopyMutationVariables, TContext> => {
+
+const mutationKey = getSoilDescriptionCopyMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof soilDescriptionCopy>>, SoilDescriptionCopyMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  soilDescriptionCopy(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SoilDescriptionCopyMutationResult = NonNullable<Awaited<ReturnType<typeof soilDescriptionCopy>>>
+    export type SoilDescriptionCopyMutationBody = SoilCopyRequest
+    export type SoilDescriptionCopyMutationError = ErrorType<unknown>
+    export type SoilDescriptionCopyMutationVariables = {id: number;data: SoilCopyRequest}
+
+    export const useSoilDescriptionCopy = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof soilDescriptionCopy>>, TError,SoilDescriptionCopyMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof soilDescriptionCopy>>,
+        TError,
+        SoilDescriptionCopyMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSoilDescriptionCopyMutationOptions(options), queryClient);
+    }
+    export const getSoilFinalApproveUrl = (id: number,) => {
+
+
+
+
+  return `/api/v1/soil/projects/${id}/final/approve/`
+}
+
+export const soilFinalApprove = async (id: number,
+    soilFinalApproveRequest?: SoilFinalApproveRequest, options?: Parameters<typeof apiFetch>[1]): Promise<SoilProjectDetail> => {
+
+  return apiFetch<SoilProjectDetail>(getSoilFinalApproveUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(soilFinalApproveRequest)
+  }
+);}
+
+
+
+
+
+export const getSoilFinalApproveMutationKey = () => ['soilFinalApprove'] as const;
+
+export const getSoilFinalApproveMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof soilFinalApprove>>, TError,SoilFinalApproveMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof soilFinalApprove>>, TError,SoilFinalApproveMutationVariables, TContext> => {
+
+const mutationKey = getSoilFinalApproveMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof soilFinalApprove>>, SoilFinalApproveMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  soilFinalApprove(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SoilFinalApproveMutationResult = NonNullable<Awaited<ReturnType<typeof soilFinalApprove>>>
+    export type SoilFinalApproveMutationBody = SoilFinalApproveRequest | undefined
+    export type SoilFinalApproveMutationError = ErrorType<unknown>
+    export type SoilFinalApproveMutationVariables = {id: number;data?: SoilFinalApproveRequest}
+
+    export const useSoilFinalApprove = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof soilFinalApprove>>, TError,SoilFinalApproveMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof soilFinalApprove>>,
+        TError,
+        SoilFinalApproveMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSoilFinalApproveMutationOptions(options), queryClient);
+    }
+    export const getSoilFinalCorrectUrl = (id: number,) => {
+
+
+
+
+  return `/api/v1/soil/projects/${id}/final/correct/`
+}
+
+export const soilFinalCorrect = async (id: number,
+    soilCorrectionRequest: SoilCorrectionRequest, options?: Parameters<typeof apiFetch>[1]): Promise<SoilProjectDetail> => {
+
+  return apiFetch<SoilProjectDetail>(getSoilFinalCorrectUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(soilCorrectionRequest)
+  }
+);}
+
+
+
+
+
+export const getSoilFinalCorrectMutationKey = () => ['soilFinalCorrect'] as const;
+
+export const getSoilFinalCorrectMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof soilFinalCorrect>>, TError,SoilFinalCorrectMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof soilFinalCorrect>>, TError,SoilFinalCorrectMutationVariables, TContext> => {
+
+const mutationKey = getSoilFinalCorrectMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof soilFinalCorrect>>, SoilFinalCorrectMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  soilFinalCorrect(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SoilFinalCorrectMutationResult = NonNullable<Awaited<ReturnType<typeof soilFinalCorrect>>>
+    export type SoilFinalCorrectMutationBody = SoilCorrectionRequest
+    export type SoilFinalCorrectMutationError = ErrorType<unknown>
+    export type SoilFinalCorrectMutationVariables = {id: number;data: SoilCorrectionRequest}
+
+    export const useSoilFinalCorrect = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof soilFinalCorrect>>, TError,SoilFinalCorrectMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof soilFinalCorrect>>,
+        TError,
+        SoilFinalCorrectMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSoilFinalCorrectMutationOptions(options), queryClient);
+    }
+    export const getSoilFinalRejectUrl = (id: number,) => {
+
+
+
+
+  return `/api/v1/soil/projects/${id}/final/reject/`
+}
+
+export const soilFinalReject = async (id: number,
+    soilFinalRejectRequest: SoilFinalRejectRequest, options?: Parameters<typeof apiFetch>[1]): Promise<SoilProjectDetail> => {
+
+  return apiFetch<SoilProjectDetail>(getSoilFinalRejectUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(soilFinalRejectRequest)
+  }
+);}
+
+
+
+
+
+export const getSoilFinalRejectMutationKey = () => ['soilFinalReject'] as const;
+
+export const getSoilFinalRejectMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof soilFinalReject>>, TError,SoilFinalRejectMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof soilFinalReject>>, TError,SoilFinalRejectMutationVariables, TContext> => {
+
+const mutationKey = getSoilFinalRejectMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof soilFinalReject>>, SoilFinalRejectMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  soilFinalReject(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SoilFinalRejectMutationResult = NonNullable<Awaited<ReturnType<typeof soilFinalReject>>>
+    export type SoilFinalRejectMutationBody = SoilFinalRejectRequest
+    export type SoilFinalRejectMutationError = ErrorType<unknown>
+    export type SoilFinalRejectMutationVariables = {id: number;data: SoilFinalRejectRequest}
+
+    export const useSoilFinalReject = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof soilFinalReject>>, TError,SoilFinalRejectMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof soilFinalReject>>,
+        TError,
+        SoilFinalRejectMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSoilFinalRejectMutationOptions(options), queryClient);
+    }
     export const getSoilHoldResolveUrl = (id: number,) => {
 
 
@@ -2505,6 +3168,247 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getSoilProjectsLocationMutationOptions(options), queryClient);
+    }
+    export const getSoilLogSheetUrl = (id: number,) => {
+
+
+
+
+  return `/api/v1/soil/projects/${id}/log-sheet/`
+}
+
+/**
+ * Everything the browser print page «SOIL BOREHOLES FORM IN SITE» shows.
+ */
+export const soilLogSheet = async (id: number, options?: Parameters<typeof apiFetch>[1]): Promise<SoilLogSheet> => {
+
+  return apiFetch<SoilLogSheet>(getSoilLogSheetUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getSoilLogSheetQueryKey = (id: number,) => {
+    const queryKey = [
+    `/api/v1/soil/projects/${id}/log-sheet/`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof soilLogSheet>>, ErrorType<unknown>>;
+    }
+
+
+export const getSoilLogSheetQueryOptions = <TData = Awaited<ReturnType<typeof soilLogSheet>>, TError = ErrorType<unknown>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof soilLogSheet>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSoilLogSheetQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof soilLogSheet>>> = ({ signal }) => soilLogSheet(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof soilLogSheet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilLogSheet>>, TError> }
+}
+
+export type SoilLogSheetQueryResult = NonNullable<Awaited<ReturnType<typeof soilLogSheet>>>
+export type SoilLogSheetQueryError = ErrorType<unknown>
+
+
+/** Everything the browser print page «SOIL BOREHOLES FORM IN SITE» shows. */
+export function useSoilLogSheet<TData = Awaited<ReturnType<typeof soilLogSheet>>, TError = ErrorType<unknown>>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof soilLogSheet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof soilLogSheet>>,
+          TError,
+          Awaited<ReturnType<typeof soilLogSheet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilLogSheet>>, TError> }
+/** Everything the browser print page «SOIL BOREHOLES FORM IN SITE» shows. */
+export function useSoilLogSheet<TData = Awaited<ReturnType<typeof soilLogSheet>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof soilLogSheet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof soilLogSheet>>,
+          TError,
+          Awaited<ReturnType<typeof soilLogSheet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilLogSheet>>, TError> }
+/** Everything the browser print page «SOIL BOREHOLES FORM IN SITE» shows. */
+export function useSoilLogSheet<TData = Awaited<ReturnType<typeof soilLogSheet>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof soilLogSheet>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilLogSheet>>, TError> }
+/** Everything the browser print page «SOIL BOREHOLES FORM IN SITE» shows. */
+export function useSoilLogSheet<TData = Awaited<ReturnType<typeof soilLogSheet>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof soilLogSheet>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilLogSheet>>, TError> } {
+
+  const queryOptions = getSoilLogSheetQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilLogSheet>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSoilLogApproveUrl = (id: number,) => {
+
+
+
+
+  return `/api/v1/soil/projects/${id}/log/approve/`
+}
+
+export const soilLogApprove = async (id: number,
+    soilLogApproveRequest: SoilLogApproveRequest, options?: Parameters<typeof apiFetch>[1]): Promise<SoilProjectDetail> => {
+
+  return apiFetch<SoilProjectDetail>(getSoilLogApproveUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(soilLogApproveRequest)
+  }
+);}
+
+
+
+
+
+export const getSoilLogApproveMutationKey = () => ['soilLogApprove'] as const;
+
+export const getSoilLogApproveMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof soilLogApprove>>, TError,SoilLogApproveMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof soilLogApprove>>, TError,SoilLogApproveMutationVariables, TContext> => {
+
+const mutationKey = getSoilLogApproveMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof soilLogApprove>>, SoilLogApproveMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  soilLogApprove(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SoilLogApproveMutationResult = NonNullable<Awaited<ReturnType<typeof soilLogApprove>>>
+    export type SoilLogApproveMutationBody = SoilLogApproveRequest
+    export type SoilLogApproveMutationError = ErrorType<unknown>
+    export type SoilLogApproveMutationVariables = {id: number;data: SoilLogApproveRequest}
+
+    export const useSoilLogApprove = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof soilLogApprove>>, TError,SoilLogApproveMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof soilLogApprove>>,
+        TError,
+        SoilLogApproveMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSoilLogApproveMutationOptions(options), queryClient);
+    }
+    export const getSoilParseMessageUrl = (id: number,) => {
+
+
+
+
+  return `/api/v1/soil/projects/${id}/log/parse-message/`
+}
+
+/**
+ * Reads the engineer's pasted message with text rules; changes nothing.
+ */
+export const soilParseMessage = async (id: number,
+    soilMessageRequest: SoilMessageRequest, options?: Parameters<typeof apiFetch>[1]): Promise<SoilParsed> => {
+
+  return apiFetch<SoilParsed>(getSoilParseMessageUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(soilMessageRequest)
+  }
+);}
+
+
+
+
+
+export const getSoilParseMessageMutationKey = () => ['soilParseMessage'] as const;
+
+export const getSoilParseMessageMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof soilParseMessage>>, TError,SoilParseMessageMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof soilParseMessage>>, TError,SoilParseMessageMutationVariables, TContext> => {
+
+const mutationKey = getSoilParseMessageMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof soilParseMessage>>, SoilParseMessageMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  soilParseMessage(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SoilParseMessageMutationResult = NonNullable<Awaited<ReturnType<typeof soilParseMessage>>>
+    export type SoilParseMessageMutationBody = SoilMessageRequest
+    export type SoilParseMessageMutationError = ErrorType<unknown>
+    export type SoilParseMessageMutationVariables = {id: number;data: SoilMessageRequest}
+
+    /** Reads the engineer's pasted message with text rules; changes nothing. */
+export const useSoilParseMessage = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof soilParseMessage>>, TError,SoilParseMessageMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof soilParseMessage>>,
+        TError,
+        SoilParseMessageMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSoilParseMessageMutationOptions(options), queryClient);
     }
     export const getSoilPlotApproveUrl = (id: number,) => {
 
@@ -2707,6 +3611,854 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getSoilPlotReturnMutationOptions(options), queryClient);
+    }
+    export const getSoilRecommendationsRetrieveUrl = (id: number,) => {
+
+
+
+
+  return `/api/v1/soil/projects/${id}/recommendations/`
+}
+
+export const soilRecommendationsRetrieve = async (id: number, options?: Parameters<typeof apiFetch>[1]): Promise<SoilRecommendations> => {
+
+  return apiFetch<SoilRecommendations>(getSoilRecommendationsRetrieveUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getSoilRecommendationsRetrieveQueryKey = (id: number,) => {
+    const queryKey = [
+    `/api/v1/soil/projects/${id}/recommendations/`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof soilRecommendationsRetrieve>>, ErrorType<unknown>>;
+    }
+
+
+export const getSoilRecommendationsRetrieveQueryOptions = <TData = Awaited<ReturnType<typeof soilRecommendationsRetrieve>>, TError = ErrorType<unknown>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof soilRecommendationsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSoilRecommendationsRetrieveQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof soilRecommendationsRetrieve>>> = ({ signal }) => soilRecommendationsRetrieve(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof soilRecommendationsRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilRecommendationsRetrieve>>, TError> }
+}
+
+export type SoilRecommendationsRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof soilRecommendationsRetrieve>>>
+export type SoilRecommendationsRetrieveQueryError = ErrorType<unknown>
+
+
+export function useSoilRecommendationsRetrieve<TData = Awaited<ReturnType<typeof soilRecommendationsRetrieve>>, TError = ErrorType<unknown>>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof soilRecommendationsRetrieve>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof soilRecommendationsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof soilRecommendationsRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilRecommendationsRetrieve>>, TError> }
+export function useSoilRecommendationsRetrieve<TData = Awaited<ReturnType<typeof soilRecommendationsRetrieve>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof soilRecommendationsRetrieve>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof soilRecommendationsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof soilRecommendationsRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilRecommendationsRetrieve>>, TError> }
+export function useSoilRecommendationsRetrieve<TData = Awaited<ReturnType<typeof soilRecommendationsRetrieve>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof soilRecommendationsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilRecommendationsRetrieve>>, TError> }
+export function useSoilRecommendationsRetrieve<TData = Awaited<ReturnType<typeof soilRecommendationsRetrieve>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof soilRecommendationsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilRecommendationsRetrieve>>, TError> } {
+
+  const queryOptions = getSoilRecommendationsRetrieveQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilRecommendationsRetrieve>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSoilRecommendationsEditUrl = (id: number,) => {
+
+
+
+
+  return `/api/v1/soil/projects/${id}/recommendations/`
+}
+
+export const soilRecommendationsEdit = async (id: number,
+    patchedSoilRecommendationsEditRequest?: PatchedSoilRecommendationsEditRequest, options?: Parameters<typeof apiFetch>[1]): Promise<SoilRecommendations> => {
+
+  return apiFetch<SoilRecommendations>(getSoilRecommendationsEditUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(patchedSoilRecommendationsEditRequest)
+  }
+);}
+
+
+
+
+
+export const getSoilRecommendationsEditMutationKey = () => ['soilRecommendationsEdit'] as const;
+
+export const getSoilRecommendationsEditMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof soilRecommendationsEdit>>, TError,SoilRecommendationsEditMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof soilRecommendationsEdit>>, TError,SoilRecommendationsEditMutationVariables, TContext> => {
+
+const mutationKey = getSoilRecommendationsEditMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof soilRecommendationsEdit>>, SoilRecommendationsEditMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  soilRecommendationsEdit(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SoilRecommendationsEditMutationResult = NonNullable<Awaited<ReturnType<typeof soilRecommendationsEdit>>>
+    export type SoilRecommendationsEditMutationBody = PatchedSoilRecommendationsEditRequest | undefined
+    export type SoilRecommendationsEditMutationError = ErrorType<unknown>
+    export type SoilRecommendationsEditMutationVariables = {id: number;data?: PatchedSoilRecommendationsEditRequest}
+
+    export const useSoilRecommendationsEdit = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof soilRecommendationsEdit>>, TError,SoilRecommendationsEditMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof soilRecommendationsEdit>>,
+        TError,
+        SoilRecommendationsEditMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSoilRecommendationsEditMutationOptions(options), queryClient);
+    }
+    export const getSoilReportApproveUrl = (id: number,) => {
+
+
+
+
+  return `/api/v1/soil/projects/${id}/report/approve/`
+}
+
+export const soilReportApprove = async (id: number,
+    soilChecksRequest: SoilChecksRequest, options?: Parameters<typeof apiFetch>[1]): Promise<SoilProjectDetail> => {
+
+  return apiFetch<SoilProjectDetail>(getSoilReportApproveUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(soilChecksRequest)
+  }
+);}
+
+
+
+
+
+export const getSoilReportApproveMutationKey = () => ['soilReportApprove'] as const;
+
+export const getSoilReportApproveMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof soilReportApprove>>, TError,SoilReportApproveMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof soilReportApprove>>, TError,SoilReportApproveMutationVariables, TContext> => {
+
+const mutationKey = getSoilReportApproveMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof soilReportApprove>>, SoilReportApproveMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  soilReportApprove(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SoilReportApproveMutationResult = NonNullable<Awaited<ReturnType<typeof soilReportApprove>>>
+    export type SoilReportApproveMutationBody = SoilChecksRequest
+    export type SoilReportApproveMutationError = ErrorType<unknown>
+    export type SoilReportApproveMutationVariables = {id: number;data: SoilChecksRequest}
+
+    export const useSoilReportApprove = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof soilReportApprove>>, TError,SoilReportApproveMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof soilReportApprove>>,
+        TError,
+        SoilReportApproveMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSoilReportApproveMutationOptions(options), queryClient);
+    }
+    export const getSoilReportAssignUrl = (id: number,) => {
+
+
+
+
+  return `/api/v1/soil/projects/${id}/report/assign/`
+}
+
+export const soilReportAssign = async (id: number,
+    soilAssignRequest: SoilAssignRequest, options?: Parameters<typeof apiFetch>[1]): Promise<SoilProjectDetail> => {
+
+  return apiFetch<SoilProjectDetail>(getSoilReportAssignUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(soilAssignRequest)
+  }
+);}
+
+
+
+
+
+export const getSoilReportAssignMutationKey = () => ['soilReportAssign'] as const;
+
+export const getSoilReportAssignMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof soilReportAssign>>, TError,SoilReportAssignMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof soilReportAssign>>, TError,SoilReportAssignMutationVariables, TContext> => {
+
+const mutationKey = getSoilReportAssignMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof soilReportAssign>>, SoilReportAssignMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  soilReportAssign(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SoilReportAssignMutationResult = NonNullable<Awaited<ReturnType<typeof soilReportAssign>>>
+    export type SoilReportAssignMutationBody = SoilAssignRequest
+    export type SoilReportAssignMutationError = ErrorType<unknown>
+    export type SoilReportAssignMutationVariables = {id: number;data: SoilAssignRequest}
+
+    export const useSoilReportAssign = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof soilReportAssign>>, TError,SoilReportAssignMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof soilReportAssign>>,
+        TError,
+        SoilReportAssignMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSoilReportAssignMutationOptions(options), queryClient);
+    }
+    export const getSoilReportReturnUrl = (id: number,) => {
+
+
+
+
+  return `/api/v1/soil/projects/${id}/report/return/`
+}
+
+export const soilReportReturn = async (id: number,
+    soilReturnRequest: SoilReturnRequest, options?: Parameters<typeof apiFetch>[1]): Promise<SoilProjectDetail> => {
+
+  return apiFetch<SoilProjectDetail>(getSoilReportReturnUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(soilReturnRequest)
+  }
+);}
+
+
+
+
+
+export const getSoilReportReturnMutationKey = () => ['soilReportReturn'] as const;
+
+export const getSoilReportReturnMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof soilReportReturn>>, TError,SoilReportReturnMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof soilReportReturn>>, TError,SoilReportReturnMutationVariables, TContext> => {
+
+const mutationKey = getSoilReportReturnMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof soilReportReturn>>, SoilReportReturnMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  soilReportReturn(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SoilReportReturnMutationResult = NonNullable<Awaited<ReturnType<typeof soilReportReturn>>>
+    export type SoilReportReturnMutationBody = SoilReturnRequest
+    export type SoilReportReturnMutationError = ErrorType<unknown>
+    export type SoilReportReturnMutationVariables = {id: number;data: SoilReturnRequest}
+
+    export const useSoilReportReturn = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof soilReportReturn>>, TError,SoilReportReturnMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof soilReportReturn>>,
+        TError,
+        SoilReportReturnMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSoilReportReturnMutationOptions(options), queryClient);
+    }
+    export const getSoilReportUploadUrl = (id: number,) => {
+
+
+
+
+  return `/api/v1/soil/projects/${id}/report/upload/`
+}
+
+export const soilReportUpload = async (id: number,
+    soilUploadRequest: SoilUploadRequest, options?: Parameters<typeof apiFetch>[1]): Promise<SoilProjectDetail> => {
+
+  return apiFetch<SoilProjectDetail>(getSoilReportUploadUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(soilUploadRequest)
+  }
+);}
+
+
+
+
+
+export const getSoilReportUploadMutationKey = () => ['soilReportUpload'] as const;
+
+export const getSoilReportUploadMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof soilReportUpload>>, TError,SoilReportUploadMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof soilReportUpload>>, TError,SoilReportUploadMutationVariables, TContext> => {
+
+const mutationKey = getSoilReportUploadMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof soilReportUpload>>, SoilReportUploadMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  soilReportUpload(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SoilReportUploadMutationResult = NonNullable<Awaited<ReturnType<typeof soilReportUpload>>>
+    export type SoilReportUploadMutationBody = SoilUploadRequest
+    export type SoilReportUploadMutationError = ErrorType<unknown>
+    export type SoilReportUploadMutationVariables = {id: number;data: SoilUploadRequest}
+
+    export const useSoilReportUpload = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof soilReportUpload>>, TError,SoilReportUploadMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof soilReportUpload>>,
+        TError,
+        SoilReportUploadMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSoilReportUploadMutationOptions(options), queryClient);
+    }
+    export const getSoilReportVersionDownloadUrl = (id: number,
+    number: number,) => {
+
+
+
+
+  return `/api/v1/soil/projects/${id}/report/versions/${number}/`
+}
+
+/**
+ * A version's uploaded original, or its stamped copy (`?stamped=1`).
+ */
+export const soilReportVersionDownload = async (id: number,
+    number: number, options?: Parameters<typeof apiFetch>[1]): Promise<Blob> => {
+
+  return apiFetch<Blob>(getSoilReportVersionDownloadUrl(id,number),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getSoilReportVersionDownloadQueryKey = (id: number,
+    number: number,) => {
+    const queryKey = [
+    `/api/v1/soil/projects/${id}/report/versions/${number}/`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof soilReportVersionDownload>>, ErrorType<unknown>>;
+    }
+
+
+export const getSoilReportVersionDownloadQueryOptions = <TData = Awaited<ReturnType<typeof soilReportVersionDownload>>, TError = ErrorType<unknown>>(id: number,
+    number: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof soilReportVersionDownload>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSoilReportVersionDownloadQueryKey(id,number);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof soilReportVersionDownload>>> = ({ signal }) => soilReportVersionDownload(id,number, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined && number !== null && number !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof soilReportVersionDownload>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilReportVersionDownload>>, TError> }
+}
+
+export type SoilReportVersionDownloadQueryResult = NonNullable<Awaited<ReturnType<typeof soilReportVersionDownload>>>
+export type SoilReportVersionDownloadQueryError = ErrorType<unknown>
+
+
+/** A version's uploaded original, or its stamped copy (`?stamped=1`). */
+export function useSoilReportVersionDownload<TData = Awaited<ReturnType<typeof soilReportVersionDownload>>, TError = ErrorType<unknown>>(
+ id: number,
+    number: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof soilReportVersionDownload>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof soilReportVersionDownload>>,
+          TError,
+          Awaited<ReturnType<typeof soilReportVersionDownload>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilReportVersionDownload>>, TError> }
+/** A version's uploaded original, or its stamped copy (`?stamped=1`). */
+export function useSoilReportVersionDownload<TData = Awaited<ReturnType<typeof soilReportVersionDownload>>, TError = ErrorType<unknown>>(
+ id: number,
+    number: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof soilReportVersionDownload>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof soilReportVersionDownload>>,
+          TError,
+          Awaited<ReturnType<typeof soilReportVersionDownload>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilReportVersionDownload>>, TError> }
+/** A version's uploaded original, or its stamped copy (`?stamped=1`). */
+export function useSoilReportVersionDownload<TData = Awaited<ReturnType<typeof soilReportVersionDownload>>, TError = ErrorType<unknown>>(
+ id: number,
+    number: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof soilReportVersionDownload>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilReportVersionDownload>>, TError> }
+/** A version's uploaded original, or its stamped copy (`?stamped=1`). */
+export function useSoilReportVersionDownload<TData = Awaited<ReturnType<typeof soilReportVersionDownload>>, TError = ErrorType<unknown>>(
+ id: number,
+    number: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof soilReportVersionDownload>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilReportVersionDownload>>, TError> } {
+
+  const queryOptions = getSoilReportVersionDownloadQueryOptions(id,number,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilReportVersionDownload>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSoilReportWorkingFileAddUrl = (id: number,) => {
+
+
+
+
+  return `/api/v1/soil/projects/${id}/report/working-files/`
+}
+
+export const soilReportWorkingFileAdd = async (id: number,
+    soilWorkingFileWriteRequest: SoilWorkingFileWriteRequest, options?: Parameters<typeof apiFetch>[1]): Promise<SoilProjectDetail> => {
+
+  return apiFetch<SoilProjectDetail>(getSoilReportWorkingFileAddUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(soilWorkingFileWriteRequest)
+  }
+);}
+
+
+
+
+
+export const getSoilReportWorkingFileAddMutationKey = () => ['soilReportWorkingFileAdd'] as const;
+
+export const getSoilReportWorkingFileAddMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof soilReportWorkingFileAdd>>, TError,SoilReportWorkingFileAddMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof soilReportWorkingFileAdd>>, TError,SoilReportWorkingFileAddMutationVariables, TContext> => {
+
+const mutationKey = getSoilReportWorkingFileAddMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof soilReportWorkingFileAdd>>, SoilReportWorkingFileAddMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  soilReportWorkingFileAdd(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SoilReportWorkingFileAddMutationResult = NonNullable<Awaited<ReturnType<typeof soilReportWorkingFileAdd>>>
+    export type SoilReportWorkingFileAddMutationBody = SoilWorkingFileWriteRequest
+    export type SoilReportWorkingFileAddMutationError = ErrorType<unknown>
+    export type SoilReportWorkingFileAddMutationVariables = {id: number;data: SoilWorkingFileWriteRequest}
+
+    export const useSoilReportWorkingFileAdd = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof soilReportWorkingFileAdd>>, TError,SoilReportWorkingFileAddMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof soilReportWorkingFileAdd>>,
+        TError,
+        SoilReportWorkingFileAddMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSoilReportWorkingFileAddMutationOptions(options), queryClient);
+    }
+    export const getSoilReportWorkingFileDownloadUrl = (id: number,
+    filePk: number,) => {
+
+
+
+
+  return `/api/v1/soil/projects/${id}/report/working-files/${filePk}/`
+}
+
+export const soilReportWorkingFileDownload = async (id: number,
+    filePk: number, options?: Parameters<typeof apiFetch>[1]): Promise<Blob> => {
+
+  return apiFetch<Blob>(getSoilReportWorkingFileDownloadUrl(id,filePk),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getSoilReportWorkingFileDownloadQueryKey = (id: number,
+    filePk: number,) => {
+    const queryKey = [
+    `/api/v1/soil/projects/${id}/report/working-files/${filePk}/`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof soilReportWorkingFileDownload>>, ErrorType<unknown>>;
+    }
+
+
+export const getSoilReportWorkingFileDownloadQueryOptions = <TData = Awaited<ReturnType<typeof soilReportWorkingFileDownload>>, TError = ErrorType<unknown>>(id: number,
+    filePk: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof soilReportWorkingFileDownload>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSoilReportWorkingFileDownloadQueryKey(id,filePk);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof soilReportWorkingFileDownload>>> = ({ signal }) => soilReportWorkingFileDownload(id,filePk, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined && filePk !== null && filePk !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof soilReportWorkingFileDownload>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilReportWorkingFileDownload>>, TError> }
+}
+
+export type SoilReportWorkingFileDownloadQueryResult = NonNullable<Awaited<ReturnType<typeof soilReportWorkingFileDownload>>>
+export type SoilReportWorkingFileDownloadQueryError = ErrorType<unknown>
+
+
+export function useSoilReportWorkingFileDownload<TData = Awaited<ReturnType<typeof soilReportWorkingFileDownload>>, TError = ErrorType<unknown>>(
+ id: number,
+    filePk: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof soilReportWorkingFileDownload>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof soilReportWorkingFileDownload>>,
+          TError,
+          Awaited<ReturnType<typeof soilReportWorkingFileDownload>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilReportWorkingFileDownload>>, TError> }
+export function useSoilReportWorkingFileDownload<TData = Awaited<ReturnType<typeof soilReportWorkingFileDownload>>, TError = ErrorType<unknown>>(
+ id: number,
+    filePk: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof soilReportWorkingFileDownload>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof soilReportWorkingFileDownload>>,
+          TError,
+          Awaited<ReturnType<typeof soilReportWorkingFileDownload>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilReportWorkingFileDownload>>, TError> }
+export function useSoilReportWorkingFileDownload<TData = Awaited<ReturnType<typeof soilReportWorkingFileDownload>>, TError = ErrorType<unknown>>(
+ id: number,
+    filePk: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof soilReportWorkingFileDownload>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilReportWorkingFileDownload>>, TError> }
+export function useSoilReportWorkingFileDownload<TData = Awaited<ReturnType<typeof soilReportWorkingFileDownload>>, TError = ErrorType<unknown>>(
+ id: number,
+    filePk: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof soilReportWorkingFileDownload>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilReportWorkingFileDownload>>, TError> } {
+
+  const queryOptions = getSoilReportWorkingFileDownloadQueryOptions(id,filePk,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilReportWorkingFileDownload>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSoilSamplesArrivedUrl = (id: number,) => {
+
+
+
+
+  return `/api/v1/soil/projects/${id}/samples/arrived/`
+}
+
+export const soilSamplesArrived = async (id: number, options?: Parameters<typeof apiFetch>[1]): Promise<SoilDescription> => {
+
+  return apiFetch<SoilDescription>(getSoilSamplesArrivedUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getSoilSamplesArrivedMutationKey = () => ['soilSamplesArrived'] as const;
+
+export const getSoilSamplesArrivedMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof soilSamplesArrived>>, TError,SoilSamplesArrivedMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof soilSamplesArrived>>, TError,SoilSamplesArrivedMutationVariables, TContext> => {
+
+const mutationKey = getSoilSamplesArrivedMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof soilSamplesArrived>>, SoilSamplesArrivedMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  soilSamplesArrived(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SoilSamplesArrivedMutationResult = NonNullable<Awaited<ReturnType<typeof soilSamplesArrived>>>
+
+    export type SoilSamplesArrivedMutationError = ErrorType<unknown>
+    export type SoilSamplesArrivedMutationVariables = {id: number}
+
+    export const useSoilSamplesArrived = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof soilSamplesArrived>>, TError,SoilSamplesArrivedMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof soilSamplesArrived>>,
+        TError,
+        SoilSamplesArrivedMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSoilSamplesArrivedMutationOptions(options), queryClient);
+    }
+    export const getSoilSamplesRequestUrl = (id: number,) => {
+
+
+
+
+  return `/api/v1/soil/projects/${id}/samples/request/`
+}
+
+export const soilSamplesRequest = async (id: number,
+    soilSamplesRequestRequest: SoilSamplesRequestRequest, options?: Parameters<typeof apiFetch>[1]): Promise<SoilDescription> => {
+
+  return apiFetch<SoilDescription>(getSoilSamplesRequestUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(soilSamplesRequestRequest)
+  }
+);}
+
+
+
+
+
+export const getSoilSamplesRequestMutationKey = () => ['soilSamplesRequest'] as const;
+
+export const getSoilSamplesRequestMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof soilSamplesRequest>>, TError,SoilSamplesRequestMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof soilSamplesRequest>>, TError,SoilSamplesRequestMutationVariables, TContext> => {
+
+const mutationKey = getSoilSamplesRequestMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof soilSamplesRequest>>, SoilSamplesRequestMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  soilSamplesRequest(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SoilSamplesRequestMutationResult = NonNullable<Awaited<ReturnType<typeof soilSamplesRequest>>>
+    export type SoilSamplesRequestMutationBody = SoilSamplesRequestRequest
+    export type SoilSamplesRequestMutationError = ErrorType<unknown>
+    export type SoilSamplesRequestMutationVariables = {id: number;data: SoilSamplesRequestRequest}
+
+    export const useSoilSamplesRequest = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof soilSamplesRequest>>, TError,SoilSamplesRequestMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof soilSamplesRequest>>,
+        TError,
+        SoilSamplesRequestMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSoilSamplesRequestMutationOptions(options), queryClient);
     }
     export const getSoilProjectsStageUrl = (id: number,) => {
 
@@ -3037,3 +4789,104 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getSoilRigsPartialUpdateMutationOptions(options), queryClient);
     }
+    export const getSoilWritersListUrl = () => {
+
+
+
+
+  return `/api/v1/soil/writers/`
+}
+
+/**
+ * People who may write soil reports, for «معد التقرير».
+ */
+export const soilWritersList = async ( options?: Parameters<typeof apiFetch>[1]): Promise<SoilPerson[]> => {
+
+  return apiFetch<SoilPerson[]>(getSoilWritersListUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getSoilWritersListQueryKey = () => {
+    const queryKey = [
+    `/api/v1/soil/writers/`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof soilWritersList>>, ErrorType<unknown>>;
+    }
+
+
+export const getSoilWritersListQueryOptions = <TData = Awaited<ReturnType<typeof soilWritersList>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof soilWritersList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSoilWritersListQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof soilWritersList>>> = ({ signal }) => soilWritersList({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof soilWritersList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilWritersList>>, TError> }
+}
+
+export type SoilWritersListQueryResult = NonNullable<Awaited<ReturnType<typeof soilWritersList>>>
+export type SoilWritersListQueryError = ErrorType<unknown>
+
+
+/** People who may write soil reports, for «معد التقرير». */
+export function useSoilWritersList<TData = Awaited<ReturnType<typeof soilWritersList>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof soilWritersList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof soilWritersList>>,
+          TError,
+          Awaited<ReturnType<typeof soilWritersList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilWritersList>>, TError> }
+/** People who may write soil reports, for «معد التقرير». */
+export function useSoilWritersList<TData = Awaited<ReturnType<typeof soilWritersList>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof soilWritersList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof soilWritersList>>,
+          TError,
+          Awaited<ReturnType<typeof soilWritersList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilWritersList>>, TError> }
+/** People who may write soil reports, for «معد التقرير». */
+export function useSoilWritersList<TData = Awaited<ReturnType<typeof soilWritersList>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof soilWritersList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilWritersList>>, TError> }
+/** People who may write soil reports, for «معد التقرير». */
+export function useSoilWritersList<TData = Awaited<ReturnType<typeof soilWritersList>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof soilWritersList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilWritersList>>, TError> } {
+
+  const queryOptions = getSoilWritersListQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof soilWritersList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+

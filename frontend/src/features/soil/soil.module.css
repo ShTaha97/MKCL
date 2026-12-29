@@ -374,3 +374,10 @@
   border-radius: var(--mantine-radius-md);
   box-shadow: 0 -2px 8px rgb(0 0 0 / 8%);
 }
+
+/* The office stages' next action under the stage bar (P7). */
+.next {
+  padding: 6px 10px;
+  border-inline-start: 3px solid var(--mantine-color-oxford-6);
+  background: color-mix(in srgb, var(--mkcl-sheet), var(--mantine-color-oxford-6) 5%);
+}

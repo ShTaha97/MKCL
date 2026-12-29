@@ -156,7 +156,14 @@ SEEDED_ROLES: tuple[RoleSpec, ...] = (
         "soil_scheduling",
         "Soil: scheduling",
         "التربة: الجدولة والتوزيع",
-        codes("lab.access", "lab.soil.view", "lab.soil.dispatch", "lab.money.view"),
+        codes(
+            "lab.access",
+            "lab.soil.view",
+            "lab.soil.dispatch",
+            "lab.money.view",
+            # The dispatch approval needs every stop's plot approved (D-140).
+            "master.plot.approve",
+        ),
     ),
     RoleSpec(
         "soil_description",

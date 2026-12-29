@@ -13,10 +13,13 @@ class SoilConfig(AppConfig):
         from apps.core import trial
         from apps.lab import services as lab
 
-        from . import dispatch, field, services, workflow
+        from . import describe, dispatch, field, reports, services, workflow
         from .models import SoilProject
 
         trial.register(SoilProject)
+        # Reports, versions and recommendations go with the project (cascade);
+        # its settlement sets are linked generically, so they are removed here.
+        trial.register_link_cleaner(services.remove_trial_calculations)
         lab.register_task_kinds(
             workflow.STAGE_TASK,
             services.PLOT_TASK,
@@ -28,4 +31,8 @@ class SoilConfig(AppConfig):
             field.HOLD_TASK,
             field.CLAY_TASK,
             field.WATER_TASK,
+            describe.SAMPLES_TASK,
+            describe.CALC_TASK,
+            reports.WRITE_TASK,
+            reports.WORKING_TASK,
         )

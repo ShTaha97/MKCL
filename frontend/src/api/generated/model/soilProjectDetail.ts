@@ -13,6 +13,8 @@ import type { SoilPlotBrief } from './soilPlotBrief';
 import type { SoilProjectDetailMovesItem } from './soilProjectDetailMovesItem';
 import type { SoilProjectDetailStampsItem } from './soilProjectDetailStampsItem';
 import type { SoilProjectLog } from './soilProjectLog';
+import type { SoilRecommendations } from './soilRecommendations';
+import type { SoilReport } from './soilReport';
 import type { SoilStageEnum } from './soilStageEnum';
 import type { SoilStageEvent } from './soilStageEvent';
 
@@ -114,4 +116,11 @@ export interface SoilProjectDetail {
   /** @nullable */
   readonly log_id: number | null;
   readonly log_status: SoilLogStatusEnum | NullEnum | null;
+  readonly recommendations: SoilRecommendations | null;
+  readonly report: SoilReport | null;
+  /**
+     * The writer can be assigned (D-139 #2): a computed footing or an
+     * uploaded file; rock needs the file.
+     */
+  readonly calculation_ready: boolean;
 }

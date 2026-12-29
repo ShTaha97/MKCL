@@ -1,8 +1,9 @@
-// The soil screens (Phase 6), each behind its permission. The server checks again (D-003).
+// The soil screens (Phases 6–7), each behind its permission. The server checks again (D-003).
 import {
   IconCalendarEvent,
   IconBackhoe,
   IconMapRoute,
+  IconRosetteDiscountCheck,
   IconTopologyStar3,
 } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
@@ -14,6 +15,9 @@ import { DispatchPage } from './dispatch/DispatchPage';
 import { RigsPage } from './dispatch/RigsPage';
 import { LogPage } from './field/LogPage';
 import { RoutePage } from './field/RoutePage';
+import { FinalPage } from './office/FinalPage';
+import { LogSheetPage } from './office/LogSheetPage';
+import { FINAL_PATH } from './office/officeShared';
 import { ProjectPage } from './project/ProjectPage';
 import { ProjectsPage } from './ProjectsPage';
 import { SOIL_ROUTES } from './shared';
@@ -28,6 +32,8 @@ function guarded(path: string, permission: string, element: ReactNode): RouteObj
 export const soilRoutes: RouteObject[] = [
   guarded(SOIL_ROUTES.projects, 'lab.soil.view', <ProjectsPage />),
   guarded(`${SOIL_ROUTES.projects}/:id`, 'lab.soil.view', <ProjectPage />),
+  guarded(`${SOIL_ROUTES.projects}/:id/log-sheet`, 'lab.soil.view', <LogSheetPage />),
+  guarded(FINAL_PATH, 'lab.final_approve', <FinalPage />),
   guarded(SOIL_ROUTES.dispatch, 'lab.soil.view', <DispatchPage />),
   guarded(SOIL_ROUTES.rigs, 'lab.soil.dispatch', <RigsPage />),
   guarded(SOIL_ROUTES.route, 'lab.soil.drill', <RoutePage />),
@@ -59,5 +65,11 @@ export const SOIL_ITEMS = [
     label: 'nav.soilRoute',
     icon: IconMapRoute,
     permission: 'lab.soil.drill',
+  },
+  {
+    to: FINAL_PATH,
+    label: 'nav.soilFinal',
+    icon: IconRosetteDiscountCheck,
+    permission: 'lab.final_approve',
   },
 ] as const;

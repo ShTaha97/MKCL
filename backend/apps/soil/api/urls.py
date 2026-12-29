@@ -2,7 +2,7 @@ import datetime
 
 from django.urls import path, register_converter
 
-from . import views
+from . import office, views
 
 
 class DateConverter:
@@ -49,6 +49,7 @@ urlpatterns = [
     path("rigs/", views.RigListView.as_view(), name="soil-rigs"),
     path("rigs/<int:pk>/", views.RigDetailView.as_view(), name="soil-rig"),
     path("drillers/", views.DrillerListView.as_view(), name="soil-drillers"),
+    path("engineers/", views.EngineerListView.as_view(), name="soil-engineers"),
     path(
         "dispatch/<isodate:day>/", views.BoardView.as_view(), name="soil-dispatch-day"
     ),
@@ -120,4 +121,83 @@ urlpatterns = [
         views.LogSubmitView.as_view(),
         name="soil-log-submit",
     ),
+    # Office (Phase 7)
+    path(f"{P}description/", office.DescriptionView.as_view(), name="soil-description"),
+    path(
+        f"{P}description/copy/",
+        office.DescriptionCopyView.as_view(),
+        name="soil-description-copy",
+    ),
+    path(
+        f"{P}samples/request/",
+        office.SamplesRequestView.as_view(),
+        name="soil-samples-request",
+    ),
+    path(
+        f"{P}samples/arrived/",
+        office.SamplesArrivedView.as_view(),
+        name="soil-samples-arrived",
+    ),
+    path(
+        f"{P}log/parse-message/",
+        office.ParseMessageView.as_view(),
+        name="soil-log-parse",
+    ),
+    path(f"{P}log/approve/", office.LogApproveView.as_view(), name="soil-log-approve"),
+    path(f"{P}log-sheet/", office.LogSheetView.as_view(), name="soil-log-sheet"),
+    path(
+        f"{P}recommendations/",
+        office.RecommendationsView.as_view(),
+        name="soil-recommendations",
+    ),
+    path(
+        f"{P}report/assign/",
+        office.ReportAssignView.as_view(),
+        name="soil-report-assign",
+    ),
+    path(
+        f"{P}report/upload/",
+        office.ReportUploadView.as_view(),
+        name="soil-report-upload",
+    ),
+    path(
+        f"{P}report/approve/",
+        office.ReportApproveView.as_view(),
+        name="soil-report-approve",
+    ),
+    path(
+        f"{P}report/return/",
+        office.ReportReturnView.as_view(),
+        name="soil-report-return",
+    ),
+    path(
+        f"{P}report/versions/<int:number>/",
+        office.VersionFileView.as_view(),
+        name="soil-report-version",
+    ),
+    path(
+        f"{P}report/working-files/",
+        office.WorkingFileAddView.as_view(),
+        name="soil-report-working-files",
+    ),
+    path(
+        f"{P}report/working-files/<int:file_pk>/",
+        office.WorkingFileDownloadView.as_view(),
+        name="soil-report-working-file",
+    ),
+    path(
+        f"{P}final/approve/",
+        office.FinalApproveView.as_view(),
+        name="soil-final-approve",
+    ),
+    path(
+        f"{P}final/reject/", office.FinalRejectView.as_view(), name="soil-final-reject"
+    ),
+    path(
+        f"{P}final/correct/",
+        office.FinalCorrectView.as_view(),
+        name="soil-final-correct",
+    ),
+    path("final/", office.FinalQueueView.as_view(), name="soil-final-queue"),
+    path("writers/", office.WriterListView.as_view(), name="soil-writers"),
 ]

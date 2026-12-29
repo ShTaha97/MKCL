@@ -20,6 +20,8 @@ class VerifiedSerializer(serializers.Serializer[Any]):
     project = serializers.CharField()
     customer = serializers.CharField()
     approved_on = serializers.DateField(allow_null=True)
+    # A trial record: show «تجريبي — ليس تقريرًا رسميًا» in red (D-139 #4).
+    is_trial = serializers.BooleanField()
     download_url = serializers.CharField()
     photos = PublicPhotoSerializer(many=True)
 

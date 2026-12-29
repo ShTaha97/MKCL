@@ -35,6 +35,7 @@ async function openBoard(permissions = DISPATCHER, body = board()) {
   const pad = (n: number) => String(n).padStart(2, '0');
   const iso = `${String(day.getFullYear())}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}`;
   api.on(`GET /api/v1/soil/dispatch/${iso}/`, () => json(200, body));
+  api.on('GET /api/v1/soil/engineers/', () => json(200, [{ id: 8, name: 'مهندس تجريبي' }]));
   api.on(`GET /api/v1/soil/dispatch/2027-01-05/`, () =>
     json(
       200,
@@ -145,6 +146,8 @@ describe('dispatch board', () => {
     expect(api.called('PATCH /api/v1/soil/dispatch/stops/11/')[0]?.body).toEqual({
       time: '9:00',
       note: '',
+      engineer: null,
+      engineer_check: '',
     });
   });
 
@@ -216,6 +219,56 @@ describe('dispatch board', () => {
         /المهندس المرافق/,
       ),
     ).toHaveLength(1);
+  });
+
+  it("chooses a stop's accompanying engineer from the soil engineers (D-140 #1)", async () => {
+    api.on('PATCH /api/v1/soil/dispatch/stops/11/', () => json(200, board()));
+    // The scheduling role alone: no task-assigning permission is needed.
+    const { u } = await openBoard(DISPATCHER);
+    await u.click(screen.getByRole('button', { name: 'تعديل الموعد: TEST-001 — سالم التجريبي' }));
+    const dialog = await screen.findByRole('dialog');
+    await u.click(within(dialog).getByRole('combobox', { name: 'المهندس المرافق' }));
+    await u.click(await screen.findByRole('option', { name: 'مهندس تجريبي' }));
+    await u.type(within(dialog).getByRole('textbox', { name: 'ما يتحقق منه المهندس' }), 'التربة');
+    await u.click(within(dialog).getByRole('button', { name: 'حفظ التغييرات' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(api.called('GET /api/v1/soil/engineers/').length).toBeGreaterThan(0);
+    expect(api.called('PATCH /api/v1/soil/dispatch/stops/11/')[0]?.body).toEqual({
+      time: '7:00',
+      note: '',
+      engineer: 8,
+      engineer_check: 'التربة',
+    });
+  });
+
+  it('keeps an engineer no longer listed, and clears the engineer', async () => {
+    api.on('PATCH /api/v1/soil/dispatch/stops/11/', () => json(200, board()));
+    const { u } = await openBoard(
+      DISPATCHER,
+      board({
+        lanes: [
+          {
+            id: 21,
+            rig: RIG,
+            is_off: false,
+            stops: [stop({ engineer: 5, engineer_name: 'مهندس سابق', engineer_check: 'الردم' })],
+          },
+        ],
+      }),
+    );
+    await u.click(screen.getByRole('button', { name: 'تعديل الموعد: TEST-001 — سالم التجريبي' }));
+    const dialog = await screen.findByRole('dialog');
+    const field = within(dialog).getByRole('combobox', { name: 'المهندس المرافق' });
+    expect(field).toBeEnabled();
+    expect(field).toHaveValue('مهندس سابق');
+    await u.click(field);
+    await u.click(await screen.findByRole('option', { name: 'بدون مهندس' }));
+    await u.click(within(dialog).getByRole('button', { name: 'حفظ التغييرات' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(api.called('PATCH /api/v1/soil/dispatch/stops/11/')[0]?.body).toMatchObject({
+      engineer: null,
+      engineer_check: '',
+    });
   });
 
   it('shows a disabled rig that still has stops', async () => {

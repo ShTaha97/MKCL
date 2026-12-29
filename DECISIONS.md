@@ -1081,3 +1081,25 @@ Do not reopen an answered decision unless the owner asks.
 - **Answer:** **Approved and committed.** This covers fixes a–e (D-138) and the direct-link fix: a signed-in admin who opens a link reaches it after choosing a section, if that section allows it. **Added to the Phase 7 scope:**
   1. Choose a stop's accompanying engineer on the dispatch board.
   2. Keep a direct link through sign-in, so a signed-out user lands on it after signing in.
+
+## D-141: Phase 7 backend approved
+- **Date:** 2026-12-29
+- **Answer:** **Approved**; it is committed with the Phase 7 screens.
+  1. The public QR page shows the customer name for soil reports, like barcode; it never shows phone or ID numbers.
+  2. A PDF that can't be stamped **blocks** final approval (422) until a readable PDF is uploaded. This differs from the old system, which issued it unstamped.
+  3. A corrected copy uses today's stamp settings and date.
+  4. Working files may be PDF, image or xlsx; Word and zip come later.
+  5. The settlement header district is prefilled from the Arabic name, and staff retype it in English.
+  6. The lab manager (`lab.alerts.view_all`) may upload in place of the writer and edit the summary.
+  
+  Verification extends `verify.find()` (barcode, then soil) instead of adding IssuedDocument; that table waits for a third document kind. The barcode stamp output is byte-identical (regression hashes; re-take them if pypdf, reportlab or qrcode are upgraded). `stamp.margin_pt` defaults to 18.
+
+## D-142: Phase 7 screens approved, with four fixes before the commit
+- **Date:** 2026-12-29
+- **Answer:** **Approved and committed** together with the Phase 7 backend (D-141). Fixed before the commit:
+  1. **Clay bug:** the soil-type reading accepts both «عربي (English)» and «عربي — English», so clay and silt layers get consistency (e.g. Very stiff), not density. "Clayey Sand" and "Silty Sand" stay non-cohesive.
+  2. **Role rights:** `master.plot.approve` goes to `soil_scheduling` and `lab_manager`; `master.customer.create` goes to `soil_registration` and `lab_manager`. The seed already had all of these except plot approval for `soil_scheduling`, which was added. Databases whose roles were created before these codes existed still lack them (`sync_permissions` never changes an existing role, D-039). The dev database was topped up by hand; any other database is fixed once before go-live (open item).
+  3. **Accompanying engineer:** new `GET /soil/engineers/` under `lab.soil.dispatch` lists active holders of describe or review. The stop dialog uses it, so schedulers no longer need `lab.tasks.assign`.
+  4. **Log-sheet photos:** ordered N, S, E, W, then by borehole. Each is captioned with its direction or its borehole name only.
+
+  Screens: description panel (iPad), log approval dialog with the pasted-message reader, recommendations card, settlement panel, report panel, final approval page `/soil/final` («الاعتماد النهائي», `lab.final_approve`), and the A4 log-sheet print page. Results show 2 decimals. Final-queue cards carry the version number that the QR opens. The phase-end e2e (`soil.spec.ts`, ar/en) takes a TEST project from registration to a stamped report with the red TRIAL notice on the QR page.

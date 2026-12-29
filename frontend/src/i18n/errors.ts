@@ -141,6 +141,25 @@ export const ERROR_CODES = [
   'rqd_missing',
   'borehole_location',
   'borehole_photos',
+  // Soil lifecycle B (P7): description, log approval, report, final approval, settlement.
+  'log_not_reviewable',
+  'samples_pending',
+  'not_samples_hold',
+  'description_incomplete',
+  'recommendations_missing',
+  'recommendations_frozen',
+  'calculation_required',
+  'rock_file_required',
+  'report_not_writer',
+  'report_missing',
+  'report_not_issued',
+  'checklist_incomplete',
+  'layers_mismatch',
+  'invalid_writer',
+  'payment_reason_required',
+  'header_not_english',
+  'no_workbook',
+  'inputs_incomplete',
 ] as const;
 
 type ErrorCode = (typeof ERROR_CODES)[number];

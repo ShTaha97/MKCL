@@ -16,6 +16,7 @@ export interface Verified {
   customer: string;
   /** @nullable */
   approved_on: string | null;
+  is_trial: boolean;
   download_url: string;
   photos: PublicPhoto[];
 }

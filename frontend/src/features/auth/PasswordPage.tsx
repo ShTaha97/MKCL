@@ -3,14 +3,14 @@ import { Alert, Button, Stack, Text, Title } from '@mantine/core';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 
 import { useAuthPasswordChange } from '@/api/generated/auth/auth';
 import type { CurrentUser } from '@/api/generated/model';
 import { GateFrame } from '@/features/auth/GateFrame';
 import { PasswordField } from '@/features/auth/PasswordField';
 import classes from '@/features/auth/PasswordPage.module.css';
-import { landingPath } from '@/features/auth/section';
+import { landingPath, wantedPath } from '@/features/auth/section';
 import { updateCurrentUser, useCurrentUser } from '@/features/auth/session';
 import { errorMessage, fieldErrors } from '@/i18n/errors';
 
@@ -24,6 +24,8 @@ function PasswordForm({ user }: { user: CurrentUser }) {
   const { t } = useTranslation();
   const client = useQueryClient();
   const navigate = useNavigate();
+  // A link opened before signing in, kept through the forced change (D-140 #2).
+  const wanted = wantedPath(useLocation().state);
   const [values, setValues] = useState(EMPTY);
   const [submitted, setSubmitted] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -35,8 +37,12 @@ function PasswordForm({ user }: { user: CurrentUser }) {
         updateCurrentUser(client, updated);
         setValues(EMPTY);
         setSubmitted(false);
-        if (forced) void navigate(landingPath(updated), { replace: true });
-        else setSaved(true);
+        if (forced) {
+          void navigate(landingPath(updated, wanted), {
+            replace: true,
+            state: wanted === undefined ? undefined : { from: wanted },
+          });
+        } else setSaved(true);
       },
     },
   });

@@ -9,6 +9,10 @@ box and the page rotation are applied.
 
 The caller always passes the original upload, so stamps never pile up.
 
+The lab stamp (P7-T04, D-139 #3) uses the same drawing with other options: its
+size, corner, pages and margin. The defaults are the barcode stamp's, whose
+output must stay byte-identical (a regression test holds it).
+
 The PDF libraries are imported inside the functions: the rest of the system keeps
 working where they are not installed yet.
 """
@@ -32,6 +36,10 @@ CAPTION_BASELINE = 2.6
 FONT = "Helvetica-Bold"
 BORDER_GREY = 0.55
 BORDER_WIDTH = 0.4
+
+
+CORNERS = ("bottom-right", "bottom-left", "top-right", "top-left")
+PAGES = ("all", "first")
 
 
 class StampError(Exception):
@@ -63,8 +71,20 @@ def qr_matrix(url: str) -> list[list[bool]]:
     return [[bool(cell) for cell in row] for row in code.get_matrix()]
 
 
-def stamp_pdf(original: bytes, *, url: str, caption: str) -> bytes:
-    """The original with the stamp on every page. Raises StampError."""
+def stamp_pdf(
+    original: bytes,
+    *,
+    url: str,
+    caption: str,
+    size: float = QR_SIZE,
+    corner: str = "bottom-right",
+    pages: str = "all",
+    margin: float = MARGIN,
+) -> bytes:
+    """The original with the stamp on every page (or the first). Raises
+    StampError. `size` is the QR symbol's side in pt, without the quiet zone."""
+    if corner not in CORNERS or pages not in PAGES or size <= 0 or margin < 0:
+        raise ValueError("Unknown stamp options")
     from pypdf import PdfReader, PdfWriter
     from pypdf.annotations import Link
     from pypdf.errors import PyPdfError
@@ -80,9 +100,10 @@ def stamp_pdf(original: bytes, *, url: str, caption: str) -> bytes:
         if not writer.pages:
             raise StampError("pdf_unreadable")
         matrix = qr_matrix(url)
-        for index, page in enumerate(writer.pages):
-            transform, box = _placement(page, len(matrix))
-            page.merge_page(_overlay(transform, box, matrix, caption))
+        targets = list(writer.pages) if pages == "all" else list(writer.pages)[:1]
+        for index, page in enumerate(targets):
+            transform, box = _placement(page, len(matrix), size, corner, margin)
+            page.merge_page(_overlay(transform, box, matrix, caption, size))
             writer.add_annotation(
                 index,
                 Link(rect=_link_rect(transform, box), url=url, border=[0, 0, 0]),
@@ -99,7 +120,9 @@ def stamp_pdf(original: bytes, *, url: str, caption: str) -> bytes:
 Matrix = tuple[float, float, float, float, float, float]
 
 
-def _placement(page: "PageObject", modules: int) -> tuple[Matrix, Box]:
+def _placement(
+    page: "PageObject", modules: int, size: float, corner: str, margin: float
+) -> tuple[Matrix, Box]:
     """The visible-page-to-user-space matrix, and the box in visible coordinates."""
     crop = page.cropbox
     left, bottom = float(crop.left), float(crop.bottom)
@@ -107,7 +130,7 @@ def _placement(page: "PageObject", modules: int) -> tuple[Matrix, Box]:
     rotation = int(page.rotation or 0) % 360
     if rotation % 90:
         rotation = 0
-    seen_width, _seen_height = (height, width) if rotation % 180 else (width, height)
+    seen_width, seen_height = (height, width) if rotation % 180 else (width, height)
 
     transforms: dict[int, Matrix] = {
         0: (1, 0, 0, 1, left, bottom),
@@ -115,19 +138,25 @@ def _placement(page: "PageObject", modules: int) -> tuple[Matrix, Box]:
         180: (-1, 0, 0, -1, left + width, bottom + height),
         270: (0, -1, 1, 0, left, bottom + height),
     }
-    quiet = QUIET_MODULES * QR_SIZE / modules
-    box_width = QR_SIZE + 2 * quiet
+    quiet = QUIET_MODULES * size / modules
+    box_width = size + 2 * quiet
+    box_height = box_width + CAPTION_HEIGHT
+    vertical, horizontal = corner.split("-")
     box = Box(
-        x=seen_width - MARGIN - box_width,
-        y=MARGIN,
+        x=margin if horizontal == "left" else seen_width - margin - box_width,
+        y=margin if vertical == "bottom" else seen_height - margin - box_height,
         width=box_width,
-        height=box_width + CAPTION_HEIGHT,
+        height=box_height,
     )
     return transforms[rotation], box
 
 
 def _overlay(
-    transform: Matrix, box: Box, matrix: list[list[bool]], caption: str
+    transform: Matrix,
+    box: Box,
+    matrix: list[list[bool]],
+    caption: str,
+    qr_size: float,
 ) -> "PageObject":
     from pypdf import PdfReader
     from reportlab.pdfbase.pdfmetrics import stringWidth
@@ -142,7 +171,7 @@ def _overlay(
     canvas.rect(box.x, box.y, box.width, box.height, stroke=1, fill=1)
 
     modules = len(matrix)
-    size = QR_SIZE / modules
+    size = qr_size / modules
     quiet = QUIET_MODULES * size
     top = box.y + box.height - quiet
     canvas.setFillColorRGB(0, 0, 0)

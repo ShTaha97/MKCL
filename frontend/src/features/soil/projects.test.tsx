@@ -162,29 +162,39 @@ describe('soil project page', () => {
     });
   });
 
-  it('asks for the reason before sending a project back, and shows a refusal', async () => {
+  it('names the real next action of an office stage and keeps the send-back with its reason', async () => {
     const u = await openProject(REGISTRAR, {
       stage: 6,
-      moves: [
-        { to: 5, action: 'returned_to_description', needs_note: true },
-        { to: 7, action: 'writer_assigned', needs_note: false },
-      ],
+      moves: [{ to: 5, action: 'returned_to_description', needs_note: true }],
       stamps: [{ stage: 5, by: 'مراجع تجريبي', at: '2026-12-28T10:00:00+03:00' }],
     });
     expect(screen.getByText('مراجع تجريبي')).toBeInTheDocument();
-    expect(screen.getByText(/تُنقل المراحل 5–9 يدويًا/)).toBeInTheDocument();
-    api.on('POST /api/v1/soil/projects/5/stage/', (call) =>
-      (call.body as { to: number }).to === 7
-        ? json(409, { code: 'stage_changed', detail: 'x' })
-        : json(200, soilProject({ stage: 5 })),
-    );
-    await u.click(screen.getByRole('button', { name: 'تعيين الكاتب — إلى الكتابة' }));
+    // Stages 5–9 have no forward button any more (D-139 #2): the bar names the action.
     expect(
-      await screen.findByText('تغيرت مرحلة المشروع في هذه الأثناء. حدّث الصفحة وأعد المحاولة.'),
+      screen.getByText('حساب الهبوط (أو رفع ملف الإكسل) ثم توجيه كتابة التقرير.'),
     ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'انتقل إليها' })).toHaveAttribute(
+      'href',
+      '#soil-settlement',
+    );
+    expect(screen.queryByRole('button', { name: /إلى الكتابة/ })).not.toBeInTheDocument();
+    let first = true;
+    api.on('POST /api/v1/soil/projects/5/stage/', () => {
+      if (first) {
+        first = false;
+        return json(409, { code: 'stage_changed', detail: 'x' });
+      }
+      return json(200, soilProject({ stage: 5 }));
+    });
     await u.click(screen.getByRole('button', { name: 'إرجاع إلى التوصيف' }));
     const dialog = await screen.findByRole('dialog');
     await u.type(within(dialog).getByRole('textbox', { name: 'سبب الإرجاع' }), 'الوصف ناقص');
+    await u.click(within(dialog).getByRole('button', { name: 'إرجاع' }));
+    expect(
+      await within(dialog).findByText(
+        'تغيرت مرحلة المشروع في هذه الأثناء. حدّث الصفحة وأعد المحاولة.',
+      ),
+    ).toBeInTheDocument();
     await u.click(within(dialog).getByRole('button', { name: 'إرجاع' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(api.called('POST /api/v1/soil/projects/5/stage/').at(-1)?.body).toEqual({
@@ -192,6 +202,15 @@ describe('soil project page', () => {
       expected: 6,
       note: 'الوصف ناقص',
     });
+  });
+
+  it('leaves the report send-backs to the report panel', async () => {
+    await openProject(REGISTRAR, {
+      stage: 8,
+      moves: [{ to: 7, action: 'returned_to_writer', needs_note: true }],
+    });
+    expect(screen.getByText('مراجعة التقرير: اعتماده أو إرجاعه لمعد التقرير.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'إرجاع إلى الكاتب' })).not.toBeInTheDocument();
   });
 
   it('delivers a project at stage 10', async () => {

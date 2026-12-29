@@ -30,7 +30,7 @@ from apps.accounts.models import User
 from apps.core import files, idempotency
 from apps.lab.models import InboxItem
 
-from .. import dispatch, field, geo, services, workflow
+from .. import dispatch, field, geo, reports, services, workflow
 from ..errors import DeedMissing, StageChanged, field_error
 from ..models import BoreholeLog, Lane, Rig, SitePhoto, SoilProject, Stage, Stop
 from . import serializers as s
@@ -194,8 +194,18 @@ class StageView(_SoilView):
         actor = _actor(request)
         if data.get("expected") not in (None, project.stage):
             raise StageChanged()
+        note = data.get("note", "")
         if project.stage == Stage.REGISTRATION and data["to"] == Stage.SCHEDULING:
             services.advance_big(actor, project, request=request)
+        elif (project.stage, data["to"]) == (Stage.REPORT_REVIEW, Stage.WRITING):
+            # The send-backs of the report keep their counter and reason (P7).
+            reports.return_to_writer(
+                actor, project, note, expected=data.get("expected"), request=request
+            )
+        elif (project.stage, data["to"]) == (Stage.FINAL_APPROVAL, Stage.REPORT_REVIEW):
+            reports.final_reject(
+                actor, project, note, expected=data.get("expected"), request=request
+            )
         else:
             workflow.move(
                 actor,
@@ -433,6 +443,19 @@ class DrillerListView(_SoilView):
     )
     def get(self, request: Request) -> Response:
         return Response(s.SoilPersonSerializer(dispatch.drillers(), many=True).data)
+
+
+class EngineerListView(_SoilView):
+    """The people who may go with a rig as a stop's engineer (D-140 #1)."""
+
+    permission_classes = [_DISPATCH]
+
+    @extend_schema(
+        operation_id="soilEngineersList",
+        responses={200: s.SoilPersonSerializer(many=True)},
+    )
+    def get(self, request: Request) -> Response:
+        return Response(s.SoilPersonSerializer(dispatch.engineers(), many=True).data)
 
 
 def _board(day: datetime.date) -> Response:

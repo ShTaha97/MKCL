@@ -405,6 +405,8 @@ class LogStatus(models.TextChoices):
     WORK = "work", "work"
     HOLD = "hold", "hold"
     REVIEW = "review", "review"
+    # The engineer asked the driller for samples (P7-T01); held until they come.
+    SAMPLES = "samples", "samples"
 
 
 class BoreholeLog(models.Model):
@@ -417,7 +419,7 @@ class BoreholeLog(models.Model):
         Stop, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )
     status = models.CharField(
-        max_length=6, choices=LogStatus.choices, default=LogStatus.WORK
+        max_length=10, choices=LogStatus.choices, default=LogStatus.WORK
     )
     ground_level = models.CharField(
         _("ground level vs street"), max_length=100, blank=True
@@ -427,6 +429,9 @@ class BoreholeLog(models.Model):
     hold_reason = models.CharField(max_length=300, blank=True)
     hold_since = models.DateTimeField(null=True, blank=True)
     clay_sample_requested = models.BooleanField(default=False)
+    # «طلب عينات» (P7-T01): what the engineer asked for, and by when.
+    samples_request = models.CharField(max_length=300, blank=True)
+    samples_due = models.DateField(null=True, blank=True)
     arrived_at = models.DateTimeField(default=timezone.now)
     arrived_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -489,6 +494,13 @@ class Layer(models.Model):
     note = models.CharField(max_length=500, blank=True)
     rqd = models.CharField(_("RQD readings"), max_length=200, blank=True)
     core_recovery = models.CharField(max_length=200, blank=True)
+    # The engineer's description (P7-T01). Soil: density or consistency; rock:
+    # weathering and fracturing. `driller_type` keeps what the driller wrote
+    # when the engineer reclassifies the layer.
+    density = models.CharField(_("density or consistency"), max_length=60, blank=True)
+    weathering = models.CharField(_("weathering"), max_length=60, blank=True)
+    fracturing = models.CharField(_("fracturing"), max_length=60, blank=True)
+    driller_type = models.CharField(_("driller's type"), max_length=200, blank=True)
 
     class Meta:
         ordering = ["position", "pk"]
@@ -583,3 +595,242 @@ class FieldAction(IdempotentMixin, models.Model):
 
     def __str__(self) -> str:
         return self.kind
+
+
+# Office (P7) --------------------------------------------------------------------
+
+
+class Base(models.TextChoices):
+    """What the building is founded on («التأسيس على»)."""
+
+    SOIL = "soil", "تربة"
+    ROCK = "rock", "صخر"
+
+
+class Recommendations(models.Model):
+    """The engineer's recommendations, made when the log is approved (5→6).
+
+    Editable with a reason until final approval, which freezes the summary
+    (`frozen_text`); level receipts (P8) read the frozen values.
+    """
+
+    soil_project = models.OneToOneField(
+        SoilProject, on_delete=models.CASCADE, related_name="recommendations"
+    )
+    depth = models.DecimalField(_("founding depth (m)"), max_digits=6, decimal_places=2)
+    bearing = models.DecimalField(
+        _("bearing capacity (kg/cm2)"), max_digits=6, decimal_places=2
+    )
+    fill_cm = models.DecimalField(
+        _("engineered fill (cm)"), max_digits=6, decimal_places=1, default=0
+    )
+    gravel_cm = models.DecimalField(
+        _("gravel (cm)"), max_digits=6, decimal_places=1, default=0
+    )
+    excavation = models.DecimalField(
+        _("excavation depth (m)"), max_digits=6, decimal_places=2
+    )
+    # From the ground surface; empty: no water.
+    water_depth = models.DecimalField(
+        max_digits=6, decimal_places=2, null=True, blank=True
+    )
+    water_below = models.DecimalField(
+        max_digits=6, decimal_places=2, null=True, blank=True
+    )
+    water_source = models.CharField(max_length=100, blank=True)
+    base = models.CharField(max_length=4, choices=Base.choices, default=Base.SOIL)
+    note = models.CharField(_("notes"), max_length=500, blank=True)
+    checks = models.JSONField(default=list, blank=True)
+    engineer_message = models.TextField(blank=True)
+    parsed = models.JSONField(default=dict, blank=True)
+    approved_at = models.DateTimeField(default=timezone.now)
+    approved_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    edited = models.BooleanField(default=False)
+    frozen_at = models.DateTimeField(null=True, blank=True)
+    frozen_text = models.CharField(max_length=600, blank=True)
+
+    def __str__(self) -> str:
+        return f"recs {self.soil_project_id}"
+
+
+class RecommendationEdit(models.Model):
+    """One change to the recommendations, with its reason. Append-only."""
+
+    recommendations = models.ForeignKey(
+        Recommendations, on_delete=models.CASCADE, related_name="edits"
+    )
+    reason = models.CharField(max_length=300)
+    before_text = models.CharField(max_length=600)
+    after_text = models.CharField(max_length=600)
+    before = models.JSONField(default=dict)
+    after = models.JSONField(default=dict)
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ["at", "pk"]
+
+    def __str__(self) -> str:
+        return self.reason
+
+    def save(self, *args: Any, **kwargs: Any) -> None:
+        if not self._state.adding:
+            raise RuntimeError("Recommendation edits are append-only")
+        super().save(*args, **kwargs)
+
+
+class SoilReport(models.Model):
+    """The soil report of a project: writer, versions, review and issue (P7-T03).
+
+    `token` is the random code in the issued copy's QR (D-139 #5); it never
+    changes, and the public page serves `served_version`, the latest approved
+    (stamped) copy.
+    """
+
+    soil_project = models.OneToOneField(
+        SoilProject, on_delete=models.CASCADE, related_name="report"
+    )
+    token = models.CharField(max_length=20, unique=True)
+    writer = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="soil_reports",
+    )
+    due = models.DateField(null=True, blank=True)
+    note = models.CharField(max_length=300, blank=True)
+    assigned_at = models.DateTimeField(null=True, blank=True)
+    assigned_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    returns = models.PositiveSmallIntegerField(default=0)
+    return_note = models.CharField(max_length=500, blank=True)
+    current_version = models.ForeignKey(
+        "SoilReportVersion",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    served_version = models.ForeignKey(
+        "SoilReportVersion",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    reviewed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    # The working file is chased after the first review approval (D-139 #2).
+    working_since = models.DateTimeField(null=True, blank=True)
+    working_done_at = models.DateTimeField(null=True, blank=True)
+    final_rejected_at = models.DateTimeField(null=True, blank=True)
+    final_reject_reason = models.CharField(max_length=500, blank=True)
+    issued_at = models.DateTimeField(null=True, blank=True)
+    issued_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    unpaid_reason = models.CharField(max_length=300, blank=True)
+    created_at = models.DateTimeField(default=timezone.now)
+
+    def __str__(self) -> str:
+        return f"report {self.soil_project_id}"
+
+
+class SoilReportVersion(models.Model):
+    """One uploaded PDF of the report (numbered), and its stamped copy once
+    issued. A corrected copy after issue is a new version (`is_correction`)."""
+
+    report = models.ForeignKey(
+        SoilReport, on_delete=models.CASCADE, related_name="versions"
+    )
+    number = models.PositiveSmallIntegerField()
+    original = models.ForeignKey(StoredFile, on_delete=models.PROTECT, related_name="+")
+    original_name = models.CharField(max_length=255, blank=True)
+    uploaded_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    uploaded_at = models.DateTimeField(default=timezone.now)
+    writer_checks = models.JSONField(default=list, blank=True)
+    review_checks = models.JSONField(default=list, blank=True)
+    is_correction = models.BooleanField(default=False)
+    correction_reason = models.CharField(max_length=300, blank=True)
+    stamped = models.ForeignKey(
+        StoredFile, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    # The stamp as made: size, corner, pages, margin and caption (D-139 #3).
+    stamp = models.JSONField(default=dict, blank=True)
+    approved_at = models.DateTimeField(null=True, blank=True)
+    approved_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+
+    class Meta:
+        ordering = ["number"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["report", "number"], name="soil_report_version_number"
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"v{self.number}"
+
+
+class WorkingFile(models.Model):
+    """The writer's working file (Word, Excel, drawings), after review."""
+
+    report = models.ForeignKey(
+        SoilReport, on_delete=models.CASCADE, related_name="working_files"
+    )
+    file = models.ForeignKey(StoredFile, on_delete=models.PROTECT, related_name="+")
+    name = models.CharField(max_length=255)
+    uploaded_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    uploaded_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ["pk"]
+
+    def __str__(self) -> str:
+        return self.name

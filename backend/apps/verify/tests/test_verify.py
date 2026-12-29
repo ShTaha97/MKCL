@@ -101,9 +101,11 @@ def test_an_approved_report_shows_only_public_fields(
         "project",
         "customer",
         "approved_on",
+        "is_trial",
         "download_url",
         "photos",
     }
+    assert body["is_trial"] is False
     assert body["number"] == "MGFD-17956"
     assert body["type"] == "تقرير تربة"
     assert body["project"] == project.name

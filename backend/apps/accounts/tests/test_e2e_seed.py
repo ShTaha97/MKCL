@@ -6,12 +6,14 @@ development database only:
 - `e2e_admin`: a superuser (both sections, every permission);
 - `e2e_barcode`, `e2e_engineer`, `e2e_final`: each holds exactly one seeded barcode
   role (manager, engineer, final approver), so the approval chain has its people;
+- `e2e_lab`, `e2e_labfinal` (P7): the lab manager and the lab executive, for the
+  soil lifecycle from registration to the issued report;
 - every run sets fresh random passwords (set_password, so old sessions end), and
   makes both accounts active with must_change_password False;
-- prints only JSON to stdout: {name: {"username", "password"}} for the four;
+- prints only JSON to stdout: {name: {"username", "password"}} for each of them;
 - never touches any other account;
 - `--token NUMBER` prints the verification token of a report an e2e account added,
-  and of no other report.
+  and of no other report; a soil project's MG number gives its soil report's token.
 """
 
 import json
@@ -26,6 +28,8 @@ from apps.access.models import Role, RoleAssignment
 from apps.accounts.models import User
 from apps.barcode.models import Report, ReportType
 from apps.master.models import Customer, Project
+from apps.soil.models import SoilProject, SoilReport
+from apps.soil.reports import new_token
 
 pytestmark = pytest.mark.django_db
 
@@ -34,6 +38,8 @@ ROLES = {
     "barcode": "barcode_manager",
     "engineer": "barcode_engineer",
     "final": "barcode_final_approver",
+    "lab": "lab_manager",
+    "labfinal": "lab_executive",
 }
 NAMES = {"admin", *ROLES}
 
@@ -130,3 +136,22 @@ def test_prints_the_token_of_an_e2e_report_only(settings: Any) -> None:
         token_of("TST-2")
     # Asking for a token resets nothing.
     assert User.objects.get(username="e2e_barcode").password == password
+
+
+def add_soil_report(creator: User) -> SoilReport:
+    customer = Customer.objects.create(code=f"C-{creator.pk}", name="TEST customer")
+    project = SoilProject.objects.create(
+        mg=f"TEST-{creator.pk}", customer=customer, is_trial=True, created_by=creator
+    )
+    return SoilReport.objects.create(soil_project=project, token=new_token())
+
+
+def test_prints_the_token_of_an_e2e_soil_report_only(settings: Any) -> None:
+    settings.DEBUG = True
+    seed()
+    mine = add_soil_report(User.objects.get(username="e2e_lab"))
+    theirs = add_soil_report(User.objects.create_user("nora", "nora@example.com", GOOD))
+
+    assert token_of(mine.soil_project.mg) == mine.token
+    with pytest.raises(CommandError):
+        token_of(theirs.soil_project.mg)

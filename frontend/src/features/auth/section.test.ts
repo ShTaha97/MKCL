@@ -2,7 +2,8 @@
 // the chosen section allows it.
 import { describe, expect, it } from 'vitest';
 
-import { afterChoosing, sectionOfPath } from '@/features/auth/section';
+import { afterChoosing, landingPath, sectionOfPath, wantedPath } from '@/features/auth/section';
+import { user } from '@/test/fakeApi';
 
 describe('sectionOfPath', () => {
   it('knows each section’s own screens and the shared ones', () => {
@@ -36,5 +37,35 @@ describe('afterChoosing', () => {
     expect(afterChoosing('lab', '//example.com/x')).toBe('/');
     expect(afterChoosing('lab', '/choose')).toBe('/');
     expect(afterChoosing('lab', '/login')).toBe('/');
+  });
+});
+
+describe('landingPath (D-140 #2)', () => {
+  it('returns to the link opened while signed out, when safe and allowed', () => {
+    const lab = user({ permissions: ['lab.access'] });
+    expect(landingPath(lab, '/soil/projects/5')).toBe('/soil/projects/5');
+    expect(landingPath(lab, '/barcode/reports')).toBe('/');
+    expect(landingPath(lab, '//evil.example/x')).toBe('/');
+    expect(landingPath(lab, '/\\evil.example')).toBe('/');
+    expect(landingPath(lab, '/soil\nprojects')).toBe('/');
+    expect(landingPath(lab, '/password')).toBe('/');
+    expect(landingPath(lab)).toBe('/');
+    // Without any section, only the shared screens.
+    expect(landingPath(user(), '/master/customers')).toBe('/master/customers');
+    expect(landingPath(user(), '/soil/projects')).toBe('/');
+  });
+
+  it('asks for the password change or the section first', () => {
+    expect(landingPath(user({ must_change_password: true }), '/soil/projects')).toBe('/password');
+    sessionStorage.clear();
+    expect(landingPath(user({ permissions: ['lab.access', 'barcode.access'] }), '/x')).toBe(
+      '/choose',
+    );
+  });
+
+  it('reads the link from the router state only when it is there', () => {
+    expect(wantedPath({ from: '/a' })).toBe('/a');
+    expect(wantedPath(null)).toBeUndefined();
+    expect(wantedPath('x')).toBeUndefined();
   });
 });

@@ -14,7 +14,11 @@
 <p class="box bad" role="alert">محاولات كثيرة من هذا الجهاز. حاول بعد ساعة.</p>
 {% else %}
 {% if document %}
+{% if document.is_trial %}
+<p class="box bad" role="alert">تجريبي — ليس تقريرًا رسميًا</p>
+{% else %}
 <p class="box ok" role="status">✓ تقرير صادر ومعتمد من شركة مجاز الخليج المحدودة</p>
+{% endif %}
 <dl>
 <dt>رقم التقرير</dt><dd><bdi class="num">{{ document.number }}</bdi></dd>
 <dt>نوع التقرير</dt><dd>{{ document.type_name|default:"—" }}</dd>

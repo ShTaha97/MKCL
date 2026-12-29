@@ -1,7 +1,12 @@
 """Public verification of issued documents (D-013; spec §4.3) and its photos (D-115).
 
 `find` turns a token into what the public may see: never mobiles or ID numbers.
-Today only barcode reports carry tokens; lab documents will join here (D-013).
+Barcode reports and issued soil reports carry tokens (D-013, D-139 #5). Both
+are 80 random bits in the same format, kept on their own records; `find` asks
+each kind in turn. (A shared IssuedDocument table, token → record, is the plan
+of docs/architecture.md; it waits until a third kind of document needs it, so
+that ~7,000 barcode tokens need no copy and the barcode service no second
+write. New soil tokens are checked against both tables.)
 
 Wrong codes are counted per IP address and clock hour (Riyadh), as the old
 `verify_probe` did: once an address has `MKCL_VERIFY_MAX_MISSES` of them in the
@@ -51,6 +56,8 @@ class PublicDocument:
     approved_on: date | None
     file: StoredFile
     filename: str
+    # A trial record (D-126): the page shows a red "not official" notice.
+    is_trial: bool = False
 
 
 def find(token: str) -> PublicDocument | None:
@@ -61,6 +68,10 @@ def find(token: str) -> PublicDocument | None:
     """
     if not TOKEN_PATTERN.match(token):
         return None
+    return _barcode(token) or _soil(token)
+
+
+def _barcode(token: str) -> PublicDocument | None:
     report = (
         Report.objects.select_related(
             "type",
@@ -86,6 +97,41 @@ def find(token: str) -> PublicDocument | None:
         approved_on=timezone.localdate(approved_at) if approved_at else None,
         file=version.stamped,
         filename=_filename(report.number, version.original_name),
+    )
+
+
+SOIL_TYPE_NAME = "تقرير دراسة تربة"
+
+
+def _soil(token: str) -> PublicDocument | None:
+    """An issued soil report: the latest approved (stamped) copy."""
+    from apps.soil.models import SoilReport
+
+    report = (
+        SoilReport.objects.select_related(
+            "soil_project__customer",
+            "soil_project__project",
+            "served_version__stamped",
+        )
+        .filter(token=token, issued_at__isnull=False)
+        .first()
+    )
+    if report is None:
+        return None
+    version = report.served_version
+    if version is None or version.stamped is None:
+        return None
+    soil = report.soil_project
+    approved_at = version.approved_at or report.issued_at
+    return PublicDocument(
+        number=soil.mg,
+        type_name=SOIL_TYPE_NAME,
+        project_name=soil.project.name if soil.project else "",
+        customer_name=soil.customer.name,
+        approved_on=timezone.localdate(approved_at) if approved_at else None,
+        file=version.stamped,
+        filename=f"{soil.mg}.pdf",
+        is_trial=soil.is_trial,
     )
 
 

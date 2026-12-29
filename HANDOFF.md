@@ -71,7 +71,7 @@ Rebuild **MKCL One**, the internal management system of Majaz Al-Khalij Co. Ltd.
 - [x] P1-T11 e2e and acceptance: `manage.py e2e_seed` (dev only, D-078), `/auth/me` 204 for visitors (D-079), Playwright signs in for real; `e2e/phase1.spec.ts` covers sign-in, chooser, add user → temporary password → forced change → suspension, and the request guards through the Vite proxy. 26 e2e tests.
 - [x] Phase 1 closed and merged to main (D-080).
 - [x] P2-T01 master-data model: app `apps.master` (Customer with fixed code and encrypted ID/CR, EngineeringOffice, Plot unique by normalised city + key with owner chain and approval, Project), services with audit, delete-or-archive, shared `master.*` permissions replacing the barcode codes (D-082..D-099).
-- [ ] **Now:** Fast mode (D-107..D-109; cPanel active, D-108..D-113, D-120). Committed: P2, P3, P4, P5, P6 (backend + screens + F1 fixes) and P7-T02 settlement engine, with phase-end e2e (decisions to D-140). Next: Phase 7 build per D-139 (+ the two D-140 items); research notes are summarised in D-139. PROGRESS.md is the per-phase ledger.
+- [ ] **Now:** Fast mode (D-107..D-109; cPanel active, D-108..D-113, D-120). Committed: P2, P3, P4, P5, P6 (backend + screens + F1 fixes), P7-T02 settlement engine and P7 soil office work (description to stamped report), with phase-end e2e (decisions to D-142). Next: Phase 8 (level receipts) decision survey, then build. PROGRESS.md is the per-phase ledger.
 - [ ] **Queued after the two-day version (owner, D-135, D-136):** (1) rename "MKCL One" to "MKCL" in everything people read; (2) write WORKFLOW.md + CLAUDE.md + AGENTS.md, the mandatory workflow guide.
 
 ## Quick start for a new session

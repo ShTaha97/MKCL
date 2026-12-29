@@ -1,5 +1,6 @@
 // One soil request: its facts, the 10-stage bar with the allowed moves, location, deed,
-// plot, and its history (P6-T01..T03).
+// plot, and its history (P6-T01..T03); from the driller's log on, the office panels:
+// description, recommendations, settlement and the report (P7).
 import { Button } from '@mantine/core';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -16,6 +17,10 @@ import { formatDate, formatNumber } from '@/i18n/format';
 import { ProjectForm } from '../ProjectForm';
 import { SOIL_ROUTES, useRefreshSoil } from '../shared';
 import { StageBadge, TrialBadge } from '../StageBadge';
+import { DescriptionPanel } from '../office/DescriptionPanel';
+import { RecommendationsCard } from '../office/RecommendationsCard';
+import { ReportPanel } from '../office/ReportPanel';
+import { SettlementPanel } from '../office/SettlementPanel';
 import { DeedPanel } from './DeedPanel';
 import { HistoryPanel } from './HistoryPanel';
 import { LocationPanel } from './LocationPanel';
@@ -38,6 +43,9 @@ function ProjectSheet({ project }: { project: SoilProjectDetail }) {
     void refresh();
   };
   const money = can('lab.money.view');
+  const stage = project.stage ?? 1;
+  // The office panels, from the driller's log on.
+  const office = stage >= 5;
 
   return (
     <div className={classes.sheet}>
@@ -131,6 +139,16 @@ function ProjectSheet({ project }: { project: SoilProjectDetail }) {
         />
       </DetailHeader>
       <StagePanel project={project} onChanged={changed} />
+      {office && project.has_log && <DescriptionPanel project={project} onChanged={changed} />}
+      {project.recommendations && (
+        <RecommendationsCard project={project} recs={project.recommendations} onChanged={changed} />
+      )}
+      {office && project.recommendations && (
+        <SettlementPanel project={project} onChanged={changed} />
+      )}
+      {office && (project.report !== null || stage === 6) && (
+        <ReportPanel project={project} onChanged={changed} />
+      )}
       <LocationPanel project={project} onChanged={changed} />
       <DeedPanel project={project} onChanged={changed} />
       <PlotPanel project={project} onChanged={changed} />

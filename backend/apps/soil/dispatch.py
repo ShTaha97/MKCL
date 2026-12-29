@@ -53,6 +53,8 @@ ROUTE_CHANGE_TASK = "soil.route_change"
 ENGINEER_TASK = "soil.engineer_visit"
 ROUTE_STAGE = "route"
 DRILL_CODE = "lab.soil.drill"
+# Who may go with a rig as its stop's engineer (D-140 #1).
+ENGINEER_CODES = ("lab.soil.describe", "lab.soil.review")
 TEMP_TAG = "مؤقت"
 NEW_TAG = "جديد"
 
@@ -81,6 +83,20 @@ def drillers() -> QuerySet[User]:
     holders = users.filter(
         Q(is_superuser=True)
         | Q(roles__permissions__code=DRILL_CODE, roles__permissions__is_active=True)
+    )
+    return holders.distinct().order_by("display_name", "username")
+
+
+def engineers() -> QuerySet[User]:
+    """Active people who hold `lab.soil.describe` or `lab.soil.review`, for a
+    stop's accompanying engineer (D-140 #1)."""
+    users = User.objects.filter(is_active=True)
+    holders = users.filter(
+        Q(is_superuser=True)
+        | Q(
+            roles__permissions__code__in=ENGINEER_CODES,
+            roles__permissions__is_active=True,
+        )
     )
     return holders.distinct().order_by("display_name", "username")
 

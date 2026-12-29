@@ -35,6 +35,7 @@ const TITLES: Partial<Record<string, string>> = {
   '/soil/rigs': 'nav.soilRigs',
   '/soil/field': 'nav.soilRoute',
   '/soil/field/logs': 'soil.log.title',
+  '/soil/final': 'nav.soilFinal',
 };
 
 export function GuardedLayout() {
@@ -66,15 +67,18 @@ export function GuardedLayout() {
     );
   }
 
-  if (user === null) return <Navigate to="/login" replace />;
+  // The link asked for, to come back to after signing in (D-140 #2).
+  const from = `${location.pathname}${location.search}${location.hash}`;
+  if (user === null) {
+    return <Navigate to="/login" replace state={from === '/' ? undefined : { from }} />;
+  }
 
   if (user.must_change_password) {
-    return path === '/password' ? <Outlet /> : <Navigate to="/password" replace />;
+    return path === '/password' ? <Outlet /> : <Navigate to="/password" replace state={{ from }} />;
   }
   if (path === '/choose') return <Outlet />;
   if (needsSectionChoice(user)) {
     // Remember the link asked for, to go there once the section is chosen.
-    const from = `${location.pathname}${location.search}${location.hash}`;
     return <Navigate to="/choose" replace state={{ from }} />;
   }
 

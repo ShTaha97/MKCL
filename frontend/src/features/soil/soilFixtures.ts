@@ -102,6 +102,9 @@ export function soilProject(overrides: Record<string, unknown> = {}) {
     has_log: false,
     log_id: null,
     log_status: null,
+    recommendations: null,
+    report: null,
+    calculation_ready: false,
     ...overrides,
   };
 }

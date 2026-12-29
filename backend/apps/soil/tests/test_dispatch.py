@@ -319,6 +319,26 @@ def test_drillers_list_for_the_scheduler(
     assert rig.json()["driller_name"] == "relief تجريبي"
 
 
+def test_engineers_list_for_the_scheduler(
+    scheduler: User, registrar: User, driller: User, writer: User
+) -> None:
+    """D-140 #1: describe or review holders, active only, for the scheduler."""
+    describer = person("desc", "soil_description")
+    reviewer = person("rev", "soil_review")
+    gone = person("gone", "soil_review")
+    gone.is_active = False
+    gone.save()
+    only_dispatch = person("sched", "soil_scheduling")
+    response = api(only_dispatch).get(f"{URL}engineers/")
+    assert response.status_code == 200
+    people = response.json()
+    assert {row["id"] for row in people} == {describer.pk, reviewer.pk, scheduler.pk}
+    assert {"id": describer.pk, "name": "desc تجريبي"} in people
+    # Only the dispatch right reads it.
+    for other in (registrar, driller, writer, describer):
+        assert api(other).get(f"{URL}engineers/").status_code == 403
+
+
 def test_a_driller_reads_the_active_rigs(
     scheduler: User, driller: User, registrar: User, rigs: list[Rig]
 ) -> None:

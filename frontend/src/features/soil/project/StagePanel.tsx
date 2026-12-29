@@ -1,6 +1,8 @@
 // The 10-stage bar (D-127) with the moves this person may make now. Going back always
 // asks for the reason; every move says which stage it expects, so two people never move
-// the same project twice.
+// the same project twice. From the log on (stages 5–9) a project moves forward only by
+// its real action (D-139 #2), so the bar names that action and links to its panel; the
+// report's own send-backs (8→7, 9→8) live on the report panel, with their counter.
 import { Button, Group, Text } from '@mantine/core';
 import { IconCheck } from '@tabler/icons-react';
 import { useMutation } from '@tanstack/react-query';
@@ -18,6 +20,18 @@ import classes from '../soil.module.css';
 import { rows, STAGES, type StageMove, type StageStamp } from '../shared';
 import { TextDialog } from '../TextDialog';
 
+/** Send-backs that the report panel offers itself. */
+const OWN_PANEL = new Set(['8-7', '9-8']);
+
+/** Where each office stage's real action is done. */
+const NEXT_PANEL: Partial<Record<number, string>> = {
+  5: '#soil-description',
+  6: '#soil-settlement',
+  7: '#soil-report',
+  8: '#soil-report',
+  9: '#soil-report',
+};
+
 interface StagePanelProps {
   project: SoilProjectDetail;
   onChanged: (message: string) => void;
@@ -28,7 +42,9 @@ export function StagePanel({ project, onChanged }: StagePanelProps) {
   const can = useCan();
   const [asking, setAsking] = useState<StageMove | null>(null);
   const stage = project.stage ?? 1;
-  const moves = rows<StageMove>(project.moves);
+  const moves = rows<StageMove>(project.moves).filter(
+    (item) => !OWN_PANEL.has(`${String(stage)}-${String(item.to)}`),
+  );
   const stamps = new Map(rows<StageStamp>(project.stamps).map((stamp) => [stamp.stage, stamp]));
   const delivered = Boolean(project.delivered_at);
 
@@ -110,10 +126,15 @@ export function StagePanel({ project, onChanged }: StagePanelProps) {
           )}
         </Group>
       )}
-      {stage >= 5 && stage <= 9 && moves.length > 0 && (
-        <Text size="sm" c="dimmed" mt="xs">
-          {t('soil.project.manualNote')}
-        </Text>
+      {NEXT_PANEL[stage] && !delivered && (
+        <Group gap="sm" mt="sm" className={classes.next}>
+          <Text size="sm">
+            <strong>{t('soil.next.label')}:</strong> {t(`soil.next.${String(stage)}`)}
+          </Text>
+          <Button component="a" href={NEXT_PANEL[stage]} size="sm" mih={44} variant="light">
+            {t('soil.next.go')}
+          </Button>
+        </Group>
       )}
       {stage === 2 && project.is_big && (
         <Text size="sm" c="dimmed" mt="xs">

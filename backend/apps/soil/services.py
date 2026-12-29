@@ -13,6 +13,7 @@ from collections.abc import Mapping
 from decimal import Decimal, InvalidOperation
 from typing import Any
 
+from django.contrib.contenttypes.models import ContentType
 from django.db import transaction
 from django.http import HttpRequest
 from django.utils import timezone
@@ -27,6 +28,7 @@ from apps.lab import services as lab
 from apps.lab.models import InboxItem
 from apps.master import services as master
 from apps.master.models import DEFAULT_CITY, Customer, Plot
+from apps.settlement.models import CalculationSet
 
 from . import dispatch, geo, workflow
 from .errors import DeedMissing, PlotMissing, field_error
@@ -673,3 +675,15 @@ def unpaid_waiting() -> list[SoilProject]:
     return [
         p for p in projects.select_related("customer") if not p.is_paid_for_dispatch
     ]
+
+
+def remove_trial_calculations(content_type: ContentType, ids: list[str]) -> int:
+    """Deletes the settlement sets owned by trial soil projects (D-126), which
+    the project's own delete does not reach (they are linked generically)."""
+    if content_type.model_class() is not SoilProject:
+        return 0
+    owned = CalculationSet.objects.filter(
+        owner_type=content_type, owner_id__in=[int(pk) for pk in ids]
+    )
+    count, _rows = owned.delete()
+    return count

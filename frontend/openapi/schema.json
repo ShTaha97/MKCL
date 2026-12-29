@@ -5582,6 +5582,35 @@
         }
       }
     },
+    "/api/v1/soil/engineers/": {
+      "get": {
+        "operationId": "soilEngineersList",
+        "description": "The people who may go with a rig as a stop's engineer (D-140 #1).",
+        "tags": [
+          "soil"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SoilPerson"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/v1/soil/field/logs/{id}/": {
       "get": {
         "operationId": "soilLogsRetrieve",
@@ -5983,6 +6012,52 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SoilLog"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/soil/final/": {
+      "get": {
+        "operationId": "soilFinalQueue",
+        "description": "«الاعتماد النهائي»: the cards waiting, sent back, or issued.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "state",
+            "schema": {
+              "enum": [
+                "wait",
+                "rejected",
+                "issued"
+              ],
+              "type": "string",
+              "default": "wait",
+              "minLength": 1
+            },
+            "description": "* `wait` - wait\n* `rejected` - rejected\n* `issued` - issued"
+          }
+        ],
+        "tags": [
+          "soil"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SoilFinalCard"
+                  }
                 }
               }
             },
@@ -6495,6 +6570,313 @@
         }
       }
     },
+    "/api/v1/soil/projects/{id}/description/": {
+      "get": {
+        "operationId": "soilDescriptionRetrieve",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "soil"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SoilDescription"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "put": {
+        "operationId": "soilDescriptionSave",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "soil"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SoilDescribeWriteRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/SoilDescribeWriteRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/SoilDescribeWriteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SoilDescription"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/soil/projects/{id}/description/copy/": {
+      "post": {
+        "operationId": "soilDescriptionCopy",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "soil"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SoilCopyRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/SoilCopyRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/SoilCopyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SoilDescription"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/soil/projects/{id}/final/approve/": {
+      "post": {
+        "operationId": "soilFinalApprove",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "soil"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SoilFinalApproveRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/SoilFinalApproveRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/SoilFinalApproveRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SoilProjectDetail"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/soil/projects/{id}/final/correct/": {
+      "post": {
+        "operationId": "soilFinalCorrect",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "soil"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SoilCorrectionRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/SoilCorrectionRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/SoilCorrectionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SoilProjectDetail"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/soil/projects/{id}/final/reject/": {
+      "post": {
+        "operationId": "soilFinalReject",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "soil"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SoilFinalRejectRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/SoilFinalRejectRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/SoilFinalRejectRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SoilProjectDetail"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/v1/soil/projects/{id}/hold/resolve/": {
       "post": {
         "operationId": "soilHoldResolve",
@@ -6595,6 +6977,153 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SoilProjectDetail"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/soil/projects/{id}/log-sheet/": {
+      "get": {
+        "operationId": "soilLogSheet",
+        "description": "Everything the browser print page «SOIL BOREHOLES FORM IN SITE» shows.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "soil"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SoilLogSheet"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/soil/projects/{id}/log/approve/": {
+      "post": {
+        "operationId": "soilLogApprove",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "soil"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SoilLogApproveRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/SoilLogApproveRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/SoilLogApproveRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SoilProjectDetail"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/soil/projects/{id}/log/parse-message/": {
+      "post": {
+        "operationId": "soilParseMessage",
+        "description": "Reads the engineer's pasted message with text rules; changes nothing.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "soil"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SoilMessageRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/SoilMessageRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/SoilMessageRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SoilParsed"
                 }
               }
             },
@@ -6720,6 +7249,547 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SoilProjectDetail"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/soil/projects/{id}/recommendations/": {
+      "get": {
+        "operationId": "soilRecommendationsRetrieve",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "soil"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SoilRecommendations"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "soilRecommendationsEdit",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "soil"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedSoilRecommendationsEditRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedSoilRecommendationsEditRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedSoilRecommendationsEditRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SoilRecommendations"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/soil/projects/{id}/report/approve/": {
+      "post": {
+        "operationId": "soilReportApprove",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "soil"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SoilChecksRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/SoilChecksRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/SoilChecksRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SoilProjectDetail"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/soil/projects/{id}/report/assign/": {
+      "post": {
+        "operationId": "soilReportAssign",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "soil"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SoilAssignRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/SoilAssignRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/SoilAssignRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SoilProjectDetail"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/soil/projects/{id}/report/return/": {
+      "post": {
+        "operationId": "soilReportReturn",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "soil"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SoilReturnRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/SoilReturnRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/SoilReturnRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SoilProjectDetail"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/soil/projects/{id}/report/upload/": {
+      "post": {
+        "operationId": "soilReportUpload",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "soil"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SoilUploadRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/SoilUploadRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/SoilUploadRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SoilProjectDetail"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/soil/projects/{id}/report/versions/{number}/": {
+      "get": {
+        "operationId": "soilReportVersionDownload",
+        "description": "A version's uploaded original, or its stamped copy (`?stamped=1`).",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "number",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "soil"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/soil/projects/{id}/report/working-files/": {
+      "post": {
+        "operationId": "soilReportWorkingFileAdd",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "soil"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SoilWorkingFileWriteRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/SoilWorkingFileWriteRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/SoilWorkingFileWriteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SoilProjectDetail"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/soil/projects/{id}/report/working-files/{file_pk}/": {
+      "get": {
+        "operationId": "soilReportWorkingFileDownload",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "file_pk",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "soil"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/soil/projects/{id}/samples/arrived/": {
+      "post": {
+        "operationId": "soilSamplesArrived",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "soil"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SoilDescription"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/soil/projects/{id}/samples/request/": {
+      "post": {
+        "operationId": "soilSamplesRequest",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "soil"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SoilSamplesRequestRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/SoilSamplesRequestRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/SoilSamplesRequestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SoilDescription"
                 }
               }
             },
@@ -6903,6 +7973,35 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SoilRig"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/soil/writers/": {
+      "get": {
+        "operationId": "soilWritersList",
+        "description": "People who may write soil reports, for «معد التقرير».",
+        "tags": [
+          "soil"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SoilPerson"
+                  }
                 }
               }
             },
@@ -7882,6 +8981,14 @@
           "target_id",
           "target_type"
         ]
+      },
+      "BaseEnum": {
+        "enum": [
+          "soil",
+          "rock"
+        ],
+        "type": "string",
+        "description": "* `soil` - تربة\n* `rock` - صخر"
       },
       "BlankEnum": {
         "enum": [
@@ -10272,6 +11379,49 @@
           }
         }
       },
+      "PatchedSoilRecommendationsEditRequest": {
+        "type": "object",
+        "properties": {
+          "depth": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,4}(?:\\.\\d{0,2})?$"
+          },
+          "bearing": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,4}(?:\\.\\d{0,2})?$"
+          },
+          "fill_cm": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,5}(?:\\.\\d{0,1})?$"
+          },
+          "gravel_cm": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,5}(?:\\.\\d{0,1})?$"
+          },
+          "water_depth": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,4}(?:\\.\\d{0,2})?$",
+            "nullable": true
+          },
+          "base": {
+            "$ref": "#/components/schemas/BaseEnum"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        }
+      },
       "PatchedSoilRigRequest": {
         "type": "object",
         "properties": {
@@ -11892,6 +13042,29 @@
           }
         }
       },
+      "SoilAssignRequest": {
+        "type": "object",
+        "properties": {
+          "writer": {
+            "type": "integer"
+          },
+          "due": {
+            "type": "string",
+            "format": "date"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "expected": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "due",
+          "writer"
+        ]
+      },
       "SoilBoard": {
         "type": "object",
         "properties": {
@@ -12122,6 +13295,24 @@
           "boreholes"
         ]
       },
+      "SoilChecksRequest": {
+        "type": "object",
+        "properties": {
+          "checks": {
+            "type": "array",
+            "items": {
+              "type": "boolean"
+            },
+            "maxItems": 20
+          },
+          "expected": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "checks"
+        ]
+      },
       "SoilConvertRequest": {
         "type": "object",
         "description": "The «اتفاق» form; also the inbox conversion.",
@@ -12250,6 +13441,43 @@
           }
         }
       },
+      "SoilCopyRequest": {
+        "type": "object",
+        "properties": {
+          "copy_from": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10
+          },
+          "copy_to": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10
+          }
+        },
+        "required": [
+          "copy_from",
+          "copy_to"
+        ]
+      },
+      "SoilCorrectionRequest": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "file",
+          "reason"
+        ]
+      },
       "SoilDeedConfirmRequest": {
         "type": "object",
         "properties": {
@@ -12264,6 +13492,398 @@
           "values"
         ]
       },
+      "SoilDescribeBoreholeWriteRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10
+          },
+          "layers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SoilDescribeLayerWriteRequest"
+            }
+          }
+        },
+        "required": [
+          "layers",
+          "name"
+        ]
+      },
+      "SoilDescribeLayerWriteRequest": {
+        "type": "object",
+        "properties": {
+          "soil_type": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "colour": {
+            "type": "string",
+            "maxLength": 50
+          },
+          "moisture": {
+            "type": "string",
+            "maxLength": 50
+          },
+          "density": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "weathering": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "fracturing": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "boulders": {
+            "type": "string",
+            "maxLength": 30
+          },
+          "boulders_percent": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,3}(?:\\.\\d{0,2})?$",
+            "nullable": true
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500
+          }
+        }
+      },
+      "SoilDescribeWriteRequest": {
+        "type": "object",
+        "properties": {
+          "boreholes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SoilDescribeBoreholeWriteRequest"
+            }
+          }
+        },
+        "required": [
+          "boreholes"
+        ]
+      },
+      "SoilDescribedBorehole": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "readOnly": true
+          },
+          "lat": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,3}(?:\\.\\d{0,7})?$",
+            "readOnly": true,
+            "nullable": true
+          },
+          "lng": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,3}(?:\\.\\d{0,7})?$",
+            "readOnly": true,
+            "nullable": true
+          },
+          "easting": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "readOnly": true
+          },
+          "northing": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "readOnly": true
+          },
+          "water_depth": {
+            "type": "string",
+            "readOnly": true
+          },
+          "water_reference": {
+            "type": "string",
+            "readOnly": true
+          },
+          "ground_level": {
+            "type": "string",
+            "readOnly": true
+          },
+          "layers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SoilDescribedLayer"
+            },
+            "readOnly": true
+          },
+          "spt": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SoilSpt"
+            },
+            "readOnly": true
+          }
+        },
+        "required": [
+          "easting",
+          "ground_level",
+          "lat",
+          "layers",
+          "lng",
+          "name",
+          "northing",
+          "spt",
+          "water_depth",
+          "water_reference"
+        ]
+      },
+      "SoilDescribedLayer": {
+        "type": "object",
+        "properties": {
+          "position": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "depth_from": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,4}(?:\\.\\d{0,2})?$",
+            "readOnly": true
+          },
+          "depth_to": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,4}(?:\\.\\d{0,2})?$",
+            "readOnly": true,
+            "nullable": true
+          },
+          "soil_type": {
+            "type": "string",
+            "readOnly": true
+          },
+          "driller_type": {
+            "type": "string",
+            "readOnly": true,
+            "title": "Driller's type"
+          },
+          "kind": {
+            "type": "string",
+            "description": "none, other, fill, rock or soil.",
+            "readOnly": true
+          },
+          "cohesive": {
+            "type": "boolean",
+            "readOnly": true
+          },
+          "colour": {
+            "type": "string",
+            "readOnly": true
+          },
+          "moisture": {
+            "type": "string",
+            "readOnly": true
+          },
+          "density": {
+            "type": "string",
+            "readOnly": true,
+            "title": "Density or consistency"
+          },
+          "weathering": {
+            "type": "string",
+            "readOnly": true
+          },
+          "fracturing": {
+            "type": "string",
+            "readOnly": true
+          },
+          "boulders": {
+            "type": "string",
+            "readOnly": true
+          },
+          "boulders_percent": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,3}(?:\\.\\d{0,2})?$",
+            "readOnly": true,
+            "nullable": true
+          },
+          "note": {
+            "type": "string",
+            "readOnly": true
+          },
+          "rqd": {
+            "type": "string",
+            "readOnly": true,
+            "title": "RQD readings"
+          },
+          "core_recovery": {
+            "type": "string",
+            "readOnly": true
+          },
+          "english": {
+            "type": "string",
+            "readOnly": true
+          },
+          "n_values": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "readOnly": true
+          },
+          "suggested_density": {
+            "type": "string",
+            "nullable": true,
+            "readOnly": true
+          },
+          "suggested_fracturing": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SoilFractureHint"
+              }
+            ],
+            "nullable": true,
+            "readOnly": true
+          }
+        },
+        "required": [
+          "boulders",
+          "boulders_percent",
+          "cohesive",
+          "colour",
+          "core_recovery",
+          "density",
+          "depth_from",
+          "depth_to",
+          "driller_type",
+          "english",
+          "fracturing",
+          "kind",
+          "moisture",
+          "n_values",
+          "note",
+          "position",
+          "rqd",
+          "soil_type",
+          "suggested_density",
+          "suggested_fracturing",
+          "weathering"
+        ]
+      },
+      "SoilDescription": {
+        "type": "object",
+        "description": "The log as the engineer describes it, with suggestions and what is\nmissing before approval.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "soil_project": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "mg": {
+            "type": "string",
+            "readOnly": true
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SoilLogStatusEnum"
+              }
+            ],
+            "readOnly": true
+          },
+          "ground_level": {
+            "type": "string",
+            "readOnly": true,
+            "title": "Ground level vs street"
+          },
+          "street_levels": {
+            "readOnly": true
+          },
+          "notes": {
+            "type": "string",
+            "readOnly": true
+          },
+          "samples_request": {
+            "type": "string",
+            "readOnly": true
+          },
+          "samples_due": {
+            "type": "string",
+            "format": "date",
+            "readOnly": true,
+            "nullable": true
+          },
+          "submitted_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true,
+            "nullable": true
+          },
+          "boreholes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SoilDescribedBorehole"
+            },
+            "readOnly": true
+          },
+          "missing": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SoilMissing"
+            },
+            "readOnly": true
+          },
+          "water": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SoilWater"
+              }
+            ],
+            "nullable": true,
+            "readOnly": true
+          },
+          "terms": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SoilTerms"
+              }
+            ],
+            "readOnly": true
+          },
+          "log_checks": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "readOnly": true
+          }
+        },
+        "required": [
+          "boreholes",
+          "ground_level",
+          "id",
+          "log_checks",
+          "mg",
+          "missing",
+          "notes",
+          "samples_due",
+          "samples_request",
+          "soil_project",
+          "status",
+          "street_levels",
+          "submitted_at",
+          "terms",
+          "water"
+        ]
+      },
       "SoilFileRequest": {
         "type": "object",
         "properties": {
@@ -12274,6 +13894,195 @@
         },
         "required": [
           "file"
+        ]
+      },
+      "SoilFinalApproveRequest": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "expected": {
+            "type": "integer"
+          }
+        }
+      },
+      "SoilFinalCard": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "mg": {
+            "type": "string"
+          },
+          "stage": {
+            "type": "integer"
+          },
+          "customer_name": {
+            "type": "string"
+          },
+          "district": {
+            "type": "string"
+          },
+          "plot_number": {
+            "type": "string"
+          },
+          "building_type": {
+            "type": "string"
+          },
+          "boreholes": {
+            "type": "integer"
+          },
+          "party_name": {
+            "type": "string"
+          },
+          "office_name": {
+            "type": "string",
+            "readOnly": true
+          },
+          "is_trial": {
+            "type": "boolean"
+          },
+          "pay_status": {
+            "type": "string",
+            "nullable": true,
+            "readOnly": true
+          },
+          "pay_exception": {
+            "type": "string",
+            "nullable": true,
+            "readOnly": true
+          },
+          "price": {
+            "type": "string",
+            "nullable": true,
+            "readOnly": true
+          },
+          "paid": {
+            "type": "boolean"
+          },
+          "writer_name": {
+            "type": "string"
+          },
+          "due": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "writing_seconds": {
+            "type": "integer",
+            "nullable": true
+          },
+          "late": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "returns": {
+            "type": "integer"
+          },
+          "opened_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "site_date": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "days_to_site": {
+            "type": "integer",
+            "nullable": true
+          },
+          "state": {
+            "type": "string"
+          },
+          "final_reject_reason": {
+            "type": "string",
+            "readOnly": true
+          },
+          "unpaid_reason": {
+            "type": "string",
+            "readOnly": true
+          },
+          "issued_at": {
+            "type": "string",
+            "nullable": true,
+            "readOnly": true
+          },
+          "served_number": {
+            "type": "integer",
+            "nullable": true,
+            "description": "The stamped version the QR opens, once issued.",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "boreholes",
+          "building_type",
+          "customer_name",
+          "days_to_site",
+          "district",
+          "due",
+          "final_reject_reason",
+          "id",
+          "is_trial",
+          "issued_at",
+          "late",
+          "mg",
+          "office_name",
+          "opened_on",
+          "paid",
+          "party_name",
+          "pay_exception",
+          "pay_status",
+          "plot_number",
+          "price",
+          "returns",
+          "served_number",
+          "site_date",
+          "stage",
+          "state",
+          "unpaid_reason",
+          "writer_name",
+          "writing_seconds"
+        ]
+      },
+      "SoilFinalRejectRequest": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "expected": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "SoilFractureHint": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "nullable": true
+          },
+          "low": {
+            "type": "string"
+          },
+          "high": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "high",
+          "low",
+          "value"
         ]
       },
       "SoilLaneOffRequest": {
@@ -12506,6 +14315,70 @@
           "soil_project"
         ]
       },
+      "SoilLogApproveRequest": {
+        "type": "object",
+        "properties": {
+          "depth": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,4}(?:\\.\\d{0,2})?$"
+          },
+          "bearing": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,4}(?:\\.\\d{0,2})?$"
+          },
+          "fill_cm": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,5}(?:\\.\\d{0,1})?$",
+            "default": "0.0"
+          },
+          "gravel_cm": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,5}(?:\\.\\d{0,1})?$",
+            "default": "0.0"
+          },
+          "water_depth": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,4}(?:\\.\\d{0,2})?$",
+            "nullable": true
+          },
+          "base": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BaseEnum"
+              }
+            ],
+            "default": "soil"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "type": "boolean"
+            },
+            "maxItems": 20
+          },
+          "engineer_message": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "expected": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "bearing",
+          "checks",
+          "depth"
+        ]
+      },
       "SoilLogLevelEnum": {
         "enum": [
           "ok",
@@ -12517,14 +14390,96 @@
         "type": "string",
         "description": "* `ok` - ok\n* `warn` - warn\n* `bad` - bad\n* `info` - info\n* `msg` - msg"
       },
+      "SoilLogSheet": {
+        "type": "object",
+        "description": "Everything the «SOIL BOREHOLES FORM IN SITE» print page shows.",
+        "properties": {
+          "project": {
+            "$ref": "#/components/schemas/SoilSheetProject"
+          },
+          "log": {
+            "$ref": "#/components/schemas/SoilDescription"
+          },
+          "site_date": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "driller_name": {
+            "type": "string"
+          },
+          "photos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SoilSheetPhoto"
+            }
+          },
+          "site_photo_slots": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "recommendations": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SoilRecommendations"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "required": [
+          "driller_name",
+          "log",
+          "photos",
+          "project",
+          "recommendations",
+          "site_date",
+          "site_photo_slots"
+        ]
+      },
       "SoilLogStatusEnum": {
         "enum": [
           "work",
           "hold",
-          "review"
+          "review",
+          "samples"
         ],
         "type": "string",
-        "description": "* `work` - work\n* `hold` - hold\n* `review` - review"
+        "description": "* `work` - work\n* `hold` - hold\n* `review` - review\n* `samples` - samples"
+      },
+      "SoilMessageRequest": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          }
+        },
+        "required": [
+          "message"
+        ]
+      },
+      "SoilMissing": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "borehole": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "borehole",
+          "code",
+          "text"
+        ]
       },
       "SoilMoveStopRequest": {
         "type": "object",
@@ -12573,6 +14528,44 @@
           "note": {
             "type": "string",
             "maxLength": 300
+          }
+        }
+      },
+      "SoilParsed": {
+        "type": "object",
+        "description": "What the text rules found in the engineer's message; each may be absent.",
+        "properties": {
+          "depth": {
+            "type": "number",
+            "format": "double"
+          },
+          "bearing": {
+            "type": "number",
+            "format": "double"
+          },
+          "es": {
+            "type": "number",
+            "format": "double"
+          },
+          "thickness": {
+            "type": "number",
+            "format": "double"
+          },
+          "water_depth": {
+            "type": "number",
+            "format": "double"
+          },
+          "sizes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SoilSize"
+            }
+          },
+          "kind": {
+            "type": "string"
+          },
+          "basement": {
+            "type": "boolean"
           }
         }
       },
@@ -13185,9 +15178,33 @@
                 "$ref": "#/components/schemas/NullEnum"
               }
             ]
+          },
+          "recommendations": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SoilRecommendations"
+              }
+            ],
+            "nullable": true,
+            "readOnly": true
+          },
+          "report": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SoilReport"
+              }
+            ],
+            "nullable": true,
+            "readOnly": true
+          },
+          "calculation_ready": {
+            "type": "boolean",
+            "description": "The writer can be assigned (D-139 #2): a computed footing or an\nuploaded file; rock needs the file.",
+            "readOnly": true
           }
         },
         "required": [
+          "calculation_ready",
           "customer",
           "customer_mobile",
           "customer_name",
@@ -13204,6 +15221,8 @@
           "mg",
           "moves",
           "plot_info",
+          "recommendations",
+          "report",
           "stage_label",
           "stamps",
           "utm"
@@ -13368,6 +15387,400 @@
         },
         "required": [
           "reason"
+        ]
+      },
+      "SoilRecommendationEdit": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "readOnly": true
+          },
+          "before_text": {
+            "type": "string",
+            "readOnly": true
+          },
+          "after_text": {
+            "type": "string",
+            "readOnly": true
+          },
+          "actor_name": {
+            "type": "string",
+            "readOnly": true
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "actor_name",
+          "after_text",
+          "at",
+          "before_text",
+          "reason"
+        ]
+      },
+      "SoilRecommendations": {
+        "type": "object",
+        "properties": {
+          "depth": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,4}(?:\\.\\d{0,2})?$",
+            "readOnly": true,
+            "title": "Founding depth (m)"
+          },
+          "bearing": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,4}(?:\\.\\d{0,2})?$",
+            "readOnly": true,
+            "title": "Bearing capacity (kg/cm2)"
+          },
+          "fill_cm": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,5}(?:\\.\\d{0,1})?$",
+            "readOnly": true,
+            "title": "Engineered fill (cm)"
+          },
+          "gravel_cm": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,5}(?:\\.\\d{0,1})?$",
+            "readOnly": true,
+            "title": "Gravel (cm)"
+          },
+          "excavation": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,4}(?:\\.\\d{0,2})?$",
+            "readOnly": true,
+            "title": "Excavation depth (m)"
+          },
+          "water_depth": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,4}(?:\\.\\d{0,2})?$",
+            "readOnly": true,
+            "nullable": true
+          },
+          "water_below": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,4}(?:\\.\\d{0,2})?$",
+            "readOnly": true,
+            "nullable": true
+          },
+          "water_source": {
+            "type": "string",
+            "readOnly": true
+          },
+          "base": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BaseEnum"
+              }
+            ],
+            "readOnly": true
+          },
+          "note": {
+            "type": "string",
+            "readOnly": true,
+            "title": "Notes"
+          },
+          "checks": {
+            "readOnly": true
+          },
+          "engineer_message": {
+            "type": "string",
+            "readOnly": true
+          },
+          "parsed": {
+            "readOnly": true
+          },
+          "approved_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "approved_by_name": {
+            "type": "string",
+            "readOnly": true
+          },
+          "edited": {
+            "type": "boolean",
+            "readOnly": true
+          },
+          "frozen_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true,
+            "nullable": true
+          },
+          "summary": {
+            "type": "string",
+            "description": "«التأسيس … — التحمل … — على … — المياه …»; frozen once issued.",
+            "readOnly": true
+          },
+          "edits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SoilRecommendationEdit"
+            },
+            "readOnly": true
+          }
+        },
+        "required": [
+          "approved_at",
+          "approved_by_name",
+          "base",
+          "bearing",
+          "checks",
+          "depth",
+          "edited",
+          "edits",
+          "engineer_message",
+          "excavation",
+          "fill_cm",
+          "frozen_at",
+          "gravel_cm",
+          "note",
+          "parsed",
+          "summary",
+          "water_below",
+          "water_depth",
+          "water_source"
+        ]
+      },
+      "SoilReport": {
+        "type": "object",
+        "properties": {
+          "writer": {
+            "type": "integer",
+            "readOnly": true,
+            "nullable": true
+          },
+          "writer_name": {
+            "type": "string",
+            "readOnly": true
+          },
+          "due": {
+            "type": "string",
+            "format": "date",
+            "readOnly": true,
+            "nullable": true
+          },
+          "note": {
+            "type": "string",
+            "readOnly": true
+          },
+          "assigned_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true,
+            "nullable": true
+          },
+          "returns": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "return_note": {
+            "type": "string",
+            "readOnly": true
+          },
+          "current_number": {
+            "type": "integer",
+            "nullable": true,
+            "readOnly": true
+          },
+          "served_number": {
+            "type": "integer",
+            "nullable": true,
+            "readOnly": true
+          },
+          "reviewed_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true,
+            "nullable": true
+          },
+          "working_since": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true,
+            "nullable": true
+          },
+          "working_done_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true,
+            "nullable": true
+          },
+          "working_needed": {
+            "type": "boolean",
+            "readOnly": true
+          },
+          "working_red": {
+            "type": "boolean",
+            "description": "Red 24 h after the review approval (D-139 #2); it never blocks.",
+            "readOnly": true
+          },
+          "final_rejected_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true,
+            "nullable": true
+          },
+          "final_reject_reason": {
+            "type": "string",
+            "readOnly": true
+          },
+          "issued_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true,
+            "nullable": true
+          },
+          "unpaid_reason": {
+            "type": "string",
+            "readOnly": true
+          },
+          "verify_url": {
+            "type": "string",
+            "description": "The QR's address, once the report is issued.",
+            "readOnly": true
+          },
+          "versions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SoilReportVersion"
+            },
+            "readOnly": true
+          },
+          "working_files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SoilWorkingFile"
+            },
+            "readOnly": true
+          },
+          "writer_checks": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "readOnly": true
+          },
+          "review_checks": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "readOnly": true
+          }
+        },
+        "required": [
+          "assigned_at",
+          "current_number",
+          "due",
+          "final_reject_reason",
+          "final_rejected_at",
+          "issued_at",
+          "note",
+          "return_note",
+          "returns",
+          "review_checks",
+          "reviewed_at",
+          "served_number",
+          "unpaid_reason",
+          "verify_url",
+          "versions",
+          "working_done_at",
+          "working_files",
+          "working_needed",
+          "working_red",
+          "working_since",
+          "writer",
+          "writer_checks",
+          "writer_name"
+        ]
+      },
+      "SoilReportVersion": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "original_name": {
+            "type": "string",
+            "readOnly": true
+          },
+          "uploaded_by_name": {
+            "type": "string",
+            "readOnly": true
+          },
+          "uploaded_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "is_correction": {
+            "type": "boolean",
+            "readOnly": true
+          },
+          "correction_reason": {
+            "type": "string",
+            "readOnly": true
+          },
+          "has_stamped": {
+            "type": "boolean",
+            "readOnly": true
+          },
+          "stamp": {
+            "readOnly": true
+          },
+          "approved_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true,
+            "nullable": true
+          },
+          "approved_by_name": {
+            "type": "string",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "approved_at",
+          "approved_by_name",
+          "correction_reason",
+          "has_stamped",
+          "is_correction",
+          "number",
+          "original_name",
+          "stamp",
+          "uploaded_at",
+          "uploaded_by_name"
+        ]
+      },
+      "SoilReturnRequest": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "expected": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "note"
         ]
       },
       "SoilRig": {
@@ -13590,6 +16003,185 @@
           "mobile",
           "navigation_url",
           "plot_approved"
+        ]
+      },
+      "SoilSamplesRequestRequest": {
+        "type": "object",
+        "properties": {
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "due": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "due",
+          "what"
+        ]
+      },
+      "SoilSheetPhoto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "slot": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SlotEnum"
+              }
+            ],
+            "readOnly": true
+          },
+          "borehole_name": {
+            "type": "string",
+            "readOnly": true
+          },
+          "taken_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "url": {
+            "type": "string",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "borehole_name",
+          "id",
+          "slot",
+          "taken_at",
+          "url"
+        ]
+      },
+      "SoilSheetProject": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "mg": {
+            "type": "string",
+            "readOnly": true,
+            "title": "File number"
+          },
+          "is_trial": {
+            "type": "boolean",
+            "readOnly": true,
+            "title": "Trial record"
+          },
+          "opened_on": {
+            "type": "string",
+            "format": "date",
+            "readOnly": true
+          },
+          "customer_name": {
+            "type": "string",
+            "readOnly": true
+          },
+          "office_name": {
+            "type": "string",
+            "readOnly": true
+          },
+          "party_name": {
+            "type": "string",
+            "readOnly": true,
+            "title": "Office or contractor"
+          },
+          "building_type": {
+            "type": "string",
+            "readOnly": true
+          },
+          "floors": {
+            "type": "string",
+            "readOnly": true
+          },
+          "city": {
+            "type": "string",
+            "readOnly": true
+          },
+          "district": {
+            "type": "string",
+            "readOnly": true
+          },
+          "plan": {
+            "type": "string",
+            "readOnly": true
+          },
+          "plot_number": {
+            "type": "string",
+            "readOnly": true
+          },
+          "boreholes": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "lat": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,3}(?:\\.\\d{0,6})?$",
+            "readOnly": true,
+            "nullable": true
+          },
+          "lng": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,3}(?:\\.\\d{0,6})?$",
+            "readOnly": true,
+            "nullable": true
+          },
+          "utm": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "format": "double"
+            },
+            "nullable": true,
+            "readOnly": true
+          }
+        },
+        "required": [
+          "boreholes",
+          "building_type",
+          "city",
+          "customer_name",
+          "district",
+          "floors",
+          "id",
+          "is_trial",
+          "lat",
+          "lng",
+          "mg",
+          "office_name",
+          "opened_on",
+          "party_name",
+          "plan",
+          "plot_number",
+          "utm"
+        ]
+      },
+      "SoilSize": {
+        "type": "object",
+        "properties": {
+          "width": {
+            "type": "number",
+            "format": "double"
+          },
+          "length": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "required": [
+          "length",
+          "width"
         ]
       },
       "SoilSpt": {
@@ -13820,6 +16412,121 @@
         "required": [
           "reason",
           "soil_project"
+        ]
+      },
+      "SoilTerms": {
+        "type": "object",
+        "properties": {
+          "density": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "consistency": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "weathering": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "fracturing": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "consistency",
+          "density",
+          "fracturing",
+          "weathering"
+        ]
+      },
+      "SoilUploadRequest": {
+        "type": "object",
+        "properties": {
+          "checks": {
+            "type": "array",
+            "items": {
+              "type": "boolean"
+            },
+            "maxItems": 20
+          },
+          "expected": {
+            "type": "integer"
+          },
+          "file": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "checks",
+          "file"
+        ]
+      },
+      "SoilWater": {
+        "type": "object",
+        "properties": {
+          "measured_in": {
+            "type": "string"
+          },
+          "depth": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,4}(?:\\.\\d{0,2})?$"
+          }
+        },
+        "required": [
+          "depth",
+          "measured_in"
+        ]
+      },
+      "SoilWorkingFile": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "name": {
+            "type": "string",
+            "readOnly": true
+          },
+          "uploaded_by_name": {
+            "type": "string",
+            "readOnly": true
+          },
+          "uploaded_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "uploaded_at",
+          "uploaded_by_name"
+        ]
+      },
+      "SoilWorkingFileWriteRequest": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "file"
         ]
       },
       "StateEnum": {
@@ -14592,6 +17299,9 @@
             "format": "date",
             "nullable": true
           },
+          "is_trial": {
+            "type": "boolean"
+          },
           "download_url": {
             "type": "string"
           },
@@ -14606,6 +17316,7 @@
           "approved_on",
           "customer",
           "download_url",
+          "is_trial",
           "number",
           "photos",
           "project",

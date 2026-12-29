@@ -4,7 +4,11 @@ Each stage belongs to one permission; whoever holds it does that stage's work
 and gets its tasks (no named people). A move is one row in `TRANSITIONS`:
 forward to the next stage, or back with a reason. Moves that other screens
 make (dispatch approval 3→4, the driller's log 4→5, a site problem 4→3) are
-`manual=False`: the generic stage endpoint refuses them.
+`manual=False`: the generic stage endpoint refuses them. From the log on
+(stages 5-9) only the real actions move a project forward (D-139 #2): log
+approval (`describe`), assigning the writer, the upload, the review and the
+final approval (`reports`). The send-backs with a reason stay manual; the
+stage endpoint hands 8→7 and 9→8 to `reports`, which keeps their counter.
 
 Every move is an append-only `StageEvent`, closes the tasks of the stage it
 leaves and opens the task of the stage it enters.
@@ -54,7 +58,7 @@ _TASK_STAGES = frozenset(
         Stage.REGISTRATION,
         Stage.DESCRIPTION,
         Stage.LOG_REVIEW,
-        Stage.WRITING,
+        # Writing: the assigned writer gets their own task (`reports`).
         Stage.REPORT_REVIEW,
         Stage.FINAL_APPROVAL,
         Stage.DELIVERY,
@@ -85,22 +89,30 @@ TRANSITIONS: dict[tuple[int, int], Transition] = {
     (_S.SITE_WORK, _S.DESCRIPTION): Transition(
         "log_submitted", "lab.soil.drill", manual=False
     ),
-    (_S.DESCRIPTION, _S.LOG_REVIEW): Transition("described", "lab.soil.describe"),
+    (_S.DESCRIPTION, _S.LOG_REVIEW): Transition(
+        "described", "lab.soil.describe", manual=False
+    ),
     (_S.LOG_REVIEW, _S.DESCRIPTION): Transition(
         "returned_to_description", "lab.soil.review", needs_note=True
     ),
-    (_S.LOG_REVIEW, _S.WRITING): Transition("writer_assigned", "lab.soil.review"),
-    (_S.WRITING, _S.REPORT_REVIEW): Transition("report_uploaded", "lab.soil.write"),
+    (_S.LOG_REVIEW, _S.WRITING): Transition(
+        "writer_assigned", "lab.soil.review", manual=False
+    ),
+    (_S.WRITING, _S.REPORT_REVIEW): Transition(
+        "report_uploaded", "lab.soil.write", manual=False
+    ),
     (_S.REPORT_REVIEW, _S.WRITING): Transition(
         "returned_to_writer", "lab.soil.review", needs_note=True
     ),
     (_S.REPORT_REVIEW, _S.FINAL_APPROVAL): Transition(
-        "report_approved", "lab.soil.review"
+        "report_approved", "lab.soil.review", manual=False
     ),
     (_S.FINAL_APPROVAL, _S.REPORT_REVIEW): Transition(
         "final_rejected", "lab.final_approve", needs_note=True
     ),
-    (_S.FINAL_APPROVAL, _S.DELIVERY): Transition("final_approved", "lab.final_approve"),
+    (_S.FINAL_APPROVAL, _S.DELIVERY): Transition(
+        "final_approved", "lab.final_approve", manual=False
+    ),
 }
 
 

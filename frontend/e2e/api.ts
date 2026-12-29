@@ -136,14 +136,18 @@ export function tinyPdf(text = 'TEST report'): Buffer {
   return Buffer.from(body, 'latin1');
 }
 
-/** The chunked upload (D-058) of a small PDF, then attached to the report. */
-export async function uploadPdf(page: Page, report: Report): Promise<void> {
-  const file = tinyPdf(report.number);
+/** The chunked upload (D-058) of one small file, in one part: the stored file's id. */
+export async function upload(
+  page: Page,
+  file: Buffer,
+  name: string,
+  kind: 'pdf' | 'image',
+): Promise<string> {
   const session = await create<{ id: string }>(page, '/api/v1/uploads/', {
-    name: 'test-report.pdf',
+    name,
     size: file.length,
     sha256: createHash('sha256').update(file).digest('hex'),
-    kind: 'pdf',
+    kind,
   });
   await made(
     await page.request.put(`/api/v1/uploads/${session.id}/parts/0/`, {
@@ -155,9 +159,13 @@ export async function uploadPdf(page: Page, report: Report): Promise<void> {
     page,
     `/api/v1/uploads/${session.id}/complete/`,
   );
-  await create(page, `/api/v1/barcode/reports/${String(report.id)}/upload/`, {
-    file: done.file.id,
-  });
+  return done.file.id;
+}
+
+/** The chunked upload of a small PDF, then attached to the report. */
+export async function uploadPdf(page: Page, report: Report): Promise<void> {
+  const file = await upload(page, tinyPdf(report.number), 'test-report.pdf', 'pdf');
+  await create(page, `/api/v1/barcode/reports/${String(report.id)}/upload/`, { file });
 }
 
 /** The verification token, which the API never gives out (D-013). */

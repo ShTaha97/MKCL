@@ -38,7 +38,7 @@ SPECS: tuple[SettingSpec, ...] = (
         "stamp",
         choices=("bottom-left", "bottom-right", "top-left", "top-right"),
     ),
-    SettingSpec("stamp.margin_pt", "int", 24, "stamp", minimum=0, maximum=144),
+    SettingSpec("stamp.margin_pt", "int", 18, "stamp", minimum=0, maximum=144),
     # Letters and reports are signed by the lab manager (spec §3.3, §7).
     SettingSpec("letters.manager_name", "text", "", "letters", max_length=150),
     SettingSpec("letters.manager_title", "text", "مدير المختبر", "letters"),
