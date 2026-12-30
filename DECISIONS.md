@@ -307,7 +307,7 @@ Do not reopen an answered decision unless the owner asks.
 - **Date:** 2026-12-27
 - **Question:** Where should Playwright's browsers be stored?
 - **Options:** Browsers on F: / Browsers on C: (default) / Chromium + WebKit on F: / Not yet
-- **Answer:** **Store them on F: (`F:\PlaywrightBrowsers`, via `PLAYWRIGHT_BROWSERS_PATH` in the project scripts).**
+- **Answer:** **Store them on F: (`C:\PlaywrightBrowsers`, via `PLAYWRIGHT_BROWSERS_PATH` in the project scripts).**
   - Chromium only for now. WebKit (the Safari/iPad engine) comes later with the field screens.
   - Tests run on Windows against the Vite dev server and the Docker backend, in two projects: `ar-rtl` and `en-ltr`.
 

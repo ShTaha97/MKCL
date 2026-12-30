@@ -1,11 +1,11 @@
-// Runs the Playwright CLI with its browsers on F: (D-035), from any shell.
+// Runs the Playwright CLI with its browsers on C: (D-035), from any shell.
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 
-// On this Windows dev machine browsers live on F: (D-035). An existing
+// On this Windows dev machine browsers live on C: (D-035). An existing
 // PLAYWRIGHT_BROWSERS_PATH (another machine, CI) always wins.
 if (process.platform === 'win32') {
-  process.env.PLAYWRIGHT_BROWSERS_PATH ??= 'F:\\PlaywrightBrowsers';
+  process.env.PLAYWRIGHT_BROWSERS_PATH ??= 'C:\\PlaywrightBrowsers';
 }
 
 const cli = createRequire(import.meta.url).resolve('@playwright/test/cli');

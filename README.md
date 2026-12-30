@@ -102,7 +102,7 @@ To run one frontend task on its own, from `frontend/`:
 
 Smoke and flow tests in `frontend/e2e/`, run in two projects: `ar-rtl` (Arabic) and `en-ltr` (English) (D-035). Chromium only for now.
 
-`pnpm bootstrap` installs everything needed (or, from `frontend/`: `pnpm install`, then `pnpm e2e:install`). The browsers go to `F:\PlaywrightBrowsers`; the `e2e*` scripts set `PLAYWRIGHT_BROWSERS_PATH`, so use them instead of calling `playwright` directly.
+`pnpm bootstrap` installs everything needed (or, from `frontend/`: `pnpm install`, then `pnpm e2e:install`). The browsers go to `C:\PlaywrightBrowsers`; the `e2e*` scripts set `PLAYWRIGHT_BROWSERS_PATH`, so use them instead of calling `playwright` directly.
 
 The Docker stack must be up (`pnpm stack:up`); the run stops at once if the health check fails. Playwright starts the Vite dev server itself, or reuses one already running on port 5173.
 
