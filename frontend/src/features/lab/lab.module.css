@@ -1,0 +1,111 @@
+/* The lab's common screens: «لوحة اليوم», tasks, inbox (Phase 5). */
+.board {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 16px;
+  max-width: 1100px;
+}
+
+.panelTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: var(--mantine-font-size-md);
+  font-weight: 600;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 16px;
+}
+
+.row + .row {
+  border-block-start: 1px solid var(--mkcl-border);
+}
+
+.rowText {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.meta {
+  color: var(--mkcl-muted);
+  font-size: var(--mantine-font-size-sm);
+}
+
+.alert {
+  border-inline-start: 4px solid var(--mkcl-border);
+}
+
+.alert[data-red] {
+  border-inline-start-color: var(--mantine-color-clay-6);
+  background: color-mix(in srgb, var(--mkcl-sheet), var(--mantine-color-clay-6) 7%);
+}
+
+.message {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+
+.inbox {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 899.98px) {
+  .inbox {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.item {
+  display: block;
+  width: 100%;
+  padding: 10px 16px;
+  color: inherit;
+  text-align: start;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+}
+
+.item + .item {
+  border-block-start: 1px solid var(--mkcl-border);
+}
+
+.item[aria-current='true'] {
+  background: color-mix(in srgb, var(--mkcl-sheet), var(--mantine-color-oxford-6) 9%);
+}
+
+.item:focus-visible {
+  outline: 2px solid var(--mantine-color-anchor);
+  outline-offset: -2px;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: 8px 12px;
+}
+
+.open {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--mantine-color-anchor);
+  font-weight: 500;
+}

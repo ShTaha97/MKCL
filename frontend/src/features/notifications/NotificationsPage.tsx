@@ -2,6 +2,7 @@
 import { Alert, Loader, Text, VisuallyHidden } from '@mantine/core';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 
 import type { Notification } from '@/api/generated/model';
 import {
@@ -26,18 +27,49 @@ function useMarkShownAsRead(items: Notification[] | undefined) {
   }, [items, mutate]);
 }
 
+/** Kinds with their own text, filled from the notification's params. */
+const KNOWN_KINDS = new Set([
+  'barcode.report.new_for_you',
+  'barcode.report.responsible_assigned',
+  'barcode.report.approver_assigned',
+  'barcode.report.needs_review',
+  'barcode.report.awaiting_final',
+  'barcode.report.rejected',
+  'barcode.report.approved_yours',
+  'barcode.report.approved',
+  'barcode.report.note_added',
+  'barcode.bulk.finished',
+]);
+
+/** Where a notification leads: the report it is about. */
+function targetPath(item: Notification): string | null {
+  return item.target_type === 'barcode.report' && item.target_id
+    ? `/barcode/reports/${item.target_id}`
+    : null;
+}
+
 function NotificationItem({ item }: { item: Notification }) {
   const { t } = useTranslation();
   const { text } = item.params;
-  const known = item.kind === 'system.notice' && typeof text === 'string';
   const created = item.created_at ? new Date(item.created_at) : undefined;
+  let shown: string;
+  if (item.kind === 'system.notice' && typeof text === 'string') shown = text;
+  else if (KNOWN_KINDS.has(item.kind)) shown = t(`notifications.kinds.${item.kind}`, item.params);
+  else shown = t('notifications.generic');
+  const path = targetPath(item);
 
   return (
     <li className={classes.item} data-unread={!item.read || undefined}>
       <Text className={classes.text}>
         {!item.read && <VisuallyHidden>{t('notifications.unread')}: </VisuallyHidden>}
         {/* Isolated: its direction is its own, not that of the hidden label. */}
-        <bdi>{known ? text : t('notifications.generic')}</bdi>
+        {path ? (
+          <Link to={path} className={classes.link}>
+            <bdi>{shown}</bdi>
+          </Link>
+        ) : (
+          <bdi>{shown}</bdi>
+        )}
       </Text>
       {created && (
         <time className={`num ${classes.date ?? ''}`} dateTime={item.created_at} dir="ltr">

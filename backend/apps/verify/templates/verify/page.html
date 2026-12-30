@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>التحقق من تقرير — مجاز الخليج</title>
+<style>{{ css|safe }}</style>
+</head>
+<body>
+<main>
+<h1>شركة مجاز الخليج المحدودة</h1>
+{% if throttled %}
+<p class="box bad" role="alert">محاولات كثيرة من هذا الجهاز. حاول بعد ساعة.</p>
+{% else %}
+{% if document %}
+{% if document.is_trial %}
+<p class="box bad" role="alert">تجريبي — ليس تقريرًا رسميًا</p>
+{% else %}
+<p class="box ok" role="status">✓ تقرير صادر ومعتمد من شركة مجاز الخليج المحدودة</p>
+{% endif %}
+<dl>
+<dt>رقم التقرير</dt><dd><bdi class="num">{{ document.number }}</bdi></dd>
+<dt>نوع التقرير</dt><dd>{{ document.type_name|default:"—" }}</dd>
+<dt>المشروع</dt><dd>{{ document.project_name|default:"—" }}</dd>
+<dt>العميل</dt><dd>{{ document.customer_name|default:"—" }}</dd>
+{% for label, value in document.details %}<dt>{{ label }}</dt><dd>{{ value }}</dd>
+{% endfor %}<dt>تاريخ الاعتماد</dt><dd><bdi class="num">{% if document.approved_on %}{{ document.approved_on|date:"Y-m-d" }}{% else %}—{% endif %}</bdi></dd>
+</dl>
+{% else %}
+<p class="box bad" role="alert">لم نجد تقريرًا معتمدًا بهذا الرمز.</p>
+<p>تأكد من مسح الباركود من التقرير الأصلي، أو تواصل مع الشركة.</p>
+{% endif %}
+{% if photos %}
+<div class="slides">{% for photo in photos %}<img src="{{ photo.url }}" alt="{{ photo.alt }}" width="1600" height="900" decoding="async"{% if not forloop.first %} loading="lazy"{% endif %}>{% endfor %}</div>
+{% endif %}
+{% if document.file %}
+<a class="button" href="?n={{ token|urlencode }}&amp;dl=1">عرض التقرير المعتمد</a>
+{% endif %}
+{% endif %}
+{% if contact %}<footer>للاستفسار: <bdi class="num">{{ contact }}</bdi></footer>{% endif %}
+</main>
+</body>
+</html>

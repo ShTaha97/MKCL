@@ -10,6 +10,8 @@ export interface FakeCall {
   path: string;
   query: URLSearchParams;
   body: unknown;
+  /** The body as sent, for bodies that are not JSON (upload parts). */
+  raw: unknown;
   headers: Headers;
 }
 
@@ -49,6 +51,10 @@ export class FakeApi {
     this.on('GET /api/v1/notifications/', () => json(200, []));
     this.on('POST /api/v1/notifications/read-all/', () => json(204));
     this.on('POST /api/v1/auth/logout/', () => json(204));
+    // The barcode section's home page shows its dashboard.
+    this.on('GET /api/v1/barcode/dashboard/', () =>
+      json(200, { reports: 0, by_status: {}, my_tasks: 0, customers: 0, projects: 0, users: 0 }),
+    );
   }
 
   on(route: string, handler: Handler): this {
@@ -79,6 +85,7 @@ export class FakeApi {
           path: url.pathname,
           query: url.searchParams,
           body: raw === undefined ? undefined : (JSON.parse(raw) as unknown),
+          raw: init.body,
           headers: new Headers(init.headers),
         };
         this.calls.push(call);

@@ -1,0 +1,188 @@
+/* The soil office screens (Phase 7): description, approval, report, final approval. */
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-block: 8px 12px;
+}
+
+.hole {
+  min-width: 0;
+  margin: 0 0 16px;
+  padding: 12px;
+  border: 1px solid var(--mkcl-border);
+  border-radius: var(--mantine-radius-md);
+}
+
+.hole legend {
+  padding-inline: 6px;
+  font-weight: 600;
+}
+
+.layers {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* One layer: its facts on top, the engineer's fields in a grid that suits an iPad. */
+.layer {
+  padding: 12px;
+  border: 1px solid var(--mkcl-border);
+  border-inline-start: 4px solid var(--mantine-color-green-6);
+  border-radius: var(--mantine-radius-sm);
+  background: var(--mkcl-sheet);
+}
+
+.layer[data-missing] {
+  border-inline-start-color: var(--mantine-color-clay-6);
+}
+
+.layerHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+  margin-block-end: 8px;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 8px 12px;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+/* A suggestion from SPT or RQD: a dashed brand frame, like Claude's deed reading. */
+.suggestion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-block-start: 8px;
+  padding: 6px 10px;
+  border: 1px dashed var(--mantine-color-oxford-6);
+  border-radius: var(--mantine-radius-sm);
+  background: color-mix(in srgb, var(--mkcl-sheet), var(--mantine-color-oxford-6) 5%);
+}
+
+.english {
+  margin-block-start: 8px;
+  color: var(--mkcl-muted);
+  font-size: var(--mantine-font-size-sm);
+}
+
+.parsed {
+  border: 1px dashed var(--mantine-color-oxford-6);
+  border-radius: var(--mantine-radius-sm);
+  padding: 8px;
+}
+
+.live {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding: 8px 12px;
+  border-radius: var(--mantine-radius-sm);
+  background: color-mix(in srgb, var(--mkcl-sheet), var(--mkcl-sand) 12%);
+}
+
+.summary {
+  margin: 8px 0;
+  padding: 12px;
+  border-inline-start: 4px solid var(--mantine-color-oxford-6);
+  background: color-mix(in srgb, var(--mkcl-sheet), var(--mantine-color-oxford-6) 6%);
+  font-size: var(--mantine-font-size-lg);
+  line-height: 1.7;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 8px 12px;
+  border: 1px solid var(--mkcl-border);
+  border-radius: var(--mantine-radius-sm);
+}
+
+.rowText {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--mantine-font-size-sm);
+}
+
+.table th,
+.table td {
+  padding: 6px 8px;
+  border-block-end: 1px solid var(--mkcl-border);
+  text-align: start;
+  vertical-align: middle;
+}
+
+.table th {
+  color: var(--mkcl-muted);
+  font-weight: 500;
+}
+
+/* The final-approval queue: one card per project. */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+  gap: 12px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  background: var(--mkcl-sheet);
+  border: 1px solid var(--mkcl-border);
+  border-radius: var(--mantine-radius-md);
+}
+
+.cardHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: var(--mantine-font-size-lg);
+}
+
+.reason {
+  padding: 6px 10px;
+  border-inline-start: 3px solid var(--mantine-color-clay-6);
+  overflow-wrap: anywhere;
+}

@@ -2,11 +2,16 @@
 import { Title, UnstyledButton } from '@mantine/core';
 import { IconFlask2, IconQrcode } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
-import { Navigate, useNavigate } from 'react-router';
+import { Navigate, useLocation, useNavigate } from 'react-router';
 
 import classes from '@/features/auth/ChooseSectionPage.module.css';
 import { GateFrame } from '@/features/auth/GateFrame';
-import { allowedSections, storeSection, type Section } from '@/features/auth/section';
+import {
+  afterChoosing,
+  allowedSections,
+  storeSection,
+  type Section,
+} from '@/features/auth/section';
 import { useCurrentUser } from '@/features/auth/session';
 
 const ICONS = { barcode: IconQrcode, lab: IconFlask2 };
@@ -14,6 +19,7 @@ const ICONS = { barcode: IconQrcode, lab: IconFlask2 };
 export function ChooseSectionPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const state = useLocation().state as { from?: unknown } | null;
   const { data: user } = useCurrentUser();
 
   if (!user) return null;
@@ -22,7 +28,8 @@ export function ChooseSectionPage() {
 
   const choose = (section: Section) => {
     storeSection(section);
-    void navigate('/');
+    // A deep link opened before choosing (GuardedLayout) is where the person meant to go.
+    void navigate(afterChoosing(section, state?.from));
   };
 
   return (

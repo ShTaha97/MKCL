@@ -35,6 +35,18 @@ INSTALLED_APPS = [
     "apps.accounts",
     "apps.access",
     "apps.notifications",
+    "apps.master",
+    "apps.barcode",
+    "apps.verify",
+    "apps.legacy",
+    "apps.settlement",
+    "apps.ai",
+    "apps.lab",
+    "apps.soil",
+    "apps.receipts",
+    "apps.concrete",
+    "apps.samples",
+    "apps.compaction",
 ]
 
 MIDDLEWARE = [
@@ -102,12 +114,27 @@ CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
 CELERY_TASK_ACKS_LATE = True
 CELERY_WORKER_PREFETCH_MULTIPLIER = 1
 CELERY_TIMEZONE = "Asia/Riyadh"
-CELERY_BEAT_SCHEDULE = {
+CELERY_BEAT_SCHEDULE: dict[str, dict[str, Any]] = {
     "cleanup-expired-uploads": {
         "task": "apps.core.tasks.cleanup_expired_uploads",
         "schedule": 15 * 60.0,
     },
 }
+
+# Background jobs (D-111): "celery" (Docker/VPS) or "cron" (cPanel, see
+# apps/core/jobs.py). CELERY_BEAT_SCHEDULE is the periodic job list for both.
+MKCL_JOBS_BACKEND = env.str("MKCL_JOBS_BACKEND", default="celery")
+# cron only: no new queued job is started after this long in one run.
+MKCL_JOBS_MAX_SECONDS = 50
+
+# Services that /api/v1/health/ checks.
+MKCL_HEALTH_CHECKS: tuple[str, ...] = ("database", "redis", "storage")
+# True where Django itself serves the built frontend (config/spa.py).
+MKCL_SERVE_SPA = False
+# The built frontend (the contents of frontend/dist), for those hosts.
+MKCL_FRONTEND_DIR = Path(
+    env.str("MKCL_FRONTEND_DIR", default=str(BASE_DIR / "frontend_dist"))
+).resolve()
 
 # Files: private objects in an S3-compatible store (D-021, D-025).
 S3_BUCKET = env.str("S3_BUCKET", default="mkcl-files")
@@ -145,6 +172,17 @@ MKCL_MAX_BODY_BYTES = 16 * 1024 * 1024
 # What Django holds in memory for a non-file body: above one upload part, below
 # the limit above.
 DATA_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
+
+# What a report's QR code opens: the token is added at the end (spec §4.3).
+MKCL_VERIFY_URL = env.str(
+    "MKCL_VERIFY_URL",
+    default="https://lab.majazalkhalig.com.sa/mkcl-lab/v.php?n=",
+)
+
+# Public verification (D-013): wrong codes one address may try per clock hour
+# before it gets 429, and the enquiry line under the page (empty: none).
+MKCL_VERIFY_MAX_MISSES = 120
+MKCL_VERIFY_CONTACT = env.str("MKCL_VERIFY_CONTACT", default="")
 
 # In-app notifications kept per user (D-064).
 MKCL_NOTIFICATIONS_KEEP = 100
@@ -226,7 +264,7 @@ REST_FRAMEWORK = {
 }
 
 SPECTACULAR_SETTINGS = {
-    "TITLE": "MKCL One API",
+    "TITLE": "MKCL API",
     "VERSION": "0.1.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
@@ -234,7 +272,54 @@ SPECTACULAR_SETTINGS = {
     # client is split per resource (health/, reports/ …) instead of one "v1" file.
     "SCHEMA_PATH_PREFIX": r"/api/v[0-9]+",
     # Several fields share the ok/error choices; give that enum one stable name.
-    "ENUM_NAME_OVERRIDES": {"HealthStateEnum": "apps.core.api.serializers.STATES"},
+    "ENUM_NAME_OVERRIDES": {
+        "HealthStateEnum": "apps.core.api.serializers.STATES",
+        # Two different fields are called `kind`.
+        "KindEnum": "apps.core.models.FileKind",
+        "CustomerKindEnum": "apps.master.api.serializers.CUSTOMER_KINDS",
+        "ReportStatusEnum": "apps.barcode.api.serializers.REPORT_STATUSES",
+        # Soil choices whose field names (state, level, status) other apps use too.
+        # Keep the names the generated client had before the soil enums arrived.
+        "LevelEnum": "apps.lab.models.AlertLevel",
+        "StateEnum": "apps.barcode.models.BulkState",
+        "SoilStopStateEnum": "apps.soil.models.StopState",
+        "SoilLogLevelEnum": "apps.soil.models.LogLevel",
+        "SoilLogStatusEnum": "apps.soil.models.LogStatus",
+        "SoilStageEnum": "apps.soil.models.Stage",
+        "PayStatusEnum": "apps.soil.models.PayStatus",
+        "SlotEnum": "apps.soil.models.PhotoSlot",
+        # Settlement calculation sets: auto or manual (soil office).
+        "ModeEnum": "apps.settlement.models.CalcMode",
+        "FootingKindEnum": "apps.settlement.api.serializers.KINDS",
+        # Level receipts (P8): names of their own, so the soil names stay.
+        "ReceiptKindEnum": "apps.receipts.models.Kind",
+        "ReceiptStateEnum": "apps.receipts.models.State",
+        "ReceiptSourceEnum": "apps.receipts.models.Source",
+        "ReceiptPayStatusEnum": "apps.receipts.models.PayStatus",
+        "ReceiptPhotoSlotEnum": "apps.receipts.models.PhotoSlot",
+        # Compaction (P10).
+        "CompactionStateEnum": "apps.compaction.models.State",
+        "CompactionSourceEnum": "apps.compaction.models.Source",
+        "CompactionTemplateEnum": "apps.compaction.models.Template",
+        "CompactionMaterialEnum": "apps.compaction.models.Material",
+        "CompactionContractTypeEnum": "apps.compaction.models.ContractType",
+        "CompactionSampleTypeEnum": "apps.compaction.models.SampleType",
+        # Concrete (P11).
+        "PourStateEnum": "apps.concrete.models.State",
+        "PourShapeEnum": "apps.concrete.models.Shape",
+        "PourPathEnum": "apps.concrete.models.Path",
+        "PourPhotoStageEnum": "apps.concrete.models.PhotoStage",
+        "AgeReportStatusEnum": "apps.concrete.models.ReportStatus",
+        # Lab samples (P9).
+        "SampleStateEnum": "apps.samples.models.State",
+        "SampleTypeEnum": "apps.samples.models.SampleType",
+        "SamplePayStatusEnum": "apps.samples.models.PayStatus",
+        "SampleDeliveryEnum": "apps.samples.models.Delivery",
+        "SampleSentByEnum": "apps.samples.models.SentBy",
+        "SampleMaterialSourceEnum": "apps.samples.models.MaterialSource",
+        "SampleReceivedModeEnum": "apps.samples.models.ReceivedMode",
+        "SampleExtraStateEnum": "apps.samples.models.ExtraState",
+    },
 }
 
 LOGGING = {

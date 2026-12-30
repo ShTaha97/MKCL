@@ -265,7 +265,10 @@ def _assemble(part_keys: list[str], target: IO[bytes]) -> tuple[int, str]:
 
 def _delete_parts(part_keys: list[str]) -> None:
     """Best effort: a leftover temporary object must not fail the request."""
-    for key in part_keys:
+    # On disk the parts leave an empty folder, removed last. S3 has no folders,
+    # and deleting a missing key does nothing.
+    folders = sorted({key.rsplit("/", 1)[0] for key in part_keys})
+    for key in [*part_keys, *folders]:
         try:
             default_storage.delete(key)
         except Exception:

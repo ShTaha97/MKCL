@@ -87,9 +87,28 @@ test.describe('app shell smoke', () => {
   });
 
   test('home matches the visual baseline', async ({ page, strings }) => {
+    // Fixed counts: the real ones grow with every journey that adds a report.
+    await page.route('**/api/v1/barcode/dashboard/', (route) =>
+      route.fulfill({
+        json: {
+          reports: 36,
+          by_status: { '1': 10, '3': 9, '4': 3, '5': 8, '7': 6 },
+          my_tasks: 4,
+          customers: 25,
+          projects: 18,
+          users: 5,
+        },
+      }),
+    );
+    await page.route('**/api/v1/notifications/unread-count/', (route) =>
+      route.fulfill({ json: { unread: 0 } }),
+    );
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
     await expect(page.getByRole('status')).toContainText(strings.system.online);
+    await expect(
+      page.getByRole('heading', { name: strings.barcode.dashboard.title }),
+    ).toBeVisible();
 
     await expect(page).toHaveScreenshot('home.png', { fullPage: true });
   });

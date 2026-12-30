@@ -54,14 +54,14 @@ def test_sync_is_idempotent() -> None:
 def test_sync_never_overwrites_an_admins_edit_of_a_seeded_role() -> None:
     role = Role.objects.get(key="barcode_accountant")
     role.name_en = "Accounts"
-    role.permissions.remove(Permission.objects.get(code="barcode.customer.create"))
+    role.permissions.remove(Permission.objects.get(code="master.customer.create"))
     role.save()
 
     sync_permissions()
 
     role.refresh_from_db()
     assert role.name_en == "Accounts"
-    assert not role.permissions.filter(code="barcode.customer.create").exists()
+    assert not role.permissions.filter(code="master.customer.create").exists()
 
 
 def test_a_code_removed_from_the_catalogue_becomes_inactive(

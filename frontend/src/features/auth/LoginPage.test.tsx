@@ -43,7 +43,7 @@ describe('LoginPage', () => {
   it('shows the brand, the form and the language and theme switches', async () => {
     renderApp(<App />);
     expect(await screen.findByRole('heading', { name: 'تسجيل الدخول' })).toBeInTheDocument();
-    expect(screen.getAllByText(/MKCL One/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/MKCL/).length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: 'تسجيل الدخول' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'English' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /الوضع الداكن|الوضع الفاتح/ })).toBeInTheDocument();
@@ -153,6 +153,32 @@ describe('LoginPage', () => {
   it('sends a signed-in user away from the sign-in screen', async () => {
     api.signedIn(user({ permissions: ['barcode.access'] }));
     renderApp(<App />);
+    await waitFor(() => expect(window.location.pathname).toBe('/'));
+  });
+
+  it('lands a signed-out visitor on the link they opened, after signing in (D-140 #2)', async () => {
+    goto('/master/customers?q=1');
+    loginSucceeds(user({ permissions: ['barcode.access', 'master.customer.view'] }));
+    api.on('GET /api/v1/master/customers/', () =>
+      json(200, { count: 0, next: null, previous: null, results: [] }),
+    );
+    renderApp(<App />);
+    const u = await fill('nora', 'Sand-Dune-Tower-7');
+    expect(window.location.pathname).toBe('/login');
+    await u.click(screen.getByRole('button', { name: 'تسجيل الدخول' }));
+    await waitFor(() => expect(window.location.pathname).toBe('/master/customers'));
+    expect(window.location.search).toBe('?q=1');
+  });
+
+  it('keeps the link through the section choice and the forced password change', async () => {
+    goto('/soil/projects');
+    loginSucceeds(user({ permissions: ['barcode.access', 'lab.access'] }));
+    renderApp(<App />);
+    const u = await fill('nora', 'Sand-Dune-Tower-7');
+    await u.click(screen.getByRole('button', { name: 'تسجيل الدخول' }));
+    expect(await screen.findByRole('heading', { name: 'اختر القسم' })).toBeInTheDocument();
+    // Choosing the barcode section: the soil link is not part of it, so home.
+    await u.click(screen.getByRole('button', { name: /الباركود/ }));
     await waitFor(() => expect(window.location.pathname).toBe('/'));
   });
 });

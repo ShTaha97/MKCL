@@ -1,15 +1,20 @@
-"""Reachability checks for PostgreSQL, Redis and the S3 object store.
+"""Reachability checks for PostgreSQL, Redis and the file store.
+
+`MKCL_HEALTH_CHECKS` names the ones this hosting profile uses (D-108).
 
 Every check uses short timeouts, so a dead dependency cannot hang the endpoint.
 """
 
 import logging
+import os
+import tempfile
 from functools import cache
 from typing import Any
 
 import boto3
 from botocore.config import Config
 from django.conf import settings
+from django.core.files.storage import FileSystemStorage, default_storage
 from django.db import connection
 from redis import Redis
 
@@ -55,14 +60,19 @@ def storage_client() -> Any:
 
 
 def check_storage() -> bool:
-    """Ask for the bucket itself, so a missing bucket or bad keys also fail."""
+    """On disk: a file can be written in the folder. On S3: ask for the bucket
+    itself, so a missing bucket or bad keys also fail."""
+    if isinstance(default_storage, FileSystemStorage):
+        os.makedirs(default_storage.location, mode=0o700, exist_ok=True)
+        with tempfile.TemporaryFile(dir=default_storage.location):
+            return True
     bucket = settings.STORAGES["default"]["OPTIONS"]["bucket_name"]
     storage_client().head_bucket(Bucket=bucket)
     return True
 
 
 def run_checks() -> dict[str, str]:
-    """Run every check. Failures are logged here and never described to callers."""
+    """Run the profile's checks. Failures are logged, never described to callers."""
     # Built at call time so that tests can replace a single check.
     checks = {
         "database": check_database,
@@ -70,9 +80,9 @@ def run_checks() -> dict[str, str]:
         "storage": check_storage,
     }
     results: dict[str, str] = {}
-    for name, check in checks.items():
+    for name in settings.MKCL_HEALTH_CHECKS:
         try:
-            ok = check()
+            ok = checks[name]()
         except Exception:
             logger.exception("Health check %r raised", name)
             ok = False

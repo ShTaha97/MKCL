@@ -5,7 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth/session';
 
 interface RequirePermissionProps {
-  permission: string;
+  /** One code, or a list of which any one is enough. */
+  permission: string | readonly string[];
   children: ReactNode;
 }
 
@@ -19,7 +20,8 @@ export function RequirePermission({ permission, children }: RequirePermissionPro
 
   if (!user) return null;
 
-  if (!user.permissions.includes(permission)) {
+  const wanted = typeof permission === 'string' ? [permission] : permission;
+  if (!wanted.some((code) => user.permissions.includes(code))) {
     return (
       <Alert color="sand" variant="light">
         {t('admin.notAllowed')}

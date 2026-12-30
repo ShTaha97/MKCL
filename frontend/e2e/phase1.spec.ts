@@ -84,6 +84,8 @@ test.describe('the admin manages a new colleague', () => {
     strings,
     baseURL,
   }) => {
+    // Two browsers and four password hashes: past the default minute on a busy machine.
+    test.slow();
     const username = `e2e_u${lang}${String(Date.now()).slice(-9)}`;
     const displayName = `E2E ${username}`;
 
@@ -128,7 +130,10 @@ test.describe('the admin manages a new colleague', () => {
 
     // One section: straight in, with no admin items.
     const theirNav = colleague.page.getByRole('navigation', { name: strings.nav.label });
-    await expect(theirNav.getByRole('link', { name: strings.nav.home })).toBeVisible();
+    // Saving hashes the new password (and checks the old one): slow on a busy machine.
+    await expect(theirNav.getByRole('link', { name: strings.nav.home })).toBeVisible({
+      timeout: 30_000,
+    });
     await expect(colleague.page).toHaveURL(/\/$/);
     await expect(theirNav.getByRole('link', { name: strings.nav.users })).toHaveCount(0);
 

@@ -1,4 +1,4 @@
-# MKCL One: Design System (P0-T06)
+# MKCL: Design System (P0-T06)
 
 Owner decision: **D-020** (evolve the current oxford-blue identity). Review method: **D-030** (`/design` showcase in the app plus screenshots).
 This document is the brief that `frontend/src/theme/` implements. Change the tokens here first, then in code.

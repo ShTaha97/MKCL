@@ -20,6 +20,9 @@
     "stack:down": "node scripts/stack-down.mjs",
     "stack:logs": "node scripts/stack-logs.mjs",
     "diagnose": "node scripts/diagnose.mjs",
-    "admin:create": "node scripts/admin-create.mjs"
+    "admin:create": "node scripts/admin-create.mjs",
+    "roles:topup": "node scripts/roles-topup.mjs",
+    "requirements": "node scripts/requirements.mjs",
+    "release": "node scripts/release.mjs"
   }
 }

@@ -1,0 +1,317 @@
+/* The level-receipt screens (Phase 8): board lanes, cards, the technician's iPad visit. */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hint {
+  margin: 0;
+  color: var(--mkcl-muted);
+  font-size: var(--mantine-font-size-sm);
+}
+
+/* The board: one section per day, lanes «غير موزع» and one per technician (D-130). */
+.day {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dayHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 0;
+  font-size: var(--mantine-font-size-lg);
+}
+
+.lanes {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(280px, 1fr);
+  gap: 12px;
+  overflow-x: auto;
+  padding-block-end: 4px;
+  align-items: start;
+}
+
+.lane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--mkcl-sheet);
+  border: 1px solid var(--mkcl-border);
+  border-radius: var(--mantine-radius-md);
+}
+
+.laneHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 10px 12px;
+  border-block-end: 1px solid var(--mkcl-border);
+}
+
+.laneTitle {
+  margin: 0;
+  font-size: var(--mantine-font-size-md);
+  font-weight: 600;
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 8px;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--mkcl-border);
+  border-inline-start: 4px solid var(--mantine-color-oxford-6);
+  border-radius: var(--mantine-radius-sm);
+  background: var(--mkcl-sheet);
+}
+
+.item[data-alert] {
+  border-inline-start-color: var(--mantine-color-clay-6);
+}
+
+.itemHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.itemActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Cards: the final-approval queue and the technician's visits. */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  background: var(--mkcl-sheet);
+  border: 1px solid var(--mkcl-border);
+  border-inline-start: 6px solid var(--mantine-color-oxford-6);
+  border-radius: var(--mantine-radius-md);
+}
+
+.card[data-alert] {
+  border-inline-start-color: var(--mantine-color-clay-6);
+}
+
+.cardHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: var(--mantine-font-size-lg);
+}
+
+.reason {
+  margin: 0;
+  padding: 6px 10px;
+  border-inline-start: 3px solid var(--mantine-color-clay-6);
+  overflow-wrap: anywhere;
+}
+
+.summary {
+  margin: 0;
+  padding: 6px 10px;
+  border-inline-start: 3px solid var(--mantine-color-oxford-6);
+  background: color-mix(in srgb, var(--mkcl-sheet), var(--mantine-color-oxford-6) 5%);
+  font-weight: 600;
+}
+
+/* The technician (iPad): big targets of at least 48 px. */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 1200px;
+}
+
+.fieldHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.big {
+  min-height: 52px;
+  font-size: var(--mantine-font-size-md);
+}
+
+.readings {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.reading input {
+  min-height: 52px;
+  font-size: var(--mantine-font-size-lg);
+}
+
+.live {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--mantine-radius-sm);
+  background: color-mix(in srgb, var(--mkcl-sheet), var(--mantine-color-oxford-6) 6%);
+  font-size: var(--mantine-font-size-md);
+}
+
+.live[data-wide] {
+  background: color-mix(in srgb, var(--mkcl-sheet), var(--mantine-color-clay-6) 10%);
+}
+
+.photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+.photo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 150px;
+  padding: 8px;
+  border: 2px dashed var(--mkcl-border);
+  border-radius: var(--mantine-radius-md);
+  background: var(--mkcl-page);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.photo[data-done] {
+  border-style: solid;
+  border-color: var(--mantine-color-green-6);
+}
+
+.photo[data-pending] {
+  border-color: var(--mkcl-sand);
+}
+
+.photo img {
+  width: 100%;
+  height: 110px;
+  object-fit: cover;
+  border-radius: var(--mantine-radius-sm);
+}
+
+.photo:focus-visible {
+  outline: 2px solid var(--mantine-color-anchor);
+  outline-offset: 2px;
+}
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+}
+
+.gallery figure {
+  margin: 0;
+  text-align: center;
+  font-size: var(--mantine-font-size-sm);
+}
+
+.gallery img {
+  width: 100%;
+  height: 110px;
+  object-fit: cover;
+  border: 1px solid var(--mkcl-border);
+  border-radius: var(--mantine-radius-sm);
+}
+
+.submitBar {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--mkcl-sheet);
+  border: 1px solid var(--mkcl-border);
+  border-radius: var(--mantine-radius-md);
+  box-shadow: 0 -2px 8px rgb(0 0 0 / 8%);
+}
+
+.lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  padding: 6px 0;
+  padding-inline-start: 10px;
+  border-inline-start: 3px solid var(--mkcl-border);
+  overflow-wrap: anywhere;
+}
+
+.line + .line {
+  margin-block-start: 4px;
+}
+
+.when {
+  margin-inline-start: auto;
+  color: var(--mkcl-muted);
+  font-size: var(--mantine-font-size-xs);
+}
+
+.morning {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  padding: 12px 16px;
+  background: var(--mkcl-sheet);
+  border: 1px solid var(--mkcl-border);
+  border-inline-start: 6px solid var(--mantine-color-oxford-6);
+  border-radius: var(--mantine-radius-md);
+}

@@ -1,4 +1,4 @@
-# MKCL One: Architecture
+# MKCL: Architecture
 
 Status: **Draft for owner review (P0-T02).** The decisions behind it are in `../DECISIONS.md`, and one ADR per decision is in `adr/`.
 Audience: the engineers and agents who build and maintain the system.
@@ -7,14 +7,14 @@ Audience: the engineers and agents who build and maintain the system.
 
 ## 1. System context
 
-MKCL One is the internal system of a geotechnical and materials-testing lab. Staff use it to register work, move it through workflows, and issue PDF reports and letters. The public uses one page of it: scanning the QR code on an issued document to check that it is genuine.
+MKCL is the internal system of a geotechnical and materials-testing lab. Staff use it to register work, move it through workflows, and issue PDF reports and letters. The public uses one page of it: scanning the QR code on an issued document to check that it is genuine.
 
 ```mermaid
 flowchart LR
   staff([Staff: office, lab, managers]) -->|HTTPS, session cookie| web
   field([Field staff: drillers, receipt technicians on iPads]) -->|HTTPS, offline drafts| web
   public([Anyone holding a printed report]) -->|scan QR| verify
-  subgraph MKCL One
+  subgraph MKCL
     web[React SPA] -->|/api/ JSON, CSRF| api[Django + DRF]
     verify[Public verify page] --> api
     api --> db[(PostgreSQL 16)]
@@ -222,10 +222,11 @@ Codes keep the legacy numbers (1 قيد التنفيذ, 3 تم رفع التقر
 
 ## 8. Public verification (D-013)
 
-- `IssuedDocument(token CHAR(20) hex = 80 bits, kind, target, issued_at, is_trial)`. The token is created once and never changes.
-- `GET /v/<token>` (the React public route) calls `GET /api/public/verify/<token>`. The legacy `/v.php?n=<token>` redirects to it with 301.
-- The response contains no personal data. `&dl=1` streams the currently approved stamped PDF with `Cache-Control: no-store`.
-- A Redis counter allows 120 bad codes per IP per clock hour, then returns 429 with the spec's Arabic message.
+- Built in P4-T01 (`apps.verify`). Today the token lives on the barcode `Report` (20 hex = 80 bits, created once, never changed); `verify.services.find(token)` is the one lookup, and lab documents join it later.
+- The printed address `/mkcl-lab/v.php?n=<token>` (`MKCL_VERIFY_URL`, D-121) is answered by Django on every profile, before the SPA fallback: a small server-rendered Arabic page (no JavaScript, CSP with only its own hashed style block and same-origin images). `&dl=1` streams the last approved stamped copy with `Cache-Control: no-store`.
+- JSON for other clients: `GET /api/v1/verify/<token>/` and `<token>/download/`. No mobiles, ID numbers or customer codes.
+- Wrong codes are counted in the cache (Redis, or the database cache on cPanel): 120 per IP per clock hour (Riyadh), then 429 `verify_throttled` with the spec's Arabic text.
+- Photos for the page's CSS slideshow: `VerifyPhoto`, managed under `/api/v1/verify/photos/` with `barcode.verify_photos.manage` (D-115).
 
 ## 9. Background jobs (D-010)
 
@@ -295,3 +296,29 @@ frontend/src/
 - **Dev:** `docker compose up` brings up everything. Vite serves on port 5173 and proxies `/api` and `/v.php` to Django on 8000. MinIO's console is on 9001.
 - **Test:** the same compose services, with a separate DB per run.
 - **Prod:** undecided (D-004). The images are built to be 12-factor, so any host is possible later.
+
+## Hosting profiles (D-108..D-113)
+
+`DJANGO_SETTINGS_MODULE` chooses the profile. The code is the same in both; the guide for cPanel is [DEPLOY.md](../DEPLOY.md).
+
+| | cPanel (active): `config.settings.cpanel` | Docker / VPS: `dev`, `prod` |
+| --- | --- | --- |
+| Entry | Passenger (`passenger_wsgi.py`) | containers |
+| Jobs (§9) | `MKCL_JOBS_BACKEND=cron`: `manage.py run_jobs` every minute | `celery`: worker + beat |
+| Files (§7) | `FileSystemStorage` in `MKCL_MEDIA_ROOT`, outside the web root | S3 |
+| Cache, login throttles | `apps.core.cache.DatabaseCache` | Redis |
+| SPA and static files | WhiteNoise, with an `index.html` fallback (`config/spa.py`) | Vite in dev |
+| Health checks | database, storage | database, redis, storage |
+
+Rules for new code:
+- Queue background work with `apps.core.jobs.enqueue(task, …)`, never `.delay()`. Tasks are `@shared_task`, take JSON-serialisable arguments and are idempotent. Periodic jobs go in `CELERY_BEAT_SCHEDULE`, for both profiles.
+- Reach files only through `default_storage` (usually `apps.core.files`); assume neither S3 nor a local path.
+- Do not use Redis directly.
+- Code must run on Python 3.11 (no PEP 695 `type X =` or `def f[T]`).
+
+## Master data (Phase 2, D-082..D-098)
+- App `apps.master`: Customer, EngineeringOffice, Plot (+ PlotOwner chain), Project. Rules live in `apps/master/services.py`; every change is audited (`master.*`).
+- Customer code: 5 letters (no I/O) + 4 digits, random, fixed. ID/CR numbers are Fernet-encrypted with `MKCL_SECRETS_KEY` (`id_ciphertext`) plus a keyed hash (`id_hash`, `salted_hmac` over `SECRET_KEY`) for duplicate blocking; only the masked form is shown without `master.customer.view_ids` and in the audit log. `rotate_secrets` re-encrypts them too.
+- Plot: unique by normalised city (`city_key`) + plot key (plan digits `#` plot). Any edit or owner change cancels the approval.
+- Project: a customer's job; the office lives here (defaults to the customer's usual office). Barcode reports and lab services link to it in later phases.
+- Delete only what nothing points to (`InUse`, 409 `in_use`); archive the rest.

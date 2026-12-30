@@ -1,0 +1,430 @@
+/* GeoSystem trial tools (Phase 12): the calculators on screen, and their printed sheets. The
+   sheets are black on white, like the paper they become, in either colour scheme. */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: 12px;
+}
+
+.number input {
+  font-variant-numeric: tabular-nums;
+}
+
+.result {
+  padding: 16px;
+  text-align: center;
+}
+
+.symbol {
+  margin: 0;
+  font-size: 42px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  line-height: 1.2;
+}
+
+.symbol[data-ok] {
+  color: var(--mantine-color-anchor);
+}
+
+.symbol:not([data-ok]) {
+  color: var(--mantine-color-error);
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+@media (max-width: 899.98px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.passing td,
+.passing th {
+  text-align: center;
+}
+
+.passing input {
+  text-align: center;
+}
+
+.chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #fff;
+  color: #111;
+}
+
+.results {
+  width: 100%;
+}
+
+.layers {
+  min-width: 1100px;
+}
+
+.layers td {
+  padding: 4px;
+  vertical-align: top;
+}
+
+.actions {
+  display: flex;
+  gap: 4px;
+}
+
+/* ---- printed sheets ---------------------------------------------------- */
+
+.sheets {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.paper {
+  box-sizing: border-box;
+  width: min(100%, 900px);
+  margin-inline: auto;
+  padding: 18px 20px;
+  background: #fff;
+  color: #111;
+  border: 1px solid var(--mkcl-border);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 10%);
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 11px;
+  line-height: 1.4;
+  overflow-x: auto;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.paperTitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+.psdHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-block-end: 6px;
+  margin-block-end: 8px;
+  border-block-end: 2px solid #111;
+}
+
+.psdSymbol {
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-block: 6px;
+}
+
+.table th,
+.table td {
+  padding: 2px 6px;
+  border: 1px solid #777;
+  text-align: start;
+}
+
+.table th {
+  background: #f1f1f1;
+  font-weight: 600;
+}
+
+.tables {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+/* TEST BORING LOG */
+.logHead {
+  display: flex;
+  align-items: stretch;
+  border: 2px solid #111;
+}
+
+.logBrand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 150px;
+  padding: 6px 10px;
+  border-inline-end: 1px solid #111;
+  text-align: center;
+}
+
+.logInfo {
+  flex: 1;
+  border-collapse: collapse;
+  font-size: 10px;
+}
+
+.logInfo td {
+  padding: 2px 5px;
+  border: 1px solid #111;
+  white-space: nowrap;
+}
+
+.logInfo span {
+  color: #333;
+}
+
+.logNotes {
+  padding: 2px 6px;
+  border: 1px solid #111;
+  border-block-start: 0;
+  font-size: 10px;
+}
+
+.logBody {
+  display: flex;
+  border: 2px solid #111;
+  border-block-start: 0;
+}
+
+.logSide {
+  flex: none;
+  width: 20px;
+  padding: 6px 2px;
+  border-inline-end: 1px solid #111;
+  color: #444;
+  font-size: 8px;
+  line-height: 1.1;
+  text-align: center;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+.logMain {
+  flex: 1;
+  min-width: 0;
+}
+
+.logCols,
+.logRow {
+  display: flex;
+}
+
+.logCols {
+  background: #eef1f5;
+  border-block-end: 1px solid #111;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.logRow {
+  border-block-end: 1px solid #666;
+  font-size: 10.5px;
+}
+
+.cell {
+  flex: none;
+  padding: 3px 1px;
+  border-inline-end: 1px solid #333;
+  text-align: center;
+}
+
+.cellDepth {
+  position: relative;
+  width: 42px;
+  font-size: 10px;
+}
+
+.depthTop {
+  position: absolute;
+  inset-block-start: -1px;
+  inset-inline-start: 3px;
+}
+
+.depthBottom {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: 3px;
+  color: #666;
+}
+
+.cellSymb {
+  width: 38px;
+  background-color: #fff;
+}
+
+.cellSamp {
+  width: 32px;
+  color: #114;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.sampMark {
+  width: 7px;
+  height: 7px;
+  margin: 2px auto 0;
+  background: #114;
+}
+
+.cellUscs {
+  width: 40px;
+  font-weight: 700;
+}
+
+.cellDesc {
+  flex: 1;
+  padding: 4px 7px;
+  border-inline-end: 1px solid #333;
+  line-height: 1.5;
+  text-align: start;
+}
+
+.cellNarrow {
+  width: 36px;
+}
+
+.cellSample {
+  width: 58px;
+  font-size: 9.5px;
+}
+
+.cellCurve {
+  position: relative;
+  flex: none;
+  width: 168px;
+}
+
+.curveGrid {
+  position: absolute;
+  inset-block: 0;
+  width: 1px;
+  background: #d0d0d0;
+}
+
+.curveDot {
+  position: absolute;
+  inset-block-start: 6px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #111;
+}
+
+.curveValue {
+  position: absolute;
+  inset-block-start: 3px;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.curveScale {
+  position: relative;
+  height: 11px;
+  margin-block-start: 1px;
+  font-weight: 400;
+}
+
+.curveScale span {
+  position: absolute;
+  inset-block-start: 0;
+}
+
+.logFoot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 3px 8px;
+  border: 2px solid #111;
+  border-block-start: 0;
+  font-size: 10px;
+}
+
+.empty {
+  padding: 16px;
+  color: #888;
+}
+
+/* Strata hatching by USCS class, drawn with gradients so it prints without images. */
+.clay {
+  background-image: repeating-linear-gradient(0deg, #111 0 1px, transparent 1px 6px);
+}
+
+.silt {
+  background-image:
+    repeating-linear-gradient(0deg, #111 0 1px, transparent 1px 8px),
+    radial-gradient(#111 1px, transparent 1.5px);
+  background-size:
+    auto,
+    8px 8px;
+}
+
+.sand {
+  background-image: radial-gradient(#111 1px, transparent 1.5px);
+  background-size: 6px 6px;
+}
+
+.gravel {
+  background-image: radial-gradient(circle, transparent 2px, #111 2.5px, transparent 3px);
+  background-size: 10px 10px;
+}
+
+.rock {
+  background-image:
+    repeating-linear-gradient(0deg, #111 0 1px, transparent 1px 8px),
+    repeating-linear-gradient(90deg, #111 0 1px, transparent 1px 12px);
+}
+
+.fill {
+  background-image:
+    repeating-linear-gradient(45deg, #111 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(-45deg, #111 0 1px, transparent 1px 7px);
+}
+
+.peat {
+  background-image: repeating-linear-gradient(45deg, #111 0 1px, transparent 1px 5px);
+}
+
+@media print {
+  :global(.mantine-AppShell-header),
+  :global(.mantine-AppShell-navbar),
+  .noPrint {
+    display: none !important;
+  }
+
+  :global(.mantine-AppShell-main) {
+    padding: 0 !important;
+    min-height: 0 !important;
+  }
+
+  .sheets {
+    gap: 0;
+  }
+
+  .paper {
+    width: 100%;
+    border: 0;
+    box-shadow: none;
+    overflow: visible;
+    break-after: page;
+  }
+
+  .paper:last-child {
+    break-after: auto;
+  }
+}

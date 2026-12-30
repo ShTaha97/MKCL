@@ -1,0 +1,383 @@
+/* The soil screens (Phase 6): stage bar, history, dispatch lanes, driller screens. */
+
+/* The 10 stages: a wrapping row of steps; the current one in brand blue. */
+.stages {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stage {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 2px 8px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--mkcl-border);
+  border-radius: var(--mantine-radius-sm);
+  color: var(--mkcl-muted);
+  font-size: var(--mantine-font-size-sm);
+}
+
+.stage[data-state='done'] {
+  color: inherit;
+  background: color-mix(in srgb, var(--mkcl-sheet), var(--mantine-color-green-6) 8%);
+}
+
+.stage[data-state='current'] {
+  color: inherit;
+  font-weight: 600;
+  border-color: var(--mantine-color-oxford-6);
+  box-shadow: inset 0 0 0 1px var(--mantine-color-oxford-6);
+  background: color-mix(in srgb, var(--mkcl-sheet), var(--mantine-color-oxford-6) 10%);
+}
+
+.stageNumber {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  font-size: var(--mantine-font-size-xs);
+}
+
+.stageName {
+  overflow-wrap: anywhere;
+}
+
+.stageStamp {
+  grid-column: 2;
+  color: var(--mkcl-muted);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 400;
+}
+
+.history {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+}
+
+.lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  padding: 6px 0 6px 0;
+  padding-inline-start: 10px;
+  border-inline-start: 3px solid var(--mkcl-border);
+  overflow-wrap: anywhere;
+}
+
+.line + .line {
+  margin-block-start: 4px;
+}
+
+.line[data-level='ok'] {
+  border-inline-start-color: var(--mantine-color-green-6);
+}
+
+.line[data-level='warn'] {
+  border-inline-start-color: var(--mkcl-sand);
+}
+
+.line[data-level='bad'] {
+  border-inline-start-color: var(--mantine-color-clay-6);
+}
+
+.note {
+  flex-basis: 100%;
+  color: var(--mkcl-muted);
+}
+
+.when {
+  margin-inline-start: auto;
+  color: var(--mkcl-muted);
+  font-size: var(--mantine-font-size-xs);
+}
+
+.deed {
+  margin-block-start: 12px;
+  padding: 12px;
+  border: 1px solid var(--mkcl-border);
+  border-radius: var(--mantine-radius-sm);
+}
+
+/* Claude's suggestion, not yet confirmed: a dashed brand frame. */
+.deed[data-ai] {
+  border: 1px dashed var(--mantine-color-oxford-6);
+  background: color-mix(in srgb, var(--mkcl-sheet), var(--mantine-color-oxford-6) 5%);
+}
+
+/* Dispatch board: one column per rig, scrolling sideways when they do not fit (D-130). */
+.boardPage {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.lanes {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(280px, 1fr);
+  gap: 12px;
+  overflow-x: auto;
+  padding-block-end: 4px;
+  align-items: start;
+}
+
+.lane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--mkcl-sheet);
+  border: 1px solid var(--mkcl-border);
+  border-radius: var(--mantine-radius-md);
+}
+
+.lane[data-off] {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--mkcl-sheet),
+    var(--mkcl-sheet) 10px,
+    var(--mkcl-page) 10px,
+    var(--mkcl-page) 20px
+  );
+}
+
+.laneHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 10px 12px;
+  border-block-end: 1px solid var(--mkcl-border);
+}
+
+.laneTitle {
+  margin: 0;
+  font-size: var(--mantine-font-size-md);
+  font-weight: 600;
+}
+
+.stops {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 8px;
+  list-style: none;
+}
+
+.stop {
+  padding: 8px 10px;
+  border: 1px solid var(--mkcl-border);
+  border-inline-start: 4px solid var(--mantine-color-oxford-6);
+  border-radius: var(--mantine-radius-sm);
+  background: var(--mkcl-sheet);
+}
+
+.stop[data-urgent] {
+  border-inline-start-color: var(--mantine-color-clay-6);
+}
+
+.stop[data-temp] {
+  border-inline-start-color: var(--mkcl-sand);
+}
+
+.stopHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.stopActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-block-start: 6px;
+}
+
+.side {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 12px;
+}
+
+/* Driller (iPad): big targets, one column in portrait, two in landscape. */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 1200px;
+}
+
+.fieldHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.routeStops {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.routeStop {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  background: var(--mkcl-sheet);
+  border: 1px solid var(--mkcl-border);
+  border-inline-start: 6px solid var(--mantine-color-oxford-6);
+  border-radius: var(--mantine-radius-md);
+}
+
+.routeStop[data-state='arrived'] {
+  border-inline-start-color: var(--mantine-color-green-6);
+}
+
+.routeStop[data-state='problem'] {
+  border-inline-start-color: var(--mantine-color-clay-6);
+}
+
+.routeStop[data-state='done'] {
+  opacity: 0.75;
+}
+
+.big {
+  min-height: 52px;
+  font-size: var(--mantine-font-size-md);
+}
+
+.photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+.photo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 150px;
+  padding: 8px;
+  border: 2px dashed var(--mkcl-border);
+  border-radius: var(--mantine-radius-md);
+  background: var(--mkcl-page);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.photo[data-done] {
+  border-style: solid;
+  border-color: var(--mantine-color-green-6);
+}
+
+.photo[data-pending] {
+  border-color: var(--mkcl-sand);
+}
+
+.photo img {
+  width: 100%;
+  height: 110px;
+  object-fit: cover;
+  border-radius: var(--mantine-radius-sm);
+}
+
+.photo:focus-visible {
+  outline: 2px solid var(--mantine-color-anchor);
+  outline-offset: 2px;
+}
+
+.borehole {
+  padding: 12px;
+  border: 1px solid var(--mkcl-border);
+  border-radius: var(--mantine-radius-md);
+  background: var(--mkcl-sheet);
+}
+
+.rowsTable {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.rowsTable th {
+  padding: 4px;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 500;
+  text-align: start;
+  color: var(--mkcl-muted);
+}
+
+.rowsTable td {
+  padding: 4px;
+  vertical-align: top;
+}
+
+.layer {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--mkcl-border);
+  border-radius: var(--mantine-radius-sm);
+}
+
+.layer + .layer {
+  margin-block-start: 8px;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.missing {
+  margin: 0;
+  padding-inline-start: 20px;
+}
+
+.submitBar {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--mkcl-sheet);
+  border: 1px solid var(--mkcl-border);
+  border-radius: var(--mantine-radius-md);
+  box-shadow: 0 -2px 8px rgb(0 0 0 / 8%);
+}
+
+/* The office stages' next action under the stage bar (P7). */
+.next {
+  padding: 6px 10px;
+  border-inline-start: 3px solid var(--mantine-color-oxford-6);
+  background: color-mix(in srgb, var(--mkcl-sheet), var(--mantine-color-oxford-6) 5%);
+}

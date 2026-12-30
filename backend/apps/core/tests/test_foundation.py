@@ -103,7 +103,7 @@ def test_openapi_schema_generates_and_lists_health(tmp_path: Path) -> None:
     schema = json.loads(out.read_text(encoding="utf-8"))
     assert schema["openapi"].startswith("3.")
     assert "/api/v1/health/" in schema["paths"]
-    assert schema["info"]["title"] == "MKCL One API"
+    assert schema["info"]["title"] == "MKCL API"
 
 
 @pytest.mark.django_db

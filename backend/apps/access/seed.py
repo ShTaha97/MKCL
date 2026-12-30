@@ -32,17 +32,17 @@ BARCODE_MANAGER = codes(
     "barcode.report.view_all",
     "barcode.report.create",
     "barcode.report.manage",
-    "barcode.customer.create",
-    "barcode.customer.view_ids",
+    "master.customer.create",
+    "master.customer.view_ids",
 )
 BARCODE_FULL = codes(
     "barcode.report.edit_people",
     "barcode.report.replace_file",
     "barcode.report.view_versions",
     "barcode.report.delete",
-    "barcode.customer.edit",
-    "barcode.project.delete",
-    "barcode.office.manage",
+    "master.customer.edit",
+    "master.project.delete",
+    "master.office.manage",
     "barcode.type.manage",
 )
 
@@ -119,7 +119,8 @@ SEEDED_ROLES: tuple[RoleSpec, ...] = (
         "lab_manager",
         "Lab manager",
         "مدير المختبر",
-        LAB_ALL - {"lab.final_approve"},
+        (LAB_ALL - {"lab.final_approve"})
+        | codes("master.plot.edit", "master.plot.approve", "master.customer.create"),
     ),
     RoleSpec(
         "lab_executive",
@@ -132,19 +133,45 @@ SEEDED_ROLES: tuple[RoleSpec, ...] = (
             "lab.tasks.assign",
             "lab.money.view",
             "lab.soil.view",
+            "lab.settings.manage",
+            "master.plot.approve",
+            # The final list of level-receipt letters (D-143 #3).
+            "lab.receipts.view",
+            # Assign sample tests, approve extra tests, issue (D-147 #1).
+            "lab.samples.manage",
+            "lab.samples.approve",
         ),
     ),
     RoleSpec(
         "soil_registration",
         "Soil: project registration",
         "التربة: تسجيل المشاريع",
-        codes("lab.access", "lab.soil.view", "lab.soil.register", "lab.money.view"),
+        codes(
+            "lab.access",
+            "lab.soil.view",
+            "lab.soil.register",
+            "lab.soil.deliver",
+            "lab.money.view",
+            "lab.inbox.manage",
+            "master.customer.create",
+            "master.plot.edit",
+            # They registered level receipts in the old system (D-143 #3).
+            "lab.receipts.register",
+        ),
     ),
     RoleSpec(
         "soil_scheduling",
         "Soil: scheduling",
         "التربة: الجدولة والتوزيع",
-        codes("lab.access", "lab.soil.view", "lab.soil.dispatch", "lab.money.view"),
+        codes(
+            "lab.access",
+            "lab.soil.view",
+            "lab.soil.dispatch",
+            "lab.money.view",
+            # The dispatch approval needs every stop's plot approved (D-140).
+            "master.plot.approve",
+            "lab.receipts.register",
+        ),
     ),
     RoleSpec(
         "soil_description",
@@ -163,6 +190,8 @@ SEEDED_ROLES: tuple[RoleSpec, ...] = (
             "lab.soil.review",
             "lab.soil.calculate",
             "lab.money.view",
+            "master.plot.approve",
+            "lab.receipts.register",
         ),
     ),
     RoleSpec(
@@ -186,9 +215,11 @@ SEEDED_ROLES: tuple[RoleSpec, ...] = (
             "lab.access",
             "lab.money.view",
             "lab.receipts.view",
+            "lab.receipts.register",
             "lab.receipts.manage",
             "lab.compaction.manage",
             "lab.samples.manage",
+            "lab.samples.approve",
             "lab.concrete.manage",
         ),
     ),

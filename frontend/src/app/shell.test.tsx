@@ -92,6 +92,39 @@ describe('section chooser (D-068)', () => {
     expect(sessionStorage.getItem('mkcl.section')).toBe('barcode');
   });
 
+  it('returns to the deep link asked for once the section is chosen', async () => {
+    goto('/master/customers?q=%D8%B3%D8%A7%D9%84%D9%85');
+    api.signedIn(user({ permissions: ['barcode.access', 'lab.access'] }));
+    renderApp(<App />);
+    expect(await screen.findByRole('heading', { name: 'اختر القسم' })).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/choose');
+    const u = userEvent.setup();
+    await u.click(screen.getByRole('button', { name: /المختبر الداخلي/ }));
+    await waitFor(() => expect(window.location.pathname).toBe('/master/customers'));
+    expect(window.location.search).toBe('?q=%D8%B3%D8%A7%D9%84%D9%85');
+    expect(sessionStorage.getItem('mkcl.section')).toBe('lab');
+  });
+
+  it('reaches a section screen only through that section', async () => {
+    goto('/soil/projects');
+    api.signedIn(user({ permissions: ['barcode.access', 'lab.access', 'lab.soil.view'] }));
+    renderApp(<App />);
+    const u = userEvent.setup();
+    await u.click(await screen.findByRole('button', { name: /الباركود/ }));
+    // The barcode section has no soil screens: its home instead.
+    await waitFor(() => expect(window.location.pathname).toBe('/'));
+    expect(sessionStorage.getItem('mkcl.section')).toBe('barcode');
+  });
+
+  it('opens a lab deep link after choosing the lab', async () => {
+    goto('/soil/projects');
+    api.signedIn(user({ permissions: ['barcode.access', 'lab.access', 'lab.soil.view'] }));
+    renderApp(<App />);
+    const u = userEvent.setup();
+    await u.click(await screen.findByRole('button', { name: /المختبر الداخلي/ }));
+    await waitFor(() => expect(window.location.pathname).toBe('/soil/projects'));
+  });
+
   it('shows home to someone with neither section', async () => {
     api.signedIn(user({ permissions: ['admin.audit.view'] }));
     renderApp(<App />);

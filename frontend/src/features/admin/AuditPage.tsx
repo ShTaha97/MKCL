@@ -17,6 +17,7 @@ const GROUPS = [
   { value: 'accounts.', label: 'audit.groups.accounts' },
   { value: 'access.', label: 'audit.groups.access' },
   { value: 'secrets.', label: 'audit.groups.secrets' },
+  { value: 'master.', label: 'audit.groups.master' },
 ] as const;
 
 function isRecord(value: unknown): value is Record<string, unknown> {

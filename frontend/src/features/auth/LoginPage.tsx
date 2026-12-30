@@ -3,13 +3,13 @@ import { Alert, Button, Stack, TextInput, Title } from '@mantine/core';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Navigate } from 'react-router';
+import { Navigate, useLocation } from 'react-router';
 
 import { authCsrf, authLogin } from '@/api/generated/auth/auth';
 import type { LoginRequest } from '@/api/generated/model';
 import classes from '@/features/auth/LoginPage.module.css';
 import { PasswordField } from '@/features/auth/PasswordField';
-import { landingPath } from '@/features/auth/section';
+import { landingPath, wantedPath } from '@/features/auth/section';
 import { startSession, useCurrentUser } from '@/features/auth/session';
 import { StrataPanel } from '@/features/auth/StrataPanel';
 import { errorMessage } from '@/i18n/errors';
@@ -92,9 +92,19 @@ function LoginForm() {
 
 export function LoginPage() {
   const { data: user, isPending } = useCurrentUser();
+  // A direct link opened while signed out (GuardedLayout) is where the person goes next.
+  const wanted = wantedPath(useLocation().state);
 
   if (isPending) return <FullPageLoader />;
-  if (user) return <Navigate to={landingPath(user)} replace />;
+  if (user) {
+    return (
+      <Navigate
+        to={landingPath(user, wanted)}
+        replace
+        state={wanted === undefined ? undefined : { from: wanted }}
+      />
+    );
+  }
 
   return (
     <div className={classes.page}>

@@ -24,6 +24,7 @@ MODULES: dict[str, tuple[str, str]] = {
     "admin": ("Administration", "الإدارة"),
     "barcode": ("Barcode & reports", "الباركود والتقارير"),
     "lab": ("Internal lab", "المختبر الداخلي"),
+    "master": ("Master data", "البيانات الأساسية"),
 }
 
 P = PermissionSpec
@@ -42,6 +43,31 @@ CATALOGUE: tuple[PermissionSpec, ...] = (
     ),
     P("admin.audit.view", "View the audit log", "عرض سجل التدقيق"),
     P("admin.settings.manage", "Manage system settings", "إدارة إعدادات النظام"),
+    P(
+        "admin.trial.delete",
+        "Delete all trial records",
+        "حذف جميع السجلات التجريبية",
+    ),
+    # --- Master data, shared by both sections (D-090) ---------------------------
+    P("master.customer.create", "Add customers", "إضافة العملاء"),
+    P(
+        "master.customer.edit",
+        "Edit and archive customers",
+        "تعديل العملاء وأرشفتهم",
+    ),
+    P(
+        "master.customer.view_ids",
+        "See customer ID numbers",
+        "عرض أرقام هويات العملاء",
+    ),
+    P(
+        "master.project.delete",
+        "Delete projects that nothing is linked to",
+        "حذف المشاريع غير المرتبطة",
+    ),
+    P("master.office.manage", "Manage engineering offices", "إدارة المكاتب الهندسية"),
+    P("master.plot.edit", "Register and edit plots", "تسجيل القطع وتعديلها"),
+    P("master.plot.approve", "Approve plots", "اعتماد القطع"),
     # --- Barcode & reports (spec §3.2, §4) --------------------------------------
     P(
         "barcode.access",
@@ -86,20 +112,12 @@ CATALOGUE: tuple[PermissionSpec, ...] = (
         "Re-stamp approved reports",
         "إعادة ختم التقارير المعتمدة",
     ),
-    P("barcode.customer.create", "Add customers", "إضافة العملاء"),
-    P("barcode.customer.edit", "Edit customers", "تعديل العملاء"),
-    P(
-        "barcode.customer.view_ids",
-        "See customer ID numbers",
-        "عرض أرقام هويات العملاء",
-    ),
-    P(
-        "barcode.project.delete",
-        "Delete projects that have no reports",
-        "حذف المشاريع التي لا تقارير لها",
-    ),
-    P("barcode.office.manage", "Manage engineering offices", "إدارة المكاتب الهندسية"),
     P("barcode.type.manage", "Manage report types", "إدارة أنواع التقارير"),
+    P(
+        "barcode.verify_photos.manage",
+        "Manage the photos of the public verification page",
+        "إدارة صور صفحة التحقق العامة",
+    ),
     # --- Internal lab (spec §3.3, §5-§10) ---------------------------------------
     P("lab.access", "Use the internal lab", "الدخول إلى المختبر الداخلي"),
     P("lab.tasks.assign", "Assign tasks to others", "توجيه المهام"),
@@ -109,6 +127,16 @@ CATALOGUE: tuple[PermissionSpec, ...] = (
         "عرض تنبيهات ومهام جميع الأقسام",
     ),
     P("lab.money.view", "See prices and payments", "عرض الأسعار والمدفوعات"),
+    P(
+        "lab.inbox.manage",
+        "Intake inbox: pasted WhatsApp requests",
+        "صندوق الطلبات: رسائل الواتساب الملصقة",
+    ),
+    P(
+        "lab.settings.manage",
+        "Lab settings: stamp, templates and receipts",
+        "إعدادات المختبر: الختم والقوالب والاستلامات",
+    ),
     P(
         "lab.final_approve",
         "Give final approval to lab reports",
@@ -142,11 +170,21 @@ CATALOGUE: tuple[PermissionSpec, ...] = (
     ),
     P("lab.soil.calculate", "Run settlement calculations", "حسابات الهبوط"),
     P("lab.soil.write", "Write and upload soil reports", "كتابة تقارير التربة ورفعها"),
+    P(
+        "lab.soil.deliver",
+        "Archive and deliver soil reports",
+        "أرشفة تقارير التربة وتسليمها",
+    ),
     P("lab.receipts.view", "See level receipts", "عرض استلامات المنسوب"),
     P(
+        "lab.receipts.register",
+        "Register level-receipt requests and record their payment",
+        "تسجيل طلبات استلام المنسوب وسدادها",
+    ),
+    P(
         "lab.receipts.manage",
-        "Register and distribute level receipts",
-        "تسجيل استلامات المنسوب وتوزيعها",
+        "Distribute level receipts, confirm summaries and decide",
+        "توزيع استلامات المنسوب وتأكيد الملخصات والقرار",
     ),
     P(
         "lab.receipts.perform",
@@ -155,6 +193,11 @@ CATALOGUE: tuple[PermissionSpec, ...] = (
     ),
     P("lab.compaction.manage", "Compaction tests", "اختبارات الدمك"),
     P("lab.samples.manage", "Samples", "العينات"),
+    P(
+        "lab.samples.approve",
+        "Samples: assign tests, approve extra tests and issue",
+        "العينات: توجيه الاختبارات واعتماد الإضافة والإصدار",
+    ),
     P(
         "lab.concrete.manage",
         "Concrete: officer (all concrete work)",
@@ -180,3 +223,12 @@ CATALOGUE: tuple[PermissionSpec, ...] = (
 )
 
 CODES: frozenset[str] = frozenset(p.code for p in CATALOGUE)
+
+# Retired code -> its replacement. The sync moves every role across.
+RENAMED: dict[str, str] = {
+    "barcode.customer.create": "master.customer.create",
+    "barcode.customer.edit": "master.customer.edit",
+    "barcode.customer.view_ids": "master.customer.view_ids",
+    "barcode.project.delete": "master.project.delete",
+    "barcode.office.manage": "master.office.manage",
+}

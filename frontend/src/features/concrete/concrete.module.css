@@ -1,0 +1,198 @@
+/* The concrete screens (Phase 11). */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-md);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mantine-spacing-sm);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--mantine-font-size-xl);
+}
+
+.panel {
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  padding: var(--mantine-spacing-md);
+  background: var(--mantine-color-body);
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-sm);
+}
+
+.panelTitle {
+  margin: 0;
+  font-size: var(--mantine-font-size-lg);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: var(--mantine-spacing-xs) var(--mantine-spacing-lg);
+  margin: 0;
+}
+
+.facts dt {
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-sm);
+}
+
+.facts dd {
+  margin: 0;
+  font-weight: 500;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: var(--mantine-spacing-sm);
+}
+
+.load {
+  border: 1px dashed var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-sm);
+  padding: var(--mantine-spacing-sm);
+}
+
+.photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mantine-spacing-sm);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.photos img {
+  width: 8rem;
+  height: 6rem;
+  object-fit: cover;
+  border-radius: var(--mantine-radius-sm);
+}
+
+.photoInput {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: var(--mantine-font-size-sm);
+}
+
+.photoInput input {
+  min-height: 44px;
+}
+
+.calc {
+  font-variant-numeric: tabular-nums;
+  color: var(--mantine-color-dimmed);
+}
+
+.cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: var(--mantine-spacing-sm);
+}
+
+.card {
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-md);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.card[data-late] {
+  border-color: var(--mantine-color-red-6);
+}
+
+/* The C39 report sheet: printed on A4 by the browser. */
+.sheet {
+  background: #fff;
+  color: #000;
+  padding: 1.5rem;
+  max-width: 60rem;
+  font-size: 0.85rem;
+}
+
+.sheet table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.sheet th,
+.sheet td {
+  border: 1px solid #555;
+  padding: 0.2rem 0.35rem;
+  text-align: center;
+}
+
+.sheetHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 2px solid #000;
+  margin-bottom: 0.75rem;
+}
+
+.sheetTitle {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.info {
+  margin-bottom: 0.75rem;
+}
+
+.info th {
+  text-align: start;
+  background: #f1f1f1;
+  width: 18%;
+}
+
+.info td {
+  text-align: start;
+}
+
+.remarks {
+  margin: 0.75rem 0;
+  padding-inline-start: 1rem;
+}
+
+.signs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.end {
+  color: #b00;
+  text-align: center;
+  margin-top: 1rem;
+}
+
+.draft {
+  color: #b00;
+  font-weight: 700;
+}
+
+@media print {
+  .noPrint {
+    display: none !important;
+  }
+
+  .sheet {
+    padding: 0;
+    max-width: none;
+  }
+}

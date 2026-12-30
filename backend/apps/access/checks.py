@@ -1,7 +1,7 @@
 """The server-side permission checks every API uses (D-003, D-048)."""
 
 from django.contrib.auth.models import AnonymousUser
-from rest_framework.permissions import BasePermission
+from rest_framework.permissions import SAFE_METHODS, BasePermission
 from rest_framework.request import Request
 from rest_framework.views import APIView
 
@@ -67,6 +67,37 @@ def requires(*codes: str) -> type[BasePermission]:
             return user.is_authenticated and codes_for(user).issuperset(codes)
 
     return RequiresCodes
+
+
+def requires_any(*codes: str) -> type[BasePermission]:
+    """A DRF permission class: signed in and holding at least one of `codes`."""
+    if not codes:
+        raise ValueError("requires_any() needs at least one permission code.")
+    _reject_unknown(*codes)
+
+    class RequiresAnyCode(BasePermission):
+        def has_permission(self, request: Request, view: APIView) -> bool:
+            user = request.user
+            return user.is_authenticated and not codes_for(user).isdisjoint(codes)
+
+    return RequiresAnyCode
+
+
+def requires_to_write(code: str) -> type[BasePermission]:
+    """A DRF permission class: `code` for every method that changes something.
+
+    Reading is left to the view's other permission classes.
+    """
+    _reject_unknown(code)
+
+    class RequiresCodeToWrite(BasePermission):
+        def has_permission(self, request: Request, view: APIView) -> bool:
+            if request.method in SAFE_METHODS:
+                return True
+            user = request.user
+            return user.is_authenticated and code in codes_for(user)
+
+    return RequiresCodeToWrite
 
 
 def _reject_unknown(*codes: str) -> None:

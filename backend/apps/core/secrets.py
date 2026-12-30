@@ -2,7 +2,12 @@
 
 Values are Fernet-encrypted with `settings.MKCL_SECRETS_KEY`: the first key
 encrypts and every listed key decrypts, so a key can be replaced without loss.
+
+Other apps that keep encrypted columns use `encrypt` and `decrypt`, and must
+register a rotation: an old key is retired on the strength of `rotate_secrets`.
 """
+
+from collections.abc import Callable
 
 from cryptography.fernet import Fernet, InvalidToken, MultiFernet
 from django.conf import settings
@@ -24,6 +29,39 @@ class SecretUnreadable(Exception):
     """No configured key opens the stored value."""
 
 
+_ROTATIONS: list[Callable[[], int]] = []
+
+
+def register_rotation(rotation: Callable[[], int]) -> None:
+    """`rotation` re-encrypts an app's columns and returns how many rows it wrote.
+
+    `rotate_secrets` calls it inside its transaction.
+    """
+    if rotation not in _ROTATIONS:
+        _ROTATIONS.append(rotation)
+
+
+@sensitive_variables("text")
+def encrypt(text: str) -> str:
+    return _cipher().encrypt(text.encode()).decode()
+
+
+def decrypt(token: str, *, label: str) -> str:
+    """`label` names the value in the error; it must not be secret."""
+    try:
+        return _cipher().decrypt(token.encode()).decode()
+    except InvalidToken as error:
+        raise SecretUnreadable(label) from error
+
+
+def reencrypt(token: str, *, label: str) -> str:
+    """The same value under the first key."""
+    try:
+        return _cipher().rotate(token.encode()).decode()
+    except InvalidToken as error:
+        raise SecretUnreadable(label) from error
+
+
 @sensitive_variables("value")
 @transaction.atomic
 def set_secret(
@@ -34,7 +72,7 @@ def set_secret(
     request: HttpRequest | Request | None = None,
 ) -> None:
     _check_name(name)
-    token = _cipher().encrypt(value.encode()).decode()
+    token = encrypt(value)
     Secret.objects.update_or_create(
         name=name,
         defaults={"ciphertext": token, "updated_by_label": actor.username},
@@ -59,10 +97,7 @@ def get_secret(name: str) -> str | None:
     row = Secret.objects.filter(name=name).first()
     if row is None:
         return None
-    try:
-        return _cipher().decrypt(row.ciphertext.encode()).decode()
-    except InvalidToken as error:
-        raise SecretUnreadable(name) from error
+    return decrypt(row.ciphertext, label=name)
 
 
 def has_secret(name: str) -> bool:
@@ -72,17 +107,16 @@ def has_secret(name: str) -> bool:
 
 @transaction.atomic
 def rotate_secrets() -> int:
-    """Re-encrypts every secret with the first key. All or nothing."""
-    cipher = _cipher()
+    """Re-encrypts every secret and registered column with the first key.
+
+    All or nothing.
+    """
     rows = list(Secret.objects.select_for_update())
     for row in rows:
-        try:
-            row.ciphertext = cipher.rotate(row.ciphertext.encode()).decode()
-        except InvalidToken as error:
-            raise SecretUnreadable(row.name) from error
+        row.ciphertext = reencrypt(row.ciphertext, label=row.name)
         # `updated_at` and `updated_by_label` stay: the value did not change.
         row.save(update_fields=["ciphertext"])
-    return len(rows)
+    return len(rows) + sum(rotation() for rotation in _ROTATIONS)
 
 
 def _cipher() -> MultiFernet:

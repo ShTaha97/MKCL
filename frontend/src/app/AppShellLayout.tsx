@@ -1,12 +1,24 @@
 import { AppShell, Burger, Drawer, Title, Tooltip, VisuallyHidden } from '@mantine/core';
 import { useDisclosure, useMediaQuery } from '@mantine/hooks';
 import {
+  IconAddressBook,
+  IconAdjustments,
   IconArrowsExchange,
+  IconBriefcase,
+  IconBuilding,
+  IconCategory,
+  IconChecklist,
+  IconFilePlus,
+  IconFileText,
   IconHistory,
+  IconFlask,
   IconHome,
+  IconInbox,
   IconKey,
   IconLogout,
+  IconMap2,
   IconShieldLock,
+  IconSparkles,
   IconUsers,
   type Icon,
 } from '@tabler/icons-react';
@@ -19,7 +31,16 @@ import type { CurrentUser } from '@/api/generated/model';
 import { allowedSections, currentSection } from '@/features/auth/section';
 import { useCurrentUser } from '@/features/auth/session';
 import { useSignOut } from '@/features/auth/useSignOut';
+import { ADMIN_LAB_ROUTES, LAB_ROUTES } from '@/features/lab/shared';
+import { COMPACTION_ITEMS } from '@/features/compaction/routes';
+import { CONCRETE_ITEMS } from '@/features/concrete/routes';
+import { GEO_ITEMS } from '@/features/geo/routes';
+import { RECEIPT_ITEMS } from '@/features/receipts/routes';
+import { holdsAny } from '@/features/receipts/shared';
+import { SAMPLE_ITEMS } from '@/features/samples/routes';
+import { SOIL_ITEMS } from '@/features/soil/routes';
 import { NotificationsLink } from '@/features/notifications/NotificationsLink';
+import { VERIFY_NAV_ITEM } from '@/features/verify/routes';
 import { errorMessage } from '@/i18n/errors';
 import { ColorSchemeToggle } from '@/shared/ColorSchemeToggle';
 import { LanguageToggle } from '@/shared/LanguageToggle';
@@ -31,6 +52,50 @@ const RAIL_WIDTH = 248;
 const ICON_RAIL_WIDTH = 64;
 const FULL_RAIL_QUERY = '(min-width: 1100.02px)';
 
+// Master data, shared by both sections (D-090, D-091).
+const MASTER_ITEMS = [
+  { to: '/master/customers', label: 'nav.customers', icon: IconAddressBook },
+  { to: '/master/projects', label: 'nav.projects', icon: IconBriefcase },
+  { to: '/master/plots', label: 'nav.plots', icon: IconMap2 },
+  { to: '/master/offices', label: 'nav.offices', icon: IconBuilding },
+] as const;
+
+// The barcode section's own screens (P3-T07), each by its permission.
+const BARCODE_ITEMS = [
+  {
+    to: '/barcode/reports',
+    label: 'nav.reports',
+    icon: IconFileText,
+    permission: 'barcode.access',
+  },
+  {
+    to: '/barcode/reports/new',
+    label: 'nav.addReport',
+    icon: IconFilePlus,
+    permission: 'barcode.report.create',
+  },
+  {
+    to: '/barcode/types',
+    label: 'nav.types',
+    icon: IconCategory,
+    permission: 'barcode.type.manage',
+  },
+  VERIFY_NAV_ITEM,
+] as const;
+
+// The lab section's common screens (spec §5.3 "لوحتي" and settings), each by its
+// permission. Screens of later phases are added with them: no links to missing screens.
+const LAB_ITEMS = [
+  { to: LAB_ROUTES.tasks, label: 'nav.tasks', icon: IconChecklist, permission: 'lab.access' },
+  { to: LAB_ROUTES.inbox, label: 'nav.inbox', icon: IconInbox, permission: 'lab.inbox.manage' },
+  {
+    to: LAB_ROUTES.settings,
+    label: 'nav.labSettings',
+    icon: IconAdjustments,
+    permission: 'lab.settings.manage',
+  },
+] as const;
+
 const ADMIN_ITEMS = [
   { to: '/admin/users', label: 'nav.users', icon: IconUsers, permission: 'admin.users.manage' },
   {
@@ -40,6 +105,18 @@ const ADMIN_ITEMS = [
     permission: 'admin.roles.manage',
   },
   { to: '/admin/audit', label: 'nav.audit', icon: IconHistory, permission: 'admin.audit.view' },
+  {
+    to: ADMIN_LAB_ROUTES.ai,
+    label: 'nav.ai',
+    icon: IconSparkles,
+    permission: 'admin.settings.manage',
+  },
+  {
+    to: ADMIN_LAB_ROUTES.trial,
+    label: 'nav.trial',
+    icon: IconFlask,
+    permission: 'admin.trial.delete',
+  },
 ] as const;
 
 /** Names an icon-only item on hover, focus and touch. */
@@ -152,6 +229,38 @@ function Rail({ compact = false, onNavigate }: RailProps) {
   const { data: user } = useCurrentUser();
   const section = user ? currentSection(user) : null;
   const adminItems = ADMIN_ITEMS.filter((item) => user?.permissions.includes(item.permission));
+  const barcodeItems =
+    section === 'barcode'
+      ? BARCODE_ITEMS.filter((item) => user?.permissions.includes(item.permission))
+      : [];
+  const labItems =
+    section === 'lab'
+      ? LAB_ITEMS.filter((item) => user?.permissions.includes(item.permission))
+      : [];
+  const soilItems =
+    section === 'lab'
+      ? SOIL_ITEMS.filter((item) => user?.permissions.includes(item.permission))
+      : [];
+  const receiptItems =
+    section === 'lab'
+      ? RECEIPT_ITEMS.filter((item) => holdsAny(user?.permissions, item.permission))
+      : [];
+  const compactionItems =
+    section === 'lab'
+      ? COMPACTION_ITEMS.filter((item) => holdsAny(user?.permissions, item.permission))
+      : [];
+  const sampleItems =
+    section === 'lab'
+      ? SAMPLE_ITEMS.filter((item) => holdsAny(user?.permissions, item.permission))
+      : [];
+  const concreteItems =
+    section === 'lab'
+      ? CONCRETE_ITEMS.filter((item) => holdsAny(user?.permissions, item.permission))
+      : [];
+  const geoItems =
+    section === 'lab'
+      ? GEO_ITEMS.filter((item) => user?.permissions.includes(item.permission))
+      : [];
   const shared = { compact, onNavigate };
 
   return (
@@ -164,8 +273,125 @@ function Rail({ compact = false, onNavigate }: RailProps) {
           ) : (
             <p className={classes.section}>{t(`sections.${section}.name`)}</p>
           ))}
-        {/* The chosen section's own screens will be listed here. */}
+        {/* Home is the chosen section's dashboard; its own screens follow. */}
         <RailLink to="/" label={t('nav.home')} icon={IconHome} {...shared} />
+        {barcodeItems.length > 0 && (
+          <div className={classes.group} role="group" aria-label={t('nav.barcodeGroup')}>
+            {barcodeItems.map((item) => (
+              <RailLink
+                key={item.to}
+                to={item.to}
+                label={t(item.label)}
+                icon={item.icon}
+                {...shared}
+              />
+            ))}
+          </div>
+        )}
+        {labItems.length > 0 && (
+          <div className={classes.group} role="group" aria-label={t('nav.labGroup')}>
+            {labItems.map((item) => (
+              <RailLink
+                key={item.to}
+                to={item.to}
+                label={t(item.label)}
+                icon={item.icon}
+                {...shared}
+              />
+            ))}
+          </div>
+        )}
+        {soilItems.length > 0 && (
+          <div className={classes.group} role="group" aria-label={t('nav.soilGroup')}>
+            {soilItems.map((item) => (
+              <RailLink
+                key={item.to}
+                to={item.to}
+                label={t(item.label)}
+                icon={item.icon}
+                {...shared}
+              />
+            ))}
+          </div>
+        )}
+        {receiptItems.length > 0 && (
+          <div className={classes.group} role="group" aria-label={t('nav.receiptsGroup')}>
+            {receiptItems.map((item) => (
+              <RailLink
+                key={item.to}
+                to={item.to}
+                label={t(item.label)}
+                icon={item.icon}
+                {...shared}
+              />
+            ))}
+          </div>
+        )}
+        {compactionItems.length > 0 && (
+          <div className={classes.group} role="group" aria-label={t('nav.compactionGroup')}>
+            {compactionItems.map((item) => (
+              <RailLink
+                key={item.to}
+                to={item.to}
+                label={t(item.label)}
+                icon={item.icon}
+                {...shared}
+              />
+            ))}
+          </div>
+        )}
+        {sampleItems.length > 0 && (
+          <div className={classes.group} role="group" aria-label={t('nav.samplesGroup')}>
+            {sampleItems.map((item) => (
+              <RailLink
+                key={item.to}
+                to={item.to}
+                label={t(item.label)}
+                icon={item.icon}
+                {...shared}
+              />
+            ))}
+          </div>
+        )}
+        {concreteItems.length > 0 && (
+          <div className={classes.group} role="group" aria-label={t('nav.concreteGroup')}>
+            {concreteItems.map((item) => (
+              <RailLink
+                key={item.to}
+                to={item.to}
+                label={t(item.label)}
+                icon={item.icon}
+                {...shared}
+              />
+            ))}
+          </div>
+        )}
+        {geoItems.length > 0 && (
+          <div className={classes.group} role="group" aria-label={t('nav.geoGroup')}>
+            {geoItems.map((item) => (
+              <RailLink
+                key={item.to}
+                to={item.to}
+                label={t(item.label)}
+                icon={item.icon}
+                {...shared}
+              />
+            ))}
+          </div>
+        )}
+        {section && (
+          <div className={classes.group} role="group" aria-label={t('nav.masterGroup')}>
+            {MASTER_ITEMS.map((item) => (
+              <RailLink
+                key={item.to}
+                to={item.to}
+                label={t(item.label)}
+                icon={item.icon}
+                {...shared}
+              />
+            ))}
+          </div>
+        )}
         {adminItems.length > 0 && (
           <div className={classes.group}>
             {adminItems.map((item) => (

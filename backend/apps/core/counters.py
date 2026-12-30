@@ -16,8 +16,23 @@ COUNTER_STARTS: dict[str, int] = {
     "MG": 6831,
     "MGFD": 18510,
     "MGDL": 1200,
+    # Level-receipt requests (P8): RC-0001.
+    "RC": 1,
     "CN": 300,
     "SMP": 312,
+    # Lab sample codes per prefix (P9, D-147 #4); the old counters + 1.
+    "SAMPLE:SL": 2835,
+    "SAMPLE:AG": 30,
+    "SAMPLE:SA": 429,
+    "SAMPLE:AS": 314,
+    "SAMPLE:CN": 4782,
+    "SAMPLE_REQ": 9051,
+    "SAMPLE_REPORT": 14510,
+    # Concrete pours (P11): P-YYYY-NNNN; the number runs on across years.
+    "POUR": 1,
+    # Trial records (D-126): out-of-sequence numbers, see `apps.core.trial`.
+    "TEST": 1,
+    "RC9": 9001,
 }
 
 _MAX_CODED_NUMBER = 999_999

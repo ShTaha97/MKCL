@@ -1,4 +1,4 @@
-# MKCL One Rebuild: Roadmap and Task List
+# MKCL Rebuild: Roadmap and Task List
 
 Status: **APPROVED 2026-12-24 (D-023).** Task status is tracked in the tables below.
 Every decision referenced (D-xxx) is in `DECISIONS.md`. Every task follows the **Definition of Done** in D-018 and the **agent split** in D-019.
@@ -95,6 +95,8 @@ Goal: an empty but production-grade skeleton that runs with one command and has 
 | P2-T02 | APIs with search/filter/paging + policies | S |
 | P2-T03 | Screens: customers, offices, plots, projects (list ↔ card, detail, create/edit) | S |
 | P2-T04 | Tests + E2E | S, O review |
+
+> - **P2 notes (from P2-T01 review):** changing `SECRET_KEY` breaks duplicate-ID matching until `rotate_secrets` recomputes `id_hash` (put this in the Phase 13 deployment runbook). Existing roles in a running database get `master.plot.edit`/`master.plot.approve` only when an admin adds them (D-098). P2-T02/T03 need error texts for `in_use`, `invalid_id_number`, `duplicate`, `invalid_plot`, `outside_ksa`, and audit labels and a filter group for `master.*`. An explicit `office: null` on a new project means no office; leaving it out uses the customer's usual office.
 
 ## Phase 3: Barcode & Reports (production-critical)
 | ID | Task | Agent |

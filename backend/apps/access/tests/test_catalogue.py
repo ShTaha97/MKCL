@@ -98,3 +98,12 @@ def test_admin_codes_are_only_in_the_administrator_role() -> None:
             assert admin_codes == {c for c in CODES if c.startswith("admin.")}
         else:
             assert not admin_codes, role.key
+
+
+def test_soil_staff_hold_the_master_data_rights_their_duty_needs() -> None:
+    """D-140: dispatch approval needs approved plots; registration may add a
+    customer while registering."""
+    approvers = {r.key for r in SEEDED_ROLES if "master.plot.approve" in r.permissions}
+    assert {"soil_scheduling", "lab_manager"} <= approvers
+    adders = {r.key for r in SEEDED_ROLES if "master.customer.create" in r.permissions}
+    assert {"soil_registration", "lab_manager"} <= adders

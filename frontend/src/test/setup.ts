@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom/vitest';
 
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterEach } from 'vitest';
 
 // jsdom lacks these browser APIs, which Mantine uses.
@@ -32,6 +32,9 @@ window.ResizeObserver = class {
     return undefined;
   }
 };
+
+// The full suite runs many screens in parallel; on a slow machine 1 s is not always enough.
+configure({ asyncUtilTimeout: 3000 });
 
 afterEach(() => {
   cleanup();

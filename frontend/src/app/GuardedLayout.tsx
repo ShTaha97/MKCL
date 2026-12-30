@@ -17,12 +17,41 @@ const TITLES: Partial<Record<string, string>> = {
   '/admin/users': 'nav.users',
   '/admin/roles': 'nav.roles',
   '/admin/audit': 'nav.audit',
+  '/master/customers': 'nav.customers',
+  '/master/offices': 'nav.offices',
+  '/master/plots': 'nav.plots',
+  '/master/projects': 'nav.projects',
+  '/barcode/reports': 'nav.reports',
+  '/barcode/reports/new': 'nav.addReport',
+  '/barcode/types': 'nav.types',
+  '/barcode/verify-photos': 'nav.verifyPhotos',
+  '/lab/tasks': 'nav.tasks',
+  '/lab/inbox': 'nav.inbox',
+  '/lab/settings': 'nav.labSettings',
+  '/lab/geo/uscs': 'nav.geoUscs',
+  '/lab/geo/sieve': 'nav.geoSieve',
+  '/lab/geo/log': 'nav.geoLog',
+  '/admin/ai': 'nav.ai',
+  '/admin/trial': 'nav.trial',
+  '/soil/projects': 'nav.soilProjects',
+  '/soil/dispatch': 'nav.soilDispatch',
+  '/soil/rigs': 'nav.soilRigs',
+  '/soil/field': 'nav.soilRoute',
+  '/soil/field/logs': 'soil.log.title',
+  '/soil/final': 'nav.soilFinal',
+  '/receipts': 'nav.receipts',
+  '/receipts/new': 'nav.receiptsNew',
+  '/receipts/board': 'nav.receiptsBoard',
+  '/receipts/mine': 'nav.receiptsMine',
+  '/receipts/final': 'nav.receiptsFinal',
+  '/receipts/past': 'nav.receiptsPast',
 };
 
 export function GuardedLayout() {
   const { t } = useTranslation();
   const { data: user, isPending, error, refetch } = useCurrentUser();
-  const path = useLocation().pathname.replace(/(?<=.)\/+$/, '');
+  const location = useLocation();
+  const path = location.pathname.replace(/(?<=.)\/+$/, '');
   const section = user ? currentSection(user) : null;
 
   // Someone with a single section never chooses it, so remember it here.
@@ -47,13 +76,20 @@ export function GuardedLayout() {
     );
   }
 
-  if (user === null) return <Navigate to="/login" replace />;
+  // The link asked for, to come back to after signing in (D-140 #2).
+  const from = `${location.pathname}${location.search}${location.hash}`;
+  if (user === null) {
+    return <Navigate to="/login" replace state={from === '/' ? undefined : { from }} />;
+  }
 
   if (user.must_change_password) {
-    return path === '/password' ? <Outlet /> : <Navigate to="/password" replace />;
+    return path === '/password' ? <Outlet /> : <Navigate to="/password" replace state={{ from }} />;
   }
   if (path === '/choose') return <Outlet />;
-  if (needsSectionChoice(user)) return <Navigate to="/choose" replace />;
+  if (needsSectionChoice(user)) {
+    // Remember the link asked for, to go there once the section is chosen.
+    return <Navigate to="/choose" replace state={{ from }} />;
+  }
 
   // A detail page takes its parent's title.
   const title = TITLES[path] ?? TITLES[path.replace(/\/[^/]+$/, '')] ?? 'app.name';
