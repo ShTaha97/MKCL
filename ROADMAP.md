@@ -1,4 +1,4 @@
-# MKCL One Rebuild: Roadmap and Task List
+# MKCL Rebuild: Roadmap and Task List
 
 Status: **APPROVED 2026-12-24 (D-023).** Task status is tracked in the tables below.
 Every decision referenced (D-xxx) is in `DECISIONS.md`. Every task follows the **Definition of Done** in D-018 and the **agent split** in D-019.

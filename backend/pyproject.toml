@@ -1,7 +1,7 @@
 [project]
 name = "mkcl-backend"
 version = "0.1.0"
-description = "MKCL One backend (Django + DRF)"
+description = "MKCL backend (Django + DRF)"
 # 3.13 in Docker; 3.11+ because the cPanel host picks the version (D-108).
 requires-python = ">=3.11,<3.15"
 dependencies = [

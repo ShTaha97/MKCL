@@ -52,3 +52,6 @@ desktop.ini
 
 # E2E accounts written by the seed step (D-078): local passwords, never committed
 /frontend/e2e/.auth/
+
+# Release zips (pnpm release): handed to the deployer, never committed
+/release/

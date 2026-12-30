@@ -2,7 +2,7 @@
 
 Production rules plus: PostgreSQL; no Redis (database cache, sessions and
 throttles); no workers (cron jobs); uploads in a private folder on disk; the
-built frontend served by the app itself. Guide: docs/deploy-cpanel.md.
+built frontend served by the app itself. Guide: DEPLOY.md.
 """
 
 from pathlib import Path

@@ -28,7 +28,7 @@ describe('App', () => {
   it('renders in Arabic, right-to-left, with the product name', async () => {
     renderApp(<App />);
 
-    expect(await screen.findByRole('heading', { name: 'MKCL One' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'MKCL' })).toBeInTheDocument();
     expect(document.documentElement.dir).toBe('rtl');
   });
 

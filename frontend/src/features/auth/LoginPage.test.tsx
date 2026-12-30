@@ -43,7 +43,7 @@ describe('LoginPage', () => {
   it('shows the brand, the form and the language and theme switches', async () => {
     renderApp(<App />);
     expect(await screen.findByRole('heading', { name: 'تسجيل الدخول' })).toBeInTheDocument();
-    expect(screen.getAllByText(/MKCL One/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/MKCL/).length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: 'تسجيل الدخول' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'English' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /الوضع الداكن|الوضع الفاتح/ })).toBeInTheDocument();

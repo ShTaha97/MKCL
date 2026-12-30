@@ -22,6 +22,7 @@
     "diagnose": "node scripts/diagnose.mjs",
     "admin:create": "node scripts/admin-create.mjs",
     "roles:topup": "node scripts/roles-topup.mjs",
-    "requirements": "node scripts/requirements.mjs"
+    "requirements": "node scripts/requirements.mjs",
+    "release": "node scripts/release.mjs"
   }
 }

@@ -1,15 +1,17 @@
-# MKCL One Rebuild: Handoff (read this first)
+# MKCL Rebuild: Handoff (read this first)
 
 This is the entry point for any session, on any account, that continues this project.
-Read this file, then `DECISIONS.md`, then `ROADMAP.md`, then go on from **Current position** below.
+Read this file, then [WORKFLOW.md](WORKFLOW.md) (how to work: mandatory, D-136), then `DECISIONS.md`, then `ROADMAP.md`, then go on from **Current position** below.
 
 ## Goal
-Rebuild **MKCL One**, the internal management system of Majaz Al-Khalij Co. Ltd. (geotechnical engineering and materials-testing lab, Al-Madinah, KSA), as a fully working **Django (backend) + React (frontend)** application. Quality targets: architecture, user flow and UX, code practices, design patterns, and a professional Arabic RTL admin design.
+Rebuild **MKCL**, the internal management system of Majaz Al-Khalij Co. Ltd. (geotechnical engineering and materials-testing lab, Al-Madinah, KSA), as a fully working **Django (backend) + React (frontend)** application. Quality targets: architecture, user flow and UX, code practices, design patterns, and a professional Arabic RTL admin design.
 
 ## Working agreement with the owner (do not break)
+The full rules are in [WORKFLOW.md](WORKFLOW.md); this is the short form.
 - **Never assume. Always confirm.** Every question, including task go-aheads and approvals, is asked as a survey (never plain text). Every decision is asked as a survey (multiple choice via AskUserQuestion), one at a time, and recorded in `DECISIONS.md` with the reason.
 - Work **task by task**. Before starting a task, say what it is, where it lands and why, and get approval.
 - A multi-agent team is used: the stronger model (Opus) for architecture, logic and review; a cheaper model (Sonnet/Haiku) for well-specified implementation. Always say which agent does what.
+- An AI agent allowed to act without the owner may skip the surveys; it never skips the fixed rules in WORKFLOW.md (D-136).
 - Skills to use: grill-me (decisions), frontend-design (UI direction), Playwright (end-to-end tests), tdd, domain-modeling, codebase-design, code-review, accessibility-review.
 
 ## Folder layout (root `f:\MKCL-Lab`)
@@ -18,8 +20,12 @@ Rebuild **MKCL One**, the internal management system of Majaz Al-Khalij Co. Ltd.
 | `HANDOFF.md` | This file: entry point and current position |
 | `DECISIONS.md` | Every question asked, options, owner's answer, reason |
 | `ROADMAP.md` | Phases and task list, with status (created after scope decisions) |
-| `backend/` | Django project (to be created) |
-| `frontend/` | React project (to be created) |
+| `PROGRESS.md` | Per-phase ledger: what each phase delivered and deferred |
+| `WORKFLOW.md` | How to work on the project: steps and fixed rules (D-136) |
+| `AGENTS.md`, `CLAUDE.md` | Short pointers that AI tools load automatically |
+| `DEPLOY.md` | Step-by-step cPanel deployment, written for a deployer who may be an AI agent (D-149) |
+| `backend/` | Django project |
+| `frontend/` | React project |
 | `PROJECT_SUMMARY.md` | Source requirements: the full behaviour of the current system (1,077 lines) |
 | `MKCL_One_Project_Report.docx` | Short executive summary of the same |
 | `docs/INFO.md` | Lists the inputs that give exact details: source code, 7 Excel workbooks, data export |
@@ -71,8 +77,8 @@ Rebuild **MKCL One**, the internal management system of Majaz Al-Khalij Co. Ltd.
 - [x] P1-T11 e2e and acceptance: `manage.py e2e_seed` (dev only, D-078), `/auth/me` 204 for visitors (D-079), Playwright signs in for real; `e2e/phase1.spec.ts` covers sign-in, chooser, add user → temporary password → forced change → suspension, and the request guards through the Vite proxy. 26 e2e tests.
 - [x] Phase 1 closed and merged to main (D-080).
 - [x] P2-T01 master-data model: app `apps.master` (Customer with fixed code and encrypted ID/CR, EngineeringOffice, Plot unique by normalised city + key with owner chain and approval, Project), services with audit, delete-or-archive, shared `master.*` permissions replacing the barcode codes (D-082..D-099).
-- [ ] **Now:** Fast mode (D-107..D-109; cPanel active, D-108..D-113, D-120). Committed: P2, P3, P4, P5, P6 (backend + screens + F1 fixes), P7-T02 settlement engine and P7 soil office work (description to stamped report), thin P8 level receipts, P9 samples, P10 compaction, P11 concrete and P12 geo tools, with phase-end e2e (decisions to D-148; D-148 lists the defaults taken for later review). Two-day version done. Next: the queued items below (D-135 rename, D-136 workflow docs, D-145 redesign), then Phase 13 hardening. Before go-live run `pnpm roles:topup`. PROGRESS.md is the per-phase ledger.
-- [ ] **Queued after the two-day version (owner, D-135, D-136, D-145):** (1) rename "MKCL One" to "MKCL" in everything people read; (2) write WORKFLOW.md + CLAUDE.md + AGENTS.md, the mandatory workflow guide; (3) redesign the look, starting from the old system's design, which the owner prefers.
+- [ ] **Now:** Fast mode (D-107..D-109; cPanel active, D-108..D-113, D-120). Committed: P2, P3, P4, P5, P6 (backend + screens + F1 fixes), P7-T02 settlement engine and P7 soil office work (description to stamped report), thin P8 level receipts, P9 samples, P10 compaction, P11 concrete and P12 geo tools, with phase-end e2e (decisions to D-148; D-148 lists the defaults taken for later review). Two-day version done. Then: rename to "MKCL" (D-135), WORKFLOW.md + AGENTS.md + CLAUDE.md (D-136), DEPLOY.md rewritten for an outside deployer and `pnpm release` (D-149). Next: the redesign (D-145), then Phase 13 hardening. Deploying: `pnpm release`, then hand the zip and DEPLOY.md to the deployer. PROGRESS.md is the per-phase ledger.
+- [ ] **Queued (owner, D-145):** redesign the look, starting from the old system's design, which the owner prefers. (D-135 rename and D-136 workflow docs are done.)
 
 ## Quick start for a new session
 1. `pnpm diagnose`: is the environment OK? Docker running, disk space.

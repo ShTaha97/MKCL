@@ -1,4 +1,4 @@
-# MKCL One: Architecture
+# MKCL: Architecture
 
 Status: **Draft for owner review (P0-T02).** The decisions behind it are in `../DECISIONS.md`, and one ADR per decision is in `adr/`.
 Audience: the engineers and agents who build and maintain the system.
@@ -7,14 +7,14 @@ Audience: the engineers and agents who build and maintain the system.
 
 ## 1. System context
 
-MKCL One is the internal system of a geotechnical and materials-testing lab. Staff use it to register work, move it through workflows, and issue PDF reports and letters. The public uses one page of it: scanning the QR code on an issued document to check that it is genuine.
+MKCL is the internal system of a geotechnical and materials-testing lab. Staff use it to register work, move it through workflows, and issue PDF reports and letters. The public uses one page of it: scanning the QR code on an issued document to check that it is genuine.
 
 ```mermaid
 flowchart LR
   staff([Staff: office, lab, managers]) -->|HTTPS, session cookie| web
   field([Field staff: drillers, receipt technicians on iPads]) -->|HTTPS, offline drafts| web
   public([Anyone holding a printed report]) -->|scan QR| verify
-  subgraph MKCL One
+  subgraph MKCL
     web[React SPA] -->|/api/ JSON, CSRF| api[Django + DRF]
     verify[Public verify page] --> api
     api --> db[(PostgreSQL 16)]
@@ -299,7 +299,7 @@ frontend/src/
 
 ## Hosting profiles (D-108..D-113)
 
-`DJANGO_SETTINGS_MODULE` chooses the profile. The code is the same in both; the guide for cPanel is `deploy-cpanel.md`.
+`DJANGO_SETTINGS_MODULE` chooses the profile. The code is the same in both; the guide for cPanel is [DEPLOY.md](../DEPLOY.md).
 
 | | cPanel (active): `config.settings.cpanel` | Docker / VPS: `dev`, `prod` |
 | --- | --- | --- |

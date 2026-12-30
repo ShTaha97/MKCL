@@ -1204,3 +1204,16 @@ Do not reopen an answered decision unless the owner asks.
     - Values that aren't numbers count as empty.
     - The log print shows every boring, one per page.
     - English USCS names were added.
+
+## D-149: Rename, workflow docs and a deployment guide for someone else (owner survey)
+- **Date:** 2026-12-30
+- **Context:** The owner asked for D-135 (rename) and D-136 (workflow docs) now, plus deployment instructions specific enough for another person, probably an AI agent, to deploy without them.
+- **Answers:**
+  - **Address:** the new MKCL replaces the old system on `lab.majazalkhalig.com.sa`, so QR codes already printed keep working (the app answers `/mkcl-lab/v.php`). `MKCL_VERIFY_URL` keeps its default.
+  - **Deployer access:** the guide gives terminal/SSH commands first, with the cPanel-screen way beside each step.
+  - **Code hand-over:** one release zip made by a new `pnpm release` command (server code, built pages, requirements.txt; no secrets, no customer data, no Node needed on the server).
+  - **Old data:** a trial run first, with no real data, on a temporary address; importing the old data and moving the app to `lab.majazalkhalig.com.sa` is a separate switch-over step, done only when the owner says so.
+
+## D-150: Commit approved; the trial database is emptied at switch-over (owner survey)
+- **Date:** 2026-12-30
+- **Answers:** Commit the rename, the workflow docs, `pnpm release` and DEPLOY.md. At switch-over the trial database is emptied before the old data is imported (DEPLOY.md step 17), so test records never mix with real ones; users, roles and lab settings are entered again afterwards.

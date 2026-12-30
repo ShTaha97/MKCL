@@ -1,12 +1,12 @@
-# MKCL One — Complete Project Summary
+# MKCL — Complete Project Summary
 
-This one document explains what MKCL One is, how it works, what data it keeps, what its APIs do, and what must be kept or fixed when it is rebuilt on another technology. It needs no other document. Arabic UI terms are given in Arabic with an English gloss, because the rebuilt system must show the same words.
+This one document explains what MKCL is, how it works, what data it keeps, what its APIs do, and what must be kept or fixed when it is rebuilt on another technology. It needs no other document. Arabic UI terms are given in Arabic with an English gloss, because the rebuilt system must show the same words.
 
 ---
 
 ## 1. What the system is
 
-**MKCL One** is the in-house management system of **Majaz Al-Khalij Co. Ltd.** (شركة مجاز الخليج المحدودة, "MKCL"), a geotechnical engineering company and materials-testing laboratory in Al-Madinah Al-Munawwarah, Saudi Arabia. The live site is `https://lab.majazalkhalig.com.sa/mkcl-lab/`. The interface is Arabic, right to left. User-facing text is formal Arabic.
+**MKCL** is the in-house management system of **Majaz Al-Khalij Co. Ltd.** (شركة مجاز الخليج المحدودة), a geotechnical engineering company and materials-testing laboratory in Al-Madinah Al-Munawwarah, Saudi Arabia. The live site is `https://lab.majazalkhalig.com.sa/mkcl-lab/`. The interface is Arabic, right to left. User-facing text is formal Arabic.
 
 It has two working halves and a public page:
 
@@ -14,7 +14,7 @@ It has two working halves and a public page:
 | --- | --- | --- | --- |
 | **Barcode & Reports section** (قسم الباركود والتقارير) | Registers every technical report the lab issues. Uploads its PDF and routes it through review and final approval. Then stamps a verification QR code on it. | All report staff, every day. About 7,000 reports, about 4,900 approved. | Production. **Must never break.** |
 | **Public verification page** (صفحة التحقق) | Anyone who scans a report's QR sees that the report is genuine and can open the stamped PDF. | Public | Production |
-| **Internal lab "MKCL One"** (المختبر الداخلي) | An ERP prototype covering the whole lab: soil investigations (boreholes), plots and deeds, dispatch of drilling rigs, settlement calculations, report writing and final approval, level receipts, compaction, samples, concrete, and client/project registers. | Only the general manager (admin) and Eng. Abdullah (executive director) | Trial (marked `TRIAL`). The server locks it to admins. |
+| **Internal lab "MKCL"** (المختبر الداخلي) | An ERP prototype covering the whole lab: soil investigations (boreholes), plots and deeds, dispatch of drilling rigs, settlement calculations, report writing and final approval, level receipts, compaction, samples, concrete, and client/project registers. | Only the general manager (admin) and Eng. Abdullah (executive director) | Trial (marked `TRIAL`). The server locks it to admins. |
 
 The long-term vision, not yet built:
 - one modular ERP with Lab, an internal GeoSystem (boring logs and USCS classification, replacing the GEOSYSTEM software), Archive, Clients & Projects, HR, Assets, and Finance;
@@ -885,7 +885,7 @@ Prototype, browser-only data. It covers a field pour from request to the ASTM C3
 
 ## 11. Core registry (clients, offices, plots, projects/transactions)
 
-Prototype, browser-only data. This is a separate "MKCL One" model, not linked to soil projects.
+Prototype, browser-only data. This is a separate "MKCL" model, not linked to soil projects.
 
 - **Client:**
   - Fields: code, name, class (فرد individual, شركة company, جهة حكومية government entity, مكتب هندسي engineering office, أخرى other), ID/CR, mobile, e-mail.
