@@ -121,6 +121,17 @@ Goal: an empty but production-grade skeleton that runs with one command and has 
 
 **Milestone:** the barcode section and verification can replace the live system, pending a production hosting decision (D-004).
 
+**Barcode go-live tasks (D-151, D-152)**, added after the two-day version. P4-T05 is split into BG-4..BG-6; findings become follow-up tasks.
+| ID | Task | Agent |
+| --- | --- | --- |
+| BG-1 | Bulk job progress as in the old system (done of total, failed, minutes left; failed reports listed at the end) | O tests + S |
+| BG-2 | Admin bulk restamp screen (candidates with an older stamp, one job, same progress) | O tests + S |
+| BG-3 | Excel export polish (widths, frozen bold header, dates, dated file name) | S |
+| BG-4 | Security review (P4-T05): sign-in, barcode, verify, cPanel profile; page CSP (D-062); client address on cPanel; cron job time limit | O |
+| BG-5 | Accessibility audit (P4-T05): WCAG 2.1 AA, ar + en | O + S |
+| BG-6 | Performance pass (P4-T05): ~7,000 fake reports, 200-report bulk job through cron | O + S |
+| BG-7 | Go-live rehearsal: import the full fake data set from the release zip in a cPanel-like setup; milestone sign-off | O |
+
 ## Phase 5: Lab common machinery
 | ID | Task | Agent |
 | --- | --- | --- |

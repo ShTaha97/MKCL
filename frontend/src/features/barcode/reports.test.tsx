@@ -41,6 +41,7 @@ beforeEach(() => {
 afterEach(async () => {
   vi.unstubAllGlobals();
   sessionStorage.clear();
+  localStorage.clear();
   await setLanguage('ar');
 });
 
@@ -225,19 +226,30 @@ describe('bulk final approval', () => {
       action: 'approve',
       reports: [21],
     });
-    expect(await screen.findByText('المهمة الجماعية قيد التنفيذ: 0 من 1')).toBeInTheDocument();
+    expect(await screen.findByText('تم 0 من 1')).toBeInTheDocument();
+    expect(screen.getByRole('progressbar', { name: 'تقدم المهمة الجماعية' })).toHaveAttribute(
+      'aria-valuenow',
+      '0',
+    );
     expect(sessionStorage.getItem('mkcl.bulkJob')).toBe('9');
 
     current = job({
       state: 'done',
       failed: 1,
-      failures: [{ report: 21, code: 'pdf_encrypted' }],
+      failures: [{ report: 21, number: 'MGFD-17956', code: 'pdf_encrypted' }],
       finished_at: '2026-12-28T10:00:05+03:00',
     });
     const lists = api.called('GET /api/v1/barcode/reports/').length;
     await u.click(screen.getByRole('button', { name: 'تحديث الحالة' }));
     expect(await screen.findByText('انتهت المهمة الجماعية: 0 تم، 1 تعذّر')).toBeInTheDocument();
-    expect(screen.getByText('التقرير ذو المعرّف 21: التقرير محمي بكلمة مرور')).toBeInTheDocument();
+    // D-153: the report number, as a link to the report, then the reason.
+    const failures = screen.getByRole('list', { name: 'التقارير التي تعذّرت' });
+    expect(within(failures).getByRole('link', { name: 'MGFD-17956' })).toHaveAttribute(
+      'href',
+      '/barcode/reports/21',
+    );
+    expect(within(failures).getByText(/التقرير محمي بكلمة مرور/)).toBeInTheDocument();
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
     // The list is read again once the job is done.
     await waitFor(() =>
       expect(api.called('GET /api/v1/barcode/reports/').length).toBeGreaterThan(lists),
@@ -270,7 +282,7 @@ describe('bulk final approval', () => {
       });
       goto('/barcode/reports');
       renderApp(<App />);
-      expect(await screen.findByText('المهمة الجماعية قيد التنفيذ: 0 من 1')).toBeInTheDocument();
+      expect(await screen.findByText('تم 0 من 1')).toBeInTheDocument();
       await vi.advanceTimersByTimeAsync(3100);
       expect(await screen.findByText('انتهت المهمة الجماعية: 1 تم، 0 تعذّر')).toBeInTheDocument();
       await vi.advanceTimersByTimeAsync(3100);
@@ -280,6 +292,133 @@ describe('bulk final approval', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('says the job is waiting until the first report starts', async () => {
+    sessionStorage.setItem('mkcl.bulkJob', '9');
+    api.on('GET /api/v1/barcode/jobs/9/', () =>
+      json(200, job({ state: 'pending', total: 5, started_at: null })),
+    );
+    goto('/barcode/reports');
+    renderApp(<App />);
+    expect(await screen.findByText('بانتظار البدء…')).toBeInTheDocument();
+    expect(screen.queryByText(/المتبقي/)).not.toBeInTheDocument();
+  });
+
+  it('shows failures and the time left while it runs, as the old system did', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.setSystemTime(new Date('2026-12-28T10:04:00+03:00'));
+    try {
+      sessionStorage.setItem('mkcl.bulkJob', '9');
+      // 4 of 10 handled in 4 minutes: about 6 minutes for the other 6.
+      api.on('GET /api/v1/barcode/jobs/9/', () =>
+        json(
+          200,
+          job({
+            total: 10,
+            done: 3,
+            failed: 1,
+            failures: [{ report: 21, number: 'MGFD-17956', code: 'pdf_encrypted' }],
+            started_at: '2026-12-28T10:00:00+03:00',
+          }),
+        ),
+      );
+      goto('/barcode/reports');
+      renderApp(<App />);
+      expect(
+        await screen.findByText('تم 4 من 10 — تعذر 1 — المتبقي تقريبًا 6 دقيقة'),
+      ).toBeInTheDocument();
+      expect(screen.getByRole('progressbar', { name: 'تقدم المهمة الجماعية' })).toHaveAttribute(
+        'aria-valuenow',
+        '40',
+      );
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('lists the first 20 failures and counts the rest', async () => {
+    sessionStorage.setItem('mkcl.bulkJob', '9');
+    const failures = Array.from({ length: 20 }, (_, i) => ({
+      report: 100 + i,
+      number: `MGFD-${String(100 + i)}`,
+      code: 'pdf_encrypted',
+    }));
+    api.on('GET /api/v1/barcode/jobs/9/', () =>
+      json(
+        200,
+        job({
+          state: 'done',
+          total: 25,
+          failed: 25,
+          failures,
+          finished_at: '2026-12-28T10:00:05+03:00',
+        }),
+      ),
+    );
+    goto('/barcode/reports');
+    renderApp(<App />);
+    const list = await screen.findByRole('list', { name: 'التقارير التي تعذّرت' });
+    expect(within(list).getAllByRole('link')).toHaveLength(20);
+    expect(screen.getByText('و 5 أخرى')).toBeInTheDocument();
+  });
+
+  it("brings back this person's running job after they left the page", async () => {
+    api.on('GET /api/v1/barcode/jobs/', () => json(200, page([job({ total: 3, done: 1 })])));
+    api.on('GET /api/v1/barcode/jobs/9/', () => json(200, job({ total: 3, done: 1 })));
+    goto('/barcode/reports');
+    renderApp(<App />);
+    expect(await screen.findByText(/^تم 1 من 3/)).toBeInTheDocument();
+    expect(sessionStorage.getItem('mkcl.bulkJob')).toBe('9');
+  });
+
+  it('brings back a job finished within the hour until it is closed, and not an older one', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.setSystemTime(new Date('2026-12-28T10:30:00+03:00'));
+    try {
+      const finished = job({ state: 'done', done: 1, finished_at: '2026-12-28T10:00:05+03:00' });
+      api.on('GET /api/v1/barcode/jobs/', () => json(200, page([finished])));
+      api.on('GET /api/v1/barcode/jobs/9/', () => json(200, finished));
+      goto('/barcode/reports');
+      const first = renderApp(<App />);
+      const u = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      expect(await screen.findByText('انتهت المهمة الجماعية: 1 تم، 0 تعذّر')).toBeInTheDocument();
+      await u.click(screen.getByRole('button', { name: 'إغلاق' }));
+      first.unmount();
+
+      // Closed: it stays closed.
+      goto('/barcode/reports');
+      const second = renderApp(<App />);
+      await screen.findByRole('link', { name: 'MGFD-17956' });
+      expect(screen.queryByText(/انتهت المهمة/)).not.toBeInTheDocument();
+      second.unmount();
+
+      // Finished more than an hour ago: not shown.
+      localStorage.clear();
+      sessionStorage.removeItem('mkcl.bulkJob');
+      vi.setSystemTime(new Date('2026-12-28T11:10:00+03:00'));
+      goto('/barcode/reports');
+      renderApp(<App />);
+      await screen.findByRole('link', { name: 'MGFD-17956' });
+      await waitFor(() =>
+        expect(api.called('GET /api/v1/barcode/jobs/').length).toBeGreaterThanOrEqual(3),
+      );
+      expect(screen.queryByText(/انتهت المهمة/)).not.toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('does not look for jobs for people without final approval', async () => {
+    api = barcodeApi(new FakeApi(), ENGINEER);
+    api.on('GET /api/v1/barcode/reports/', () => json(200, page(ROWS)));
+    api.on('GET /api/v1/master/projects/', () => json(200, page([])));
+    api.on('GET /api/v1/master/offices/', () => json(200, page([])));
+    api.install();
+    goto('/barcode/reports');
+    renderApp(<App />);
+    await screen.findByRole('link', { name: 'MGFD-17956' });
+    expect(api.called('GET /api/v1/barcode/jobs/')).toHaveLength(0);
   });
 
   it('explains a job that cannot be read', async () => {

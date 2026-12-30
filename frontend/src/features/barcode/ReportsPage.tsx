@@ -16,7 +16,14 @@ import { QueryPending } from '@/features/admin/QueryPending';
 import classes from '@/features/barcode/barcode.module.css';
 import { BulkApproveButton, BulkStatus } from '@/features/barcode/BulkApprove';
 import { PersonSelect } from '@/features/barcode/PersonSelect';
-import { BARCODE_ROUTES, reportPath, STATUSES, useBulkJob } from '@/features/barcode/shared';
+import {
+  BARCODE_ROUTES,
+  rememberClosedJob,
+  reportPath,
+  STATUSES,
+  useBulkJob,
+  useRecoverBulkJob,
+} from '@/features/barcode/shared';
 import { RecordPicker, type PickedRecord } from '@/features/master/RecordPicker';
 import { useCan } from '@/features/master/shared';
 import { formatDate } from '@/i18n/format';
@@ -244,6 +251,7 @@ export function ReportsPage() {
     { query: { placeholderData: keepPreviousData } },
   );
   const bulk = can('barcode.report.final_approve');
+  useRecoverBulkJob(bulk, jobId, setJobId);
   const label = (name: string) => t(`barcode.list.${name}`);
   const awaiting = (data?.results ?? []).filter((row) => row.status === 7).map((row) => row.id);
   const allPicked = awaiting.length > 0 && awaiting.every((id) => selected.includes(id));
@@ -280,7 +288,15 @@ export function ReportsPage() {
           )}
         </div>
       </div>
-      {jobId !== null && <BulkStatus id={jobId} onClose={() => setJobId(null)} />}
+      {jobId !== null && (
+        <BulkStatus
+          id={jobId}
+          onClose={() => {
+            rememberClosedJob(jobId);
+            setJobId(null);
+          }}
+        />
+      )}
 
       {Boolean(error) && data && <QueryPending error={error} />}
       {!data ? (

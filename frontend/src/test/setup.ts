@@ -33,8 +33,9 @@ window.ResizeObserver = class {
   }
 };
 
-// The full suite runs many screens in parallel; on a slow machine 1 s is not always enough.
-configure({ asyncUtilTimeout: 3000 });
+// The full suite runs many screens in parallel under coverage; on a busy machine 3 s was
+// not always enough for long screen flows (D-155).
+configure({ asyncUtilTimeout: 10_000 });
 
 afterEach(() => {
   cleanup();

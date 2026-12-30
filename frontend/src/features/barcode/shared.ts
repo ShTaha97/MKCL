@@ -1,9 +1,12 @@
 // Helpers shared by the barcode screens (P3-T07).
 import { useQueryClient, type Query } from '@tanstack/react-query';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { getBarcodeReportsRetrieveQueryKey } from '@/api/generated/barcode/barcode';
-import type { Report } from '@/api/generated/model';
+import {
+  getBarcodeReportsRetrieveQueryKey,
+  useBarcodeJobsList,
+} from '@/api/generated/barcode/barcode';
+import type { BulkJob, Report } from '@/api/generated/model';
 import type { ReportStatus } from '@/shared/ReportStatusBadge';
 
 export const BARCODE_ROUTES = {
@@ -61,6 +64,59 @@ export function downloadUrl(
 /** How often a running bulk job of one's own is read again (D-116). */
 export const JOB_POLL_MS = 3000;
 const JOB_KEY = 'mkcl.bulkJob';
+const CLOSED_JOB_KEY = 'mkcl.bulkJobClosed';
+/** A job that ended this recently is still shown to a person coming back (D-153). */
+const RECENT_JOB_MS = 60 * 60_000;
+
+// localStorage can be unavailable (private browsing, blocked storage).
+function closedJob(): number | null {
+  try {
+    const stored = localStorage.getItem(CLOSED_JOB_KEY);
+    return stored ? Number(stored) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Remembered so that a job the person closed is not brought back. */
+export function rememberClosedJob(id: number): void {
+  try {
+    localStorage.setItem(CLOSED_JOB_KEY, String(id));
+  } catch {
+    // Without storage the job may show again; nothing else depends on it.
+  }
+}
+
+function worthShowing(job: BulkJob): boolean {
+  if (job.id === closedJob()) return false;
+  if (job.state !== 'done') return true;
+  return job.finished_at !== null && Date.now() - Date.parse(job.finished_at) <= RECENT_JOB_MS;
+}
+
+/**
+ * Brings back this person's job after they left the page (D-153): their newest one, if it
+ * still runs or ended within the hour. Looked up once per visit, and only when the browser
+ * session holds no job. `allowed`: they may bulk-approve.
+ */
+export function useRecoverBulkJob(
+  allowed: boolean,
+  jobId: number | null,
+  setJobId: (id: number) => void,
+): void {
+  const [look] = useState(() => jobId === null);
+  const looked = useRef(false);
+  const { data, isFetchedAfterMount } = useBarcodeJobsList(undefined, {
+    query: { enabled: allowed && look, staleTime: 0 },
+  });
+
+  useEffect(() => {
+    // A cached list may be from before a job was started or closed: wait for a fresh one.
+    if (looked.current || !data || !isFetchedAfterMount) return;
+    looked.current = true;
+    const [newest] = data.results;
+    if (jobId === null && newest && worthShowing(newest)) setJobId(newest.id);
+  }, [data, isFetchedAfterMount, jobId, setJobId]);
+}
 
 /** The bulk job this person last started, kept for the browser session. */
 export function useBulkJob(): [number | null, (id: number | null) => void] {

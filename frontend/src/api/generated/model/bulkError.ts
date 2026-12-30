@@ -7,5 +7,7 @@
 
 export interface BulkError {
   report: number;
+  /** Empty if the report no longer exists. */
+  number: string;
   code: string;
 }

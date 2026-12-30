@@ -1125,9 +1125,15 @@
       "approve": "Final approval for selected ({{count}})",
       "title": "Bulk final approval",
       "confirm": "Selected reports: {{count}}. Each one gets final approval and its verification stamp, one after another.",
-      "running": "Bulk job running: {{done}} of {{total}}",
+      "waiting": "Waiting to start…",
+      "progress": "Done {{done}} of {{total}}",
+      "progressFailed": "{{failed}} failed",
+      "remaining": "about {{minutes}} min left",
+      "remainingSoon": "less than a minute left",
+      "progressLabel": "Bulk job progress",
       "done": "Bulk job finished: {{done}} done, {{failed}} failed",
-      "failure": "Report with id {{report}}: {{text}}",
+      "failures": "Reports that failed",
+      "more": "and {{count}} more",
       "refresh": "Refresh status"
     },
     "actions": {

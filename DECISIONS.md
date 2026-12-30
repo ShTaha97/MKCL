@@ -1217,3 +1217,30 @@ Do not reopen an answered decision unless the owner asks.
 ## D-150: Commit approved; the trial database is emptied at switch-over (owner survey)
 - **Date:** 2026-12-30
 - **Answers:** Commit the rename, the workflow docs, `pnpm release` and DEPLOY.md. At switch-over the trial database is emptied before the old data is imported (DEPLOY.md step 17), so test records never mix with real ones; users, roles and lab settings are entered again afterwards.
+
+## D-151: Back to the original plan; redesign last (owner instruction and survey)
+- **Date:** 2026-12-30
+- **Context:** The owner ended fast mode: "go back to where we stopped before the two-days period, and continue according to the original plan, and leave the redesign for the end."
+- **Answers:**
+  - D-109's speed-ups end. Every task again gets its own go-ahead survey, its decision surveys, and an approval survey before its commit (D-018, ROADMAP proposed default 5).
+  - **Order:** finish the barcode go-live first (the P3 gaps, then P4-T05: security review, accessibility audit, performance pass); then the P5 → P12 gaps in order; then Phase 13; the redesign (D-145) last.
+  - **Planning:** at the start of each phase, its PROGRESS.md gaps and roadmap items become numbered tasks, which the owner approves, drops or reorders in one survey.
+  - **Gate:** the full `pnpm check`, including every end-to-end test, before each task is called done.
+
+## D-152: Barcode go-live phase task list (owner survey)
+- **Date:** 2026-12-30
+- **Answer:** All seven tasks, gaps first, then the reviews: **BG-1** bulk progress as in the old system («تم n من N — تعذر m — المتبقي تقريبًا k دقيقة», then the failed reports); **BG-2** admin bulk restamp screen; **BG-3** Excel export polish; **BG-4** security review (incl. the page CSP of D-062 now that the app serves its own pages on cPanel, client address for sign-in limits on cPanel, cron job time limit); **BG-5** accessibility audit (WCAG 2.1 AA, ar + en); **BG-6** performance pass with ~7,000 fake reports and a 200-report bulk job through cron; **BG-7** go-live rehearsal from the release zip, ending with the barcode milestone sign-off. Review findings become follow-up tasks the owner approves.
+
+## D-153: BG-1 bulk progress (owner survey)
+- **Date:** 2026-12-30
+- **Answers:** Start BG-1 (Opus tests first, Sonnet builds, Opus reviews). While running: the old line «تم n من N — تعذر m — المتبقي تقريبًا k دقيقة» plus a progress bar that screen readers announce, and «بانتظار البدء…» before the first report. The reports page shows the person's running job, or the last one finished within the past hour, when they come back. At the end the first 20 failed reports are listed with the reason, each report number a link to the report, then «و n أخرى».
+
+## D-154: Port the backend to Laravel + MySQL (owner instruction and survey)
+- **Date:** 2026-12-30
+- **Context:** The owner asked for instructions for another agent to replace Django and PostgreSQL with Laravel and MySQL, as fast as possible, with no Docker, Redis or S3, keeping the logic and the security procedures. Its only job is that replacement.
+- **Answers:** The Laravel app is built in a new `laravel/` folder beside `backend/`; Django stays untouched and working until Laravel matches it, then a final step removes `backend/` and Docker. The agent works on its own branch `feat/laravel-port` in its own git worktree, in parallel with the barcode go-live tasks, and carries over Django changes made meanwhile. The instructions are in LARAVEL-PORT.md.
+
+## D-155: Screen tests wait up to 10 s for an element (owner survey)
+- **Date:** 2026-12-30
+- **Context:** Two full `pnpm check` runs for BG-1 each failed on a different long screen test (soil driller log, then receipts visit) that passes alone: under coverage on a busy machine, the 3 s wait of `findBy…`/`waitFor` was too short.
+- **Answer:** Raise Testing Library's `asyncUtilTimeout` from 3 s to 10 s (`frontend/src/test/setup.ts`). Assertions are unchanged.

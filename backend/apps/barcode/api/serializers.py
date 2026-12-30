@@ -379,8 +379,13 @@ class BulkStartSerializer(serializers.Serializer[Any]):
         return attrs
 
 
+# A job's failures past this many are only counted (D-153).
+LISTED_FAILURES = 20
+
+
 class BulkErrorSerializer(serializers.Serializer[Any]):
     report = serializers.IntegerField()
+    number = serializers.CharField(help_text="Empty if the report no longer exists.")
     code = serializers.CharField()
 
 
@@ -413,8 +418,14 @@ class BulkJobSerializer(serializers.ModelSerializer[BulkJob]):
 
     @extend_schema_field(BulkErrorSerializer(many=True))
     def get_failures(self, job: BulkJob) -> list[dict[str, Any]]:
+        failed = [
+            (pk, code)
+            for pk in job.report_ids
+            if (code := job.results.get(str(pk), "ok")) != "ok"
+        ][:LISTED_FAILURES]
+        reports = Report.objects.filter(pk__in=[pk for pk, _ in failed])
+        numbers = dict(reports.values_list("pk", "number"))
         return [
-            {"report": int(key), "code": value}
-            for key, value in job.results.items()
-            if value != "ok"
+            {"report": pk, "number": numbers.get(pk, ""), "code": code}
+            for pk, code in failed
         ]

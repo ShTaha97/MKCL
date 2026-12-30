@@ -512,3 +512,35 @@ def test_bulk_jobs_api(
     )
     assert response.status_code == 201
     assert BulkJob.objects.count() == 2
+
+
+def test_bulk_job_failures_name_the_report_and_stop_at_twenty(
+    report: Report, final: User, django_assert_max_num_queries: Any
+) -> None:
+    """BG-1 (D-153): the screen lists the first 20 failures by report number."""
+    gone = list(range(900_000, 900_030))
+    job = BulkJob.objects.create(
+        action="approve",
+        state="done",
+        report_ids=[report.pk, *gone],
+        results={
+            str(report.pk): "pdf_encrypted",
+            **{str(i): "not_found" for i in gone},
+        },
+        created_by=final,
+    )
+    client = client_for(final)
+    with django_assert_max_num_queries(8):
+        data = client.get(url(f"jobs/{job.pk}/")).json()
+    assert (data["total"], data["done"], data["failed"]) == (31, 0, 31)
+    # In the job's own order; a report that no longer exists has no number.
+    assert len(data["failures"]) == 20
+    assert data["failures"][0] == {
+        "report": report.pk,
+        "number": report.number,
+        "code": "pdf_encrypted",
+    }
+    assert data["failures"][1] == {"report": 900_000, "number": "", "code": "not_found"}
+    assert data["failures"][-1]["report"] == 900_018
+    listed = client.get(url("jobs/")).json()["results"][0]
+    assert listed["failures"] == data["failures"]

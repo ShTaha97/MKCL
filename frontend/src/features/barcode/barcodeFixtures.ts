@@ -48,6 +48,8 @@ export function barcodeApi(api: FakeApi, permissions: string[] = FINAL_USER): Fa
   api.signedIn(user({ id: 1, username: 'clerk', display_name: 'موظف تجريبي', permissions }));
   api.on('GET /api/v1/barcode/members/', () => json(200, PEOPLE));
   api.on('GET /api/v1/barcode/types/', () => json(200, [TYPE]));
+  // BG-1: the reports page looks for this person's recent bulk job.
+  api.on('GET /api/v1/barcode/jobs/', () => json(200, page([])));
   return api;
 }
 

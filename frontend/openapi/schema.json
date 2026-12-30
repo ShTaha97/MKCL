@@ -13545,12 +13545,17 @@
           "report": {
             "type": "integer"
           },
+          "number": {
+            "type": "string",
+            "description": "Empty if the report no longer exists."
+          },
           "code": {
             "type": "string"
           }
         },
         "required": [
           "code",
+          "number",
           "report"
         ]
       },
